@@ -131,76 +131,36 @@ export default function Premium() {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-amber-100 text-amber-700 px-4 py-2 rounded-full text-sm font-medium mb-4">
             <Sparkles className="w-4 h-4" />
-            Upgrade Your Experience
+            Premium Membership
           </div>
           <h1 className="text-4xl font-bold text-slate-900 mb-4">
-            Unlock Your Full Potential
+            Unlock Your True Potential
           </h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            Get advanced AI insights, detailed analytics, and personalized recommendations to optimize your peptide journey.
+            Get the edge with deeper insights, smarter analytics, and seamless health integrations.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6 mb-12">
-          {plans.map(plan => (
-            <button
-              key={plan.id}
-              onClick={() => setSelectedPlan(plan.id)}
-              className={cn(
-                "relative bg-white rounded-2xl p-6 text-left transition-all border-2",
-                selectedPlan === plan.id 
-                  ? "border-amber-500 shadow-lg" 
-                  : "border-slate-200 hover:border-slate-300"
-              )}
+        <div className="max-w-sm mx-auto mb-10">
+          <div className="relative bg-white rounded-2xl p-8 text-center border-2 border-amber-500 shadow-lg">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-medium px-4 py-1 rounded-full">
+              Simple Pricing
+            </div>
+            <div className="flex items-baseline gap-1 justify-center mb-1">
+              <span className="text-5xl font-bold text-slate-900">$5.99</span>
+              <span className="text-slate-500">/month</span>
+            </div>
+            <p className="text-sm text-slate-500 mb-6">Cancel anytime. No questions asked.</p>
+            <Button
+              onClick={() => subscribeMutation.mutate()}
+              disabled={subscribeMutation.isPending}
+              className="w-full h-14 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-lg font-medium"
             >
-              {plan.popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-medium px-3 py-1 rounded-full">
-                  Most Popular
-                </div>
-              )}
-              
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-slate-900">{plan.name}</h3>
-                {plan.savings && (
-                  <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
-                    {plan.savings}
-                  </span>
-                )}
-              </div>
-              
-              <div className="flex items-baseline gap-1 mb-2">
-                <span className="text-4xl font-bold text-slate-900">${plan.price}</span>
-                <span className="text-slate-500">/{plan.period}</span>
-              </div>
-              
-              {plan.id === 'premium_annual' && (
-                <p className="text-sm text-slate-500">
-                  Just ${(plan.price / 12).toFixed(2)}/month
-                </p>
-              )}
-
-              <div className={cn(
-                "absolute top-4 right-4 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all",
-                selectedPlan === plan.id 
-                  ? "border-amber-500 bg-amber-500" 
-                  : "border-slate-300"
-              )}>
-                {selectedPlan === plan.id && (
-                  <Check className="w-4 h-4 text-white" />
-                )}
-              </div>
-            </button>
-          ))}
+              <Crown className="w-5 h-5 mr-2" />
+              {subscribeMutation.isPending ? 'Processing...' : 'Upgrade to Premium'}
+            </Button>
+          </div>
         </div>
-
-        <Button
-          onClick={() => subscribeMutation.mutate(selectedPlan)}
-          disabled={subscribeMutation.isPending}
-          className="w-full max-w-md mx-auto flex h-14 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-lg font-medium"
-        >
-          <Crown className="w-5 h-5 mr-2" />
-          {subscribeMutation.isPending ? 'Processing...' : 'Upgrade to Premium'}
-        </Button>
 
         <div className="mt-16">
           <h2 className="text-2xl font-semibold text-slate-900 text-center mb-8">
