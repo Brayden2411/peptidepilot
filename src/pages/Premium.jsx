@@ -76,32 +76,26 @@ export default function Premium() {
 
   const subscribeMutation = useMutation({
     mutationFn: async (plan) => {
-      const startDate = new Date().toISOString().split('T')[0];
-      const endDate = new Date();
-      endDate.setFullYear(endDate.getFullYear() + (plan === 'premium_annual' ? 1 : 0));
-      endDate.setMonth(endDate.getMonth() + (plan === 'premium' ? 1 : 0));
-      
-      if (subscription) {
-        return base44.entities.Subscription.update(subscription.id, {
-          plan,
-          status: 'active',
-          start_date: startDate,
-          end_date: endDate.toISOString().split('T')[0]
-        });
+      const isInIframe = window.self !== window.top;
+      if (isInIframe) {
+        alert('Checkout is only available from the published app. Please open the app in a new tab.');
+        return;
       }
-      
-      return base44.entities.Subscription.create({
+
+      const { data } = await base44.functions.invoke('stripeCheckout', {
         plan,
-        status: 'active',
-        start_date: startDate,
-        end_date: endDate.toISOString().split('T')[0],
-        features: ['ai_insights', 'analytics', 'education', 'priority_updates']
+        success_url: `${window.location.origin}${createPageUrl('Premium')}?success=true`,
+        cancel_url: `${window.location.origin}${createPageUrl('Premium')}`
       });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subscription'] });
+
+      if (data?.url) {
+        window.location.href = data.url;
+      }
     }
   });
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const justSubscribed = urlParams.get('success') === 'true';
 
   if (isPremium) {
     return (
