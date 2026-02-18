@@ -16,37 +16,37 @@ const features = [
   {
     icon: Brain,
     title: 'Advanced AI Insights',
-    description: 'Get deeper, personalized analysis of your peptide protocols and wellness trends',
+    description: 'See what others can\'t. AI analyzes your trends and behaviors to reveal deeper insights into your sleep, recovery, mood, and performance.',
     free: false
   },
   {
     icon: BarChart3,
-    title: 'Detailed Analytics',
-    description: 'Access comprehensive progress reports, correlation analysis, and trend predictions',
+    title: 'Deep Analytics Dashboard',
+    description: 'Visualize long-term progress with trend lines, correlation analysis, recovery patterns, and peptide usage impact.',
     free: false
   },
   {
     icon: BookOpen,
-    title: 'Expanded Education',
-    description: 'Unlock full peptide research library with latest studies and protocols',
+    title: 'Expanded Peptide Education',
+    description: 'Access deeper research summaries and advanced educational content across the full peptide library.',
     free: false
   },
   {
     icon: Zap,
-    title: 'Priority Updates',
-    description: 'Be first to access new features and improvements',
+    title: 'Weekly Performance Reports',
+    description: 'Your personalized wellness breakdown — delivered automatically. Understand what\'s working, what\'s holding you back, and where to improve.',
     free: false
   },
   {
     icon: Shield,
-    title: 'Goal Assessments',
-    description: 'Personalized goal tracking with AI-powered recommendations',
+    title: 'Personalized Goal Assessments',
+    description: 'AI-powered goal tracking that adapts to your data and gives you actionable recommendations to accelerate progress.',
     free: false
   },
   {
     icon: Clock,
-    title: 'Historical Data',
-    description: 'Unlimited data retention and historical trend analysis',
+    title: 'Priority Feature Access',
+    description: 'Be the first to experience new tools, analytics, and AI upgrades before anyone else.',
     free: false
   }
 ];
