@@ -19,7 +19,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, Watch } from 'lucide-react';
 
 const navItems = [
   { name: 'Home', icon: Home, page: 'Home' },
@@ -30,6 +30,7 @@ const navItems = [
   { name: 'Library', icon: Book, page: 'PeptideLibrary' },
   { name: 'AI Assessment', icon: Brain, page: 'Assessment' },
   { name: 'Analytics', icon: BarChart3, page: 'Analytics', highlight: true },
+  { name: 'Integrations', icon: Watch, page: 'Integrations', highlight: true },
   { name: 'Premium', icon: Crown, page: 'Premium', highlight: true }
 ];
 
