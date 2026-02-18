@@ -62,6 +62,7 @@ export default function Integrations() {
   const queryClient = useQueryClient();
   const { isPremium, isLoading: subLoading } = useSubscription();
   const [connecting, setConnecting] = useState(null);
+  const [permissionsDialog, setPermissionsDialog] = useState({ open: false, provider: null });
 
   const { data: integrations, isLoading } = useQuery({
     queryKey: ['healthIntegrations'],
