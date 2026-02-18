@@ -97,7 +97,7 @@ export default function Premium() {
   const urlParams = new URLSearchParams(window.location.search);
   const justSubscribed = urlParams.get('success') === 'true';
 
-  if (isPremium) {
+  if (isPremium || justSubscribed) {
     return (
       <div className="min-h-screen bg-slate-50">
         <div className="max-w-3xl mx-auto px-4 py-8">
