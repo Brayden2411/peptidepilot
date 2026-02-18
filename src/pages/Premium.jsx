@@ -51,7 +51,7 @@ export default function Premium() {
   const [selectedPlan, setSelectedPlan] = useState('premium_annual');
 
   const subscribeMutation = useMutation({
-    mutationFn: async (plan) => {
+    mutationFn: async () => {
       const isInIframe = window.self !== window.top;
       if (isInIframe) {
         alert('Checkout is only available from the published app. Please open the app in a new tab.');
@@ -59,7 +59,7 @@ export default function Premium() {
       }
 
       const { data } = await base44.functions.invoke('stripeCheckout', {
-        plan,
+        plan: 'premium',
         success_url: `${window.location.origin}${createPageUrl('Premium')}?success=true`,
         cancel_url: `${window.location.origin}${createPageUrl('Premium')}`
       });
