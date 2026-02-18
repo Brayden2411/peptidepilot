@@ -21,11 +21,12 @@ export default function PremiumGate({
             <Lock className="w-8 h-8 text-white" />
           </div>
           <h3 className="text-xl font-semibold text-slate-900 mb-2">{title}</h3>
-          <p className="text-slate-600 mb-6">{description}</p>
+          <p className="text-slate-600 mb-1">{description}</p>
+          <p className="text-sm text-slate-400 mb-6">Get the edge that most people never access.</p>
           <Link to={createPageUrl('Premium')}>
             <Button className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl">
               <Crown className="w-4 h-4 mr-2" />
-              Unlock with Premium
+              Unlock Your True Potential
             </Button>
           </Link>
         </div>
