@@ -304,6 +304,16 @@ export default function Integrations() {
           })}
         </div>
 
+        <PermissionsDialog
+          open={permissionsDialog.open}
+          onOpenChange={(open) => setPermissionsDialog(prev => ({ ...prev, open }))}
+          provider={permissionsDialog.provider}
+          onAllow={() => {
+            setPermissionsDialog(prev => ({ ...prev, open: false }));
+            doConnect(permissionsDialog.provider?.id);
+          }}
+        />
+
         <div className="mt-8 bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl p-6 border border-slate-200">
           <h3 className="font-semibold text-slate-900 mb-2">How it works</h3>
           <ul className="space-y-2 text-sm text-slate-600">
