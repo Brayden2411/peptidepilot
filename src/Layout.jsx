@@ -19,6 +19,8 @@ import {
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
+import { BarChart3 } from 'lucide-react';
+
 const navItems = [
   { name: 'Home', icon: Home, page: 'Home' },
   { name: 'Log Peptide', icon: Pill, page: 'LogPeptide' },
@@ -27,6 +29,7 @@ const navItems = [
   { name: 'Goals', icon: Target, page: 'Goals' },
   { name: 'Library', icon: Book, page: 'PeptideLibrary' },
   { name: 'AI Assessment', icon: Brain, page: 'Assessment' },
+  { name: 'Analytics', icon: BarChart3, page: 'Analytics', highlight: true },
   { name: 'Premium', icon: Crown, page: 'Premium', highlight: true }
 ];
 

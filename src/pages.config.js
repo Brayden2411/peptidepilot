@@ -55,6 +55,7 @@ import Schedule from './pages/Schedule';
 import PeptideLibrary from './pages/PeptideLibrary';
 import Goals from './pages/Goals';
 import Premium from './pages/Premium';
+import Analytics from './pages/Analytics';
 import __Layout from './Layout.jsx';
 
 
@@ -67,6 +68,7 @@ export const PAGES = {
     "PeptideLibrary": PeptideLibrary,
     "Goals": Goals,
     "Premium": Premium,
+    "Analytics": Analytics,
 }
 
 export const pagesConfig = {
