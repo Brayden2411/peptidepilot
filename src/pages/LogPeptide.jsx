@@ -13,9 +13,34 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Link } from 'react-router-dom';
 
 const commonPeptides = [
-  "BPC-157", "TB-500", "Ipamorelin", "CJC-1295", "Sermorelin", 
-  "Tesamorelin", "GHK-Cu", "Epithalon", "DSIP", "Selank",
-  "Semax", "Thymosin Alpha-1", "PT-141", "Kisspeptin", "AOD-9604"
+  "CJC-1295", "CJC-1295 (DAC)", "Modified GRF 1-29", "Sermorelin", "Ipamorelin",
+  "GHRP-2", "GHRP-6", "Hexarelin", "AOD-9604", "MOTS-c", "5-Amino-1MQ",
+  "Semaglutide (GLP-1 analog)", "Liraglutide (GLP-1 analog)", "Tirzepatide (GIP/GLP-1 dual agonist)",
+  "BPC-157", "TB-500 (Thymosin Beta-4 fragment)", "Thymosin Alpha-1", "LL-37", "KPV", "P21",
+  "Semax", "Selank", "N-Acetyl Semax Amidate (NAS)", "Dihexa", "Cerebrolysin",
+  "IGF-1 LR3", "IGF-1 DES", "Follistatin 344", "Follistatin 315", "PEG-MGF",
+  "PT-141 (Bremelanotide)", "Kisspeptin-10", "Gonadorelin", "Triptorelin",
+  "Epitalon", "Humanin", "SS-31 (Elamipretide)", "FOXO4-DRI", "GHK-Cu",
+  "Acetyl Hexapeptide-8 (Argireline)", "Palmitoyl Tripeptide-1", "Palmitoyl Tetrapeptide-7",
+  "Matrixyl 3000", "SNAP-8", "Defensins", "Cathelicidins",
+  "DSIP (Delta Sleep-Inducing Peptide)", "Melanotan II", "Melanotan I",
+  "Thymulin", "Thymopentin", "Oxytocin (peptide hormone)",
+  "Vasoactive Intestinal Peptide (VIP)", "Neuropeptide Y", "Substance P",
+  "Beta-endorphin", "Alpha-MSH", "Beta-MSH", "Delta-opioid peptides",
+  "Enkephalins", "Dynorphins", "Gastrin-releasing peptide", "Neurotensin", "Bombesin",
+  "Bradykinin", "Angiotensin fragments", "Calcitonin gene-related peptide (CGRP)",
+  "Adrenomedullin", "Pancreatic polypeptide", "Peptide YY",
+  "Neuropeptide FF", "Neuropeptide W", "Urocortin", "Galanin", "Somatostatin",
+  "Vasopressin", "Oxytocin analogs", "Prolactin-releasing peptide", "Endothelin peptides",
+  "Neuropeptide S", "CNP (C-type natriuretic peptide)", "ANP (atrial natriuretic peptide)",
+  "BNP (brain natriuretic peptide)", "Thyrotropin-releasing hormone (TRH)",
+  "Gonadotropin-releasing hormone (GnRH)", "Growth hormone–releasing hormone (GHRH)",
+  "Insulin (peptide hormone)", "Glucagon", "Amylin", "Calcitonin",
+  "Parathyroid hormone fragments", "Orexin A", "Orexin B",
+  "Neuropeptide B", "Neuropeptide Y fragments", "VIP analogs",
+  "PACAP (pituitary adenylate cyclase-activating polypeptide)",
+  "Substance P analogs", "Neurokinin A", "Neurokinin B",
+  "Kisspeptin analogs", "Urotensin II", "Endothelin-1", "Endothelin-2", "Endothelin-3"
 ];
 
 export default function LogPeptide() {
