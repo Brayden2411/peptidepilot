@@ -113,9 +113,18 @@ export default function Integrations() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['healthIntegrations'] })
   });
 
-  const handleConnect = async (providerId) => {
+  const handleConnect = (providerId) => {
+    const needsPermissions = ['apple_health', 'samsung_health'].includes(providerId);
+    if (needsPermissions) {
+      const provider = providers.find(p => p.id === providerId);
+      setPermissionsDialog({ open: true, provider });
+    } else {
+      doConnect(providerId);
+    }
+  };
+
+  const doConnect = (providerId) => {
     setConnecting(providerId);
-    // Simulate OAuth flow delay
     setTimeout(() => {
       connectMutation.mutate(providerId);
     }, 1500);
