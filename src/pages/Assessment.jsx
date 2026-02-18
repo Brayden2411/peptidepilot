@@ -288,14 +288,14 @@ Keep the response informative but accessible. Focus on education rather than med
                         <Crown className="w-6 h-6 text-white" />
                       </div>
                       <div>
-                        <h4 className="font-semibold text-slate-900 mb-1">Unlock Deeper Insights</h4>
+                        <h4 className="font-semibold text-slate-900 mb-1">Unlock Your True Potential</h4>
                         <p className="text-sm text-slate-600 mb-3">
-                          Premium members get advanced AI analysis, personalized protocol recommendations, and detailed progress tracking.
+                          Get the edge with advanced AI insights, weekly wellness reports, analytics, and health integrations — all for $5.99/month.
                         </p>
                         <Link to={createPageUrl('Premium')}>
                           <Button size="sm" className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-lg">
                             <Crown className="w-4 h-4 mr-1" />
-                            Upgrade to Premium
+                            Get the edge. Upgrade for $5.99/month.
                           </Button>
                         </Link>
                       </div>

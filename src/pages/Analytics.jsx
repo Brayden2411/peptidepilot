@@ -201,14 +201,15 @@ Keep the tone supportive and educational. Use markdown formatting with emojis fo
               <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mx-auto mb-6">
                 <Lock className="w-10 h-10 text-white" />
               </div>
-              <h1 className="text-3xl font-semibold text-white mb-3">Advanced Analytics</h1>
-              <p className="text-slate-400 max-w-md mx-auto mb-8">
-                Unlock deep insights, trend analysis, correlations, and AI-powered weekly wellness reports.
+              <h1 className="text-3xl font-semibold text-white mb-3">Unlock Your True Potential</h1>
+              <p className="text-slate-400 max-w-md mx-auto mb-2">
+                Get the edge with deeper insights, smarter analytics, and seamless health integrations.
               </p>
+              <p className="text-slate-500 text-sm mb-8">Advanced analytics dashboard · Weekly AI reports · Trend correlations</p>
               <Link to={createPageUrl('Premium')}>
                 <Button className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl h-12 px-8 text-base">
                   <Crown className="w-5 h-5 mr-2" />
-                  Upgrade to Premium
+                  Get the edge. Upgrade for $5.99/month.
                 </Button>
               </Link>
             </div>
