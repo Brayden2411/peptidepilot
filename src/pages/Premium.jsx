@@ -16,37 +16,37 @@ const features = [
   {
     icon: Brain,
     title: 'Advanced AI Insights',
-    description: 'See what others can\'t. AI analyzes your trends and behaviors to reveal deeper insights into your sleep, recovery, mood, and performance.',
+    description: 'Get deeper, personalized analysis of your peptide protocols and wellness trends',
     free: false
   },
   {
     icon: BarChart3,
-    title: 'Deep Analytics Dashboard',
-    description: 'Visualize long-term progress with trend lines, correlation analysis, recovery patterns, and peptide usage impact.',
+    title: 'Detailed Analytics',
+    description: 'Access comprehensive progress reports, correlation analysis, and trend predictions',
     free: false
   },
   {
     icon: BookOpen,
-    title: 'Expanded Peptide Education',
-    description: 'Access deeper research summaries and advanced educational content across the full peptide library.',
+    title: 'Expanded Education',
+    description: 'Unlock full peptide research library with latest studies and protocols',
     free: false
   },
   {
     icon: Zap,
-    title: 'Weekly Performance Reports',
-    description: 'Your personalized wellness breakdown — delivered automatically. Understand what\'s working, what\'s holding you back, and where to improve.',
+    title: 'Priority Updates',
+    description: 'Be first to access new features and improvements',
     free: false
   },
   {
     icon: Shield,
-    title: 'Personalized Goal Assessments',
-    description: 'AI-powered goal tracking that adapts to your data and gives you actionable recommendations to accelerate progress.',
+    title: 'Goal Assessments',
+    description: 'Personalized goal tracking with AI-powered recommendations',
     free: false
   },
   {
     icon: Clock,
-    title: 'Priority Feature Access',
-    description: 'Be the first to experience new tools, analytics, and AI upgrades before anyone else.',
+    title: 'Historical Data',
+    description: 'Unlimited data retention and historical trend analysis',
     free: false
   }
 ];
@@ -155,13 +155,13 @@ export default function Premium() {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-amber-100 text-amber-700 px-4 py-2 rounded-full text-sm font-medium mb-4">
             <Sparkles className="w-4 h-4" />
-            Elite Performance Tier
+            Upgrade Your Experience
           </div>
           <h1 className="text-4xl font-bold text-slate-900 mb-4">
-            Unlock Your True Potential
+            Unlock Your Full Potential
           </h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            Premium gives you the tools to understand your body on a deeper level, uncover hidden patterns, and gain an edge that most people never access.
+            Get advanced AI insights, detailed analytics, and personalized recommendations to optimize your peptide journey.
           </p>
         </div>
 
@@ -217,25 +217,19 @@ export default function Premium() {
           ))}
         </div>
 
-        <div className="flex flex-col items-center gap-3">
-          <Button
-            onClick={() => subscribeMutation.mutate(selectedPlan)}
-            disabled={subscribeMutation.isPending}
-            className="w-full max-w-md flex h-14 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-lg font-medium shadow-lg shadow-amber-200"
-          >
-            <Crown className="w-5 h-5 mr-2" />
-            {subscribeMutation.isPending ? 'Processing...' : 'Get the Edge — Upgrade Now'}
-          </Button>
-          <p className="text-sm text-slate-500">Cancel anytime. No questions asked.</p>
-        </div>
+        <Button
+          onClick={() => subscribeMutation.mutate(selectedPlan)}
+          disabled={subscribeMutation.isPending}
+          className="w-full max-w-md mx-auto flex h-14 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-lg font-medium"
+        >
+          <Crown className="w-5 h-5 mr-2" />
+          {subscribeMutation.isPending ? 'Processing...' : 'Upgrade to Premium'}
+        </Button>
 
         <div className="mt-16">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-semibold text-slate-900 mb-2">
-              Everything in Premium
-            </h2>
-            <p className="text-slate-500">The complete toolkit to outperform, outrecover, and outthink the competition.</p>
-          </div>
+          <h2 className="text-2xl font-semibold text-slate-900 text-center mb-8">
+            Everything in Premium
+          </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {features.map((feature, idx) => (
               <div key={idx} className="bg-white rounded-xl p-5 border border-slate-100">
@@ -249,23 +243,8 @@ export default function Premium() {
           </div>
         </div>
 
-        <div className="mt-12 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-8 text-center text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-amber-500/20 to-transparent rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          <div className="relative z-10">
-            <Star className="w-8 h-8 text-amber-400 mx-auto mb-3" />
-            <h3 className="text-2xl font-bold mb-2">Want the Edge?</h3>
-            <p className="text-slate-400 max-w-md mx-auto mb-6">
-              Unlock advanced insights, deeper analytics, and health integrations. The tools that serious performers rely on.
-            </p>
-            <Button
-              onClick={() => subscribeMutation.mutate(selectedPlan)}
-              disabled={subscribeMutation.isPending}
-              className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 h-12 px-8 rounded-xl text-base font-medium"
-            >
-              <Crown className="w-5 h-5 mr-2" />
-              Upgrade Now
-            </Button>
-          </div>
+        <div className="mt-12 text-center text-sm text-slate-500">
+          <p>Cancel anytime. No questions asked.</p>
         </div>
       </div>
     </div>
