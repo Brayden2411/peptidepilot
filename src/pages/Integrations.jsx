@@ -189,23 +189,23 @@ export default function Integrations() {
         </div>
 
         <div className="mt-8 bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl p-6 border border-slate-200">
-          <h3 className="font-semibold text-slate-900 mb-2">How it works</h3>
+          <h3 className="font-semibold text-slate-900 mb-2">How biometric sync works</h3>
           <ul className="space-y-2 text-sm text-slate-600">
             <li className="flex items-start gap-2">
               <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-              Connect your device to securely authorize data access
+              Download the PeptideTrack mobile app (iOS or Android)
             </li>
             <li className="flex items-start gap-2">
               <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-              Sleep, heart rate, steps, and recovery data sync automatically
+              Connect Apple Health or Samsung Health from within the app
             </li>
             <li className="flex items-start gap-2">
               <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-              AI analyzes your biometrics alongside peptide logs for deeper insights
+              Sleep, HRV, heart rate, and recovery data sync automatically
             </li>
             <li className="flex items-start gap-2">
               <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-              Disconnect anytime—your data privacy is our priority
+              AI correlates your biometrics with peptide logs for deeper insights
             </li>
           </ul>
         </div>
