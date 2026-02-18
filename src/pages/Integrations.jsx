@@ -124,19 +124,22 @@ export default function Integrations() {
         </div>
         <p className="text-slate-500 mb-8">Connect your wearables to sync biometric data automatically</p>
 
+        <div className="mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4">
+          <Smartphone className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <p className="font-medium text-amber-900 mb-1">Mobile App Required for Biometric Sync</p>
+            <p className="text-sm text-amber-700">Apple Health and Samsung Health sync directly with your device sensors and are available in the PeptideTrack iOS and Android apps. Garmin Connect sync is coming soon via web API.</p>
+          </div>
+        </div>
+
         <div className="space-y-4">
           {providers.map(provider => {
-            const integration = getIntegration(provider.id);
-            const isConnected = integration?.status === 'connected';
-            const isConnecting = connecting === provider.id;
+            const isMobileOnly = ['apple_health', 'samsung_health'].includes(provider.id);
 
             return (
               <div
                 key={provider.id}
-                className={cn(
-                  "bg-white rounded-2xl border overflow-hidden transition-all",
-                  isConnected ? "border-emerald-200" : "border-slate-100"
-                )}
+                className="bg-white rounded-2xl border border-slate-100 overflow-hidden"
               >
                 <div className="p-6">
                   <div className="flex items-start gap-4">
@@ -150,108 +153,50 @@ export default function Integrations() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <h3 className="font-semibold text-slate-900">{provider.name}</h3>
-                        {isConnected && (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                            <Check className="w-3 h-3" />
-                            Connected
+                        {isMobileOnly ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                            <Smartphone className="w-3 h-3" />
+                            Mobile app
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
+                            Coming soon
                           </span>
                         )}
                       </div>
                       <p className="text-sm text-slate-500 mb-3">{provider.description}</p>
                       
-                      {isConnected && (
-                        <div className="flex flex-wrap gap-2">
-                          {(integration.data_types || provider.dataTypes).map(type => {
-                            const typeInfo = dataTypeLabels[type];
-                            return (
-                              <span
-                                key={type}
-                                className={cn("inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full", provider.bgColor, provider.textColor)}
-                              >
-                                {typeInfo?.icon && <typeInfo.icon className="w-3 h-3" />}
-                                {typeInfo?.label || type}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
+                      <div className="flex flex-wrap gap-2">
+                        {provider.dataTypes.map(type => {
+                          const typeInfo = dataTypeLabels[type];
+                          return (
+                            <span
+                              key={type}
+                              className={cn("inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full", provider.bgColor, provider.textColor)}
+                            >
+                              {typeInfo?.icon && <typeInfo.icon className="w-3 h-3" />}
+                              {typeInfo?.label || type}
+                            </span>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      {isConnected ? (
-                        <>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-slate-500">Sync</span>
-                            <Switch
-                              checked={integration.sync_enabled !== false}
-                              onCheckedChange={(checked) => 
-                                toggleSyncMutation.mutate({ id: integration.id, enabled: checked })
-                              }
-                            />
-                          </div>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => disconnectMutation.mutate(provider.id)}
-                            className="text-slate-500 hover:text-rose-600 hover:border-rose-200"
-                          >
-                            <Unplug className="w-4 h-4 mr-1" />
-                            Disconnect
-                          </Button>
-                        </>
-                      ) : (
-                        <Button
-                          onClick={() => handleConnect(provider.id)}
-                          disabled={isConnecting}
-                          className={cn(
-                            "rounded-xl bg-gradient-to-r",
-                            provider.color
-                          )}
-                        >
-                          {isConnecting ? (
-                            <>
-                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                              Connecting...
-                            </>
-                          ) : (
-                            'Connect'
-                          )}
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-
-                  {isConnected && integration.last_sync && (
-                    <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-sm text-slate-500">
-                        Last synced: {format(new Date(integration.last_sync), 'MMM d, yyyy h:mm a')}
-                      </span>
                       <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-slate-500"
-                        onClick={() => connectMutation.mutate(provider.id)}
+                        disabled
+                        variant="outline"
+                        className="rounded-xl text-slate-400 border-slate-200 cursor-not-allowed"
                       >
-                        <RefreshCw className="w-4 h-4 mr-1" />
-                        Sync Now
+                        {isMobileOnly ? 'Available in App' : 'Coming Soon'}
                       </Button>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
-
-        <PermissionsDialog
-          open={permissionsDialog.open}
-          onOpenChange={(open) => setPermissionsDialog(prev => ({ ...prev, open }))}
-          provider={permissionsDialog.provider}
-          onAllow={() => {
-            setPermissionsDialog(prev => ({ ...prev, open: false }));
-            doConnect(permissionsDialog.provider?.id);
-          }}
-        />
 
         <div className="mt-8 bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl p-6 border border-slate-200">
           <h3 className="font-semibold text-slate-900 mb-2">How it works</h3>
