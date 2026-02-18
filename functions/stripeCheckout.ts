@@ -3,9 +3,9 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
+// TO CHANGE PRICE: update price_PREMIUM_599 below with your real Stripe price ID
 const PRICES = {
-  premium: 'price_1T2ILYFaI99xQNcMn7SDFMA5',
-  premium_annual: 'price_1T2ILYFaI99xQNcMY1jSd2jk'
+  premium: 'price_1T2JqkFaI99xQNcMgpf6Qsb5', // $5.99/month
 };
 
 Deno.serve(async (req) => {

@@ -20,24 +20,24 @@ Deno.serve(async (req) => {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
       const userEmail = session.metadata?.user_email;
-      const plan = session.metadata?.plan;
+      const plan = session.metadata?.plan || 'premium';
+      const stripeCustomerId = session.customer;
+      const stripeSubscriptionId = session.subscription;
 
-      if (userEmail && plan) {
+      if (userEmail) {
         const existingSubs = await base44.asServiceRole.entities.Subscription.filter({ created_by: userEmail });
 
         const startDate = new Date().toISOString().split('T')[0];
         const endDate = new Date();
-        if (plan === 'premium_annual') {
-          endDate.setFullYear(endDate.getFullYear() + 1);
-        } else {
-          endDate.setMonth(endDate.getMonth() + 1);
-        }
+        endDate.setMonth(endDate.getMonth() + 1);
 
         const subData = {
           plan,
           status: 'active',
           start_date: startDate,
           end_date: endDate.toISOString().split('T')[0],
+          stripe_customer_id: stripeCustomerId,
+          stripe_subscription_id: stripeSubscriptionId,
           features: ['ai_insights', 'analytics', 'education', 'priority_updates', 'integrations']
         };
 
@@ -46,19 +46,37 @@ Deno.serve(async (req) => {
         } else {
           await base44.asServiceRole.entities.Subscription.create({ ...subData, created_by: userEmail });
         }
-        console.log(`Subscription activated for ${userEmail} - plan: ${plan}`);
+        console.log(`Subscription activated for ${userEmail} - plan: ${plan}, customer: ${stripeCustomerId}`);
+      }
+    }
+
+    if (event.type === 'customer.subscription.updated') {
+      const stripeSubscription = event.data.object;
+      const stripeSubscriptionId = stripeSubscription.id;
+      const currentPeriodEnd = new Date(stripeSubscription.current_period_end * 1000).toISOString().split('T')[0];
+      const newStatus = stripeSubscription.status === 'active' ? 'active' : 'cancelled';
+
+      // Find sub by stripe_subscription_id
+      const allSubs = await base44.asServiceRole.entities.Subscription.list();
+      const matchingSub = allSubs.find(s => s.stripe_subscription_id === stripeSubscriptionId);
+      if (matchingSub) {
+        await base44.asServiceRole.entities.Subscription.update(matchingSub.id, {
+          status: newStatus,
+          end_date: currentPeriodEnd
+        });
+        console.log(`Subscription updated: ${stripeSubscriptionId} -> ${newStatus}`);
       }
     }
 
     if (event.type === 'customer.subscription.deleted') {
-      const subscription = event.data.object;
-      const customerEmail = subscription.customer_email;
-      if (customerEmail) {
-        const subs = await base44.asServiceRole.entities.Subscription.filter({ created_by: customerEmail });
-        if (subs.length > 0) {
-          await base44.asServiceRole.entities.Subscription.update(subs[0].id, { status: 'cancelled' });
-          console.log(`Subscription cancelled for ${customerEmail}`);
-        }
+      const stripeSubscription = event.data.object;
+      const stripeSubscriptionId = stripeSubscription.id;
+
+      const allSubs = await base44.asServiceRole.entities.Subscription.list();
+      const matchingSub = allSubs.find(s => s.stripe_subscription_id === stripeSubscriptionId);
+      if (matchingSub) {
+        await base44.asServiceRole.entities.Subscription.update(matchingSub.id, { status: 'cancelled' });
+        console.log(`Subscription cancelled: ${stripeSubscriptionId}`);
       }
     }
 
