@@ -13,7 +13,8 @@ import {
   Menu,
   X,
   LogOut,
-  User
+  User,
+  Crown
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -25,7 +26,8 @@ const navItems = [
   { name: 'Schedule', icon: Calendar, page: 'Schedule' },
   { name: 'Goals', icon: Target, page: 'Goals' },
   { name: 'Library', icon: Book, page: 'PeptideLibrary' },
-  { name: 'AI Assessment', icon: Brain, page: 'Assessment' }
+  { name: 'AI Assessment', icon: Brain, page: 'Assessment' },
+  { name: 'Premium', icon: Crown, page: 'Premium', highlight: true }
 ];
 
 export default function Layout({ children }) {
@@ -67,14 +69,20 @@ export default function Layout({ children }) {
                     "flex items-center gap-3 px-4 py-3 rounded-xl transition-all",
                     isActive 
                       ? "bg-violet-50 text-violet-700" 
-                      : "text-slate-600 hover:bg-slate-50"
+                      : "text-slate-600 hover:bg-slate-50",
+                    item.highlight && !isActive && "bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 hover:from-amber-100 hover:to-orange-100"
                   )}
                 >
                   <item.icon className={cn(
                     "w-5 h-5",
-                    isActive ? "text-violet-600" : "text-slate-400"
+                    isActive ? "text-violet-600" : item.highlight ? "text-amber-500" : "text-slate-400"
                   )} />
                   <span className="font-medium">{item.name}</span>
+                  {item.highlight && (
+                    <span className="ml-auto text-xs bg-gradient-to-r from-amber-500 to-orange-500 text-white px-2 py-0.5 rounded-full">
+                      PRO
+                    </span>
+                  )}
                 </Link>
               );
             })}

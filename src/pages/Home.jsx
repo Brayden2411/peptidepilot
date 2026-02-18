@@ -8,9 +8,12 @@ import RecentActivity from '../components/dashboard/RecentActivity';
 import GoalsProgress from '../components/dashboard/GoalsProgress';
 import WellnessTrend from '../components/charts/WellnessTrend';
 import MetricCard from '../components/ui/MetricCard';
+import UpgradeCard from '../components/premium/UpgradeCard';
+import { useSubscription } from '../components/premium/useSubscription';
 
 export default function Home() {
   const [user, setUser] = useState(null);
+  const { isPremium } = useSubscription();
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
@@ -95,6 +98,10 @@ export default function Home() {
         </div>
 
         <RecentActivity peptideLogs={peptideLogs} wellnessLogs={wellnessLogs} />
+
+        {!isPremium && (
+          <UpgradeCard />
+        )}
       </div>
     </div>
   );

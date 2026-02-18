@@ -3,10 +3,12 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft, Brain, Sparkles, ChevronRight, Loader2 } from 'lucide-react';
+import { ArrowLeft, Brain, Sparkles, ChevronRight, Loader2, Crown, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
+import { useSubscription } from '../components/premium/useSubscription';
+import PremiumBadge from '../components/premium/PremiumBadge';
 
 const goalOptions = [
   { id: 'sleep', label: 'Better Sleep', icon: '🌙', description: 'Deeper, more restorative sleep' },
@@ -33,6 +35,7 @@ export default function Assessment() {
   const [concerns, setConcerns] = useState('');
   const [loading, setLoading] = useState(false);
   const [insights, setInsights] = useState(null);
+  const { isPremium } = useSubscription();
 
   const { data: wellnessLogs } = useQuery({
     queryKey: ['wellnessLogs'],
@@ -119,7 +122,10 @@ Keep the response informative but accessible. Focus on education rather than med
               <Brain className="w-6 h-6" />
               <h1 className="text-2xl font-semibold">AI Wellness Assessment</h1>
             </div>
-            <p className="text-amber-100">Get personalized insights based on your goals</p>
+            <div className="flex items-center gap-2">
+              <p className="text-amber-100">Get personalized insights based on your goals</p>
+              {isPremium && <PremiumBadge size="sm" />}
+            </div>
             
             {step < 4 && (
               <div className="flex gap-2 mt-6">
@@ -274,6 +280,28 @@ Keep the response informative but accessible. Focus on education rather than med
                 <div className="prose prose-slate max-w-none">
                   <ReactMarkdown>{insights}</ReactMarkdown>
                 </div>
+
+                {!isPremium && (
+                  <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center flex-shrink-0">
+                        <Crown className="w-6 h-6 text-white" />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-slate-900 mb-1">Unlock Deeper Insights</h4>
+                        <p className="text-sm text-slate-600 mb-3">
+                          Premium members get advanced AI analysis, personalized protocol recommendations, and detailed progress tracking.
+                        </p>
+                        <Link to={createPageUrl('Premium')}>
+                          <Button size="sm" className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-lg">
+                            <Crown className="w-4 h-4 mr-1" />
+                            Upgrade to Premium
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div className="pt-6 border-t border-slate-100">
                   <p className="text-sm text-slate-500 mb-4">

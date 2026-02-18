@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { useSubscription } from '../hooks/useSubscription';
+import { useSubscription } from '../components/premium/useSubscription';
 import PremiumBadge from '../components/premium/PremiumBadge';
 
 const features = [
