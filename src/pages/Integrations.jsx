@@ -61,74 +61,13 @@ const dataTypeLabels = {
 export default function Integrations() {
   const queryClient = useQueryClient();
   const { isPremium, isLoading: subLoading } = useSubscription();
-  const [connecting, setConnecting] = useState(null);
-  const [permissionsDialog, setPermissionsDialog] = useState({ open: false, provider: null });
+
 
   const { data: integrations, isLoading } = useQuery({
     queryKey: ['healthIntegrations'],
     queryFn: () => base44.entities.HealthIntegration.list(),
     initialData: []
   });
-
-  const connectMutation = useMutation({
-    mutationFn: async (providerId) => {
-      const existing = integrations.find(i => i.provider === providerId);
-      if (existing) {
-        return base44.entities.HealthIntegration.update(existing.id, {
-          status: 'connected',
-          last_sync: new Date().toISOString(),
-          data_types: providers.find(p => p.id === providerId)?.dataTypes || []
-        });
-      }
-      return base44.entities.HealthIntegration.create({
-        provider: providerId,
-        status: 'connected',
-        last_sync: new Date().toISOString(),
-        sync_enabled: true,
-        data_types: providers.find(p => p.id === providerId)?.dataTypes || []
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['healthIntegrations'] });
-      setConnecting(null);
-    }
-  });
-
-  const disconnectMutation = useMutation({
-    mutationFn: async (providerId) => {
-      const existing = integrations.find(i => i.provider === providerId);
-      if (existing) {
-        return base44.entities.HealthIntegration.update(existing.id, {
-          status: 'disconnected'
-        });
-      }
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['healthIntegrations'] })
-  });
-
-  const toggleSyncMutation = useMutation({
-    mutationFn: async ({ id, enabled }) => {
-      return base44.entities.HealthIntegration.update(id, { sync_enabled: enabled });
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['healthIntegrations'] })
-  });
-
-  const handleConnect = (providerId) => {
-    const needsPermissions = ['apple_health', 'samsung_health'].includes(providerId);
-    if (needsPermissions) {
-      const provider = providers.find(p => p.id === providerId);
-      setPermissionsDialog({ open: true, provider });
-    } else {
-      doConnect(providerId);
-    }
-  };
-
-  const doConnect = (providerId) => {
-    setConnecting(providerId);
-    setTimeout(() => {
-      connectMutation.mutate(providerId);
-    }, 1500);
-  };
 
   const getIntegration = (providerId) => integrations.find(i => i.provider === providerId);
 
