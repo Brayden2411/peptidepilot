@@ -249,8 +249,23 @@ export default function Premium() {
           </div>
         </div>
 
-        <div className="mt-12 text-center text-sm text-slate-500">
-          <p>Cancel anytime. No questions asked.</p>
+        <div className="mt-12 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-8 text-center text-white relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-amber-500/20 to-transparent rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+          <div className="relative z-10">
+            <Star className="w-8 h-8 text-amber-400 mx-auto mb-3" />
+            <h3 className="text-2xl font-bold mb-2">Want the Edge?</h3>
+            <p className="text-slate-400 max-w-md mx-auto mb-6">
+              Unlock advanced insights, deeper analytics, and health integrations. The tools that serious performers rely on.
+            </p>
+            <Button
+              onClick={() => subscribeMutation.mutate(selectedPlan)}
+              disabled={subscribeMutation.isPending}
+              className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 h-12 px-8 rounded-xl text-base font-medium"
+            >
+              <Crown className="w-5 h-5 mr-2" />
+              Upgrade Now
+            </Button>
+          </div>
         </div>
       </div>
     </div>
