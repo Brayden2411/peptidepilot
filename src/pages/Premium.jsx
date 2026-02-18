@@ -217,14 +217,17 @@ export default function Premium() {
           ))}
         </div>
 
-        <Button
-          onClick={() => subscribeMutation.mutate(selectedPlan)}
-          disabled={subscribeMutation.isPending}
-          className="w-full max-w-md mx-auto flex h-14 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-lg font-medium"
-        >
-          <Crown className="w-5 h-5 mr-2" />
-          {subscribeMutation.isPending ? 'Processing...' : 'Upgrade to Premium'}
-        </Button>
+        <div className="flex flex-col items-center gap-3">
+          <Button
+            onClick={() => subscribeMutation.mutate(selectedPlan)}
+            disabled={subscribeMutation.isPending}
+            className="w-full max-w-md flex h-14 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-lg font-medium shadow-lg shadow-amber-200"
+          >
+            <Crown className="w-5 h-5 mr-2" />
+            {subscribeMutation.isPending ? 'Processing...' : 'Get the Edge — Upgrade Now'}
+          </Button>
+          <p className="text-sm text-slate-500">Cancel anytime. No questions asked.</p>
+        </div>
 
         <div className="mt-16">
           <h2 className="text-2xl font-semibold text-slate-900 text-center mb-8">
