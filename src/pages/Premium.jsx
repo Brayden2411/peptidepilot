@@ -48,7 +48,7 @@ const features = [
 export default function Premium() {
   const queryClient = useQueryClient();
   const { subscription, isPremium, isLoading } = useSubscription();
-  const [selectedPlan, setSelectedPlan] = useState('premium_annual');
+
 
   const subscribeMutation = useMutation({
     mutationFn: async () => {
@@ -87,12 +87,12 @@ export default function Premium() {
               <Crown className="w-10 h-10 text-white" />
             </div>
             <PremiumBadge className="mb-4" />
-            <h1 className="text-3xl font-semibold mb-2">You're a Premium Member!</h1>
-            <p className="text-slate-400 mb-6">Thank you for supporting PeptideTrack</p>
+            <h1 className="text-3xl font-semibold mb-2">You're Unlocked.</h1>
+            <p className="text-slate-400 mb-6">You have the edge. Make the most of your Premium membership.</p>
             
             <div className="bg-white/10 rounded-xl p-4 inline-block">
               <p className="text-sm text-slate-300">
-                Plan: <span className="font-medium text-white">{subscription?.plan === 'premium_annual' ? 'Annual' : 'Monthly'}</span>
+                Plan: <span className="font-medium text-white">Premium · $5.99/month</span>
               </p>
               {subscription?.end_date && (
                 <p className="text-sm text-slate-400 mt-1">
