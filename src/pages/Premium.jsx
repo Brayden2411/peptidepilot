@@ -155,13 +155,13 @@ export default function Premium() {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-amber-100 text-amber-700 px-4 py-2 rounded-full text-sm font-medium mb-4">
             <Sparkles className="w-4 h-4" />
-            Upgrade Your Experience
+            Elite Performance Tier
           </div>
           <h1 className="text-4xl font-bold text-slate-900 mb-4">
-            Unlock Your Full Potential
+            Unlock Your True Potential
           </h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            Get advanced AI insights, detailed analytics, and personalized recommendations to optimize your peptide journey.
+            Premium gives you the tools to understand your body on a deeper level, uncover hidden patterns, and gain an edge that most people never access.
           </p>
         </div>
 
