@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { 
   ArrowLeft, Crown, Check, Sparkles, Brain, BarChart3, 
-  BookOpen, Zap, Shield, Star, Clock
+  BookOpen, Zap, Shield, Star
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -15,57 +15,33 @@ import PremiumBadge from '../components/premium/PremiumBadge';
 const features = [
   {
     icon: Brain,
-    title: 'Advanced AI Insights',
-    description: 'Get deeper, personalized analysis of your peptide protocols and wellness trends',
-    free: false
+    title: 'AI-Powered Performance Insights',
+    description: 'Get deeper, personalized analysis of your peptide protocols and wellness trends'
   },
   {
     icon: BarChart3,
-    title: 'Detailed Analytics',
-    description: 'Access comprehensive progress reports, correlation analysis, and trend predictions',
-    free: false
+    title: 'Weekly Wellness Reports',
+    description: 'Automated AI-generated weekly summaries with actionable recommendations'
   },
   {
-    icon: BookOpen,
-    title: 'Expanded Education',
-    description: 'Unlock full peptide research library with latest studies and protocols',
-    free: false
-  },
-  {
-    icon: Zap,
-    title: 'Priority Updates',
-    description: 'Be first to access new features and improvements',
-    free: false
+    icon: Star,
+    title: 'Advanced Analytics Dashboard',
+    description: 'Comprehensive progress reports, correlation analysis, and trend predictions'
   },
   {
     icon: Shield,
-    title: 'Goal Assessments',
-    description: 'Personalized goal tracking with AI-powered recommendations',
-    free: false
+    title: 'Apple Health, Samsung & Garmin Sync',
+    description: 'Sync biometric data from your wearables for deeper AI-powered insights'
   },
   {
-    icon: Clock,
-    title: 'Historical Data',
-    description: 'Unlimited data retention and historical trend analysis',
-    free: false
-  }
-];
-
-const plans = [
-  {
-    id: 'premium',
-    name: 'Monthly',
-    price: 14.99,
-    period: 'month',
-    popular: false
+    icon: BookOpen,
+    title: 'Expanded Peptide Education',
+    description: 'Full research library with the latest studies, protocols, and stacking guides'
   },
   {
-    id: 'premium_annual',
-    name: 'Annual',
-    price: 99.99,
-    period: 'year',
-    popular: true,
-    savings: 'Save 44%'
+    icon: Zap,
+    title: 'Priority Feature Access',
+    description: 'Be first to access new features and improvements as they launch'
   }
 ];
 
