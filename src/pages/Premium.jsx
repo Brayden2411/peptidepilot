@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { 
   ArrowLeft, Crown, Check, Sparkles, Brain, BarChart3, 
-  BookOpen, Zap, Shield, Star, Clock
+  BookOpen, Zap, Shield, Star, Clock, Star
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
