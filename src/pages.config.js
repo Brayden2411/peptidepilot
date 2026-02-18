@@ -47,8 +47,26 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
+import Home from './pages/Home';
+import LogPeptide from './pages/LogPeptide';
+import WellnessCheck from './pages/WellnessCheck';
+import Assessment from './pages/Assessment';
+import Schedule from './pages/Schedule';
+import PeptideLibrary from './pages/PeptideLibrary';
+import Goals from './pages/Goals';
 
-export const pagesConfig = {
-	Pages: {}
+
+export const PAGES = {
+    "Home": Home,
+    "LogPeptide": LogPeptide,
+    "WellnessCheck": WellnessCheck,
+    "Assessment": Assessment,
+    "Schedule": Schedule,
+    "PeptideLibrary": PeptideLibrary,
+    "Goals": Goals,
 }
 
+export const pagesConfig = {
+    mainPage: "Home",
+    Pages: PAGES,
+};
