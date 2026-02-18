@@ -230,9 +230,12 @@ export default function Premium() {
         </div>
 
         <div className="mt-16">
-          <h2 className="text-2xl font-semibold text-slate-900 text-center mb-8">
-            Everything in Premium
-          </h2>
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-semibold text-slate-900 mb-2">
+              Everything in Premium
+            </h2>
+            <p className="text-slate-500">The complete toolkit to outperform, outrecover, and outthink the competition.</p>
+          </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {features.map((feature, idx) => (
               <div key={idx} className="bg-white rounded-xl p-5 border border-slate-100">
