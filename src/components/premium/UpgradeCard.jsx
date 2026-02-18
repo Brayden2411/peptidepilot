@@ -36,18 +36,18 @@ export default function UpgradeCard({ feature, compact = false }) {
             <Crown className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h3 className="text-xl font-semibold">Unlock Premium</h3>
-            <p className="text-slate-400 text-sm">Advanced features await</p>
+            <h3 className="text-xl font-semibold">Unlock Your True Potential</h3>
+            <p className="text-slate-400 text-sm">Get the edge. Stay ahead.</p>
           </div>
         </div>
 
         <ul className="space-y-2 mb-6">
           {[
-            'Advanced AI-powered insights',
-            'Detailed progress analytics',
-            'Personalized goal assessments',
+            'AI-powered performance insights',
+            'Deep analytics dashboard',
+            'Weekly wellness reports',
             'Expanded peptide education',
-            'Priority feature updates'
+            'Priority feature access'
           ].map((item, idx) => (
             <li key={idx} className="flex items-center gap-2 text-sm text-slate-300">
               <Sparkles className="w-4 h-4 text-amber-400" />
@@ -59,7 +59,7 @@ export default function UpgradeCard({ feature, compact = false }) {
         <Link to={createPageUrl('Premium')}>
           <Button className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl h-12 text-base font-medium">
             <Crown className="w-5 h-5 mr-2" />
-            Upgrade to Premium
+            Get the Edge — Upgrade Now
           </Button>
         </Link>
       </div>
