@@ -59,13 +59,7 @@ export default function Integrations() {
   const { isPremium, isLoading: subLoading } = useSubscription();
 
 
-  const { data: integrations, isLoading } = useQuery({
-    queryKey: ['healthIntegrations'],
-    queryFn: () => base44.entities.HealthIntegration.list(),
-    initialData: []
-  });
-
-  const getIntegration = (providerId) => integrations.find(i => i.provider === providerId);
+  const getIntegration = (providerId) => [];
 
   if (!isPremium && !subLoading) {
     return (
