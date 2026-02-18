@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { 
   ArrowLeft, Watch, Smartphone, Heart, Moon, Footprints, 
-  Activity, Check, X, RefreshCw, Lock, Crown, Unplug, Loader2
+  Activity, Check, Lock, Crown
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
 import { useSubscription } from '@/components/premium/useSubscription';
 import PremiumBadge from '@/components/premium/PremiumBadge';
-import PermissionsDialog from '@/components/integrations/PermissionsDialog';
 
 const providers = [
   {
@@ -59,7 +56,6 @@ const dataTypeLabels = {
 };
 
 export default function Integrations() {
-  const queryClient = useQueryClient();
   const { isPremium, isLoading: subLoading } = useSubscription();
 
 
