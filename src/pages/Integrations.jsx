@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useSubscription } from '@/components/premium/useSubscription';
 import PremiumBadge from '@/components/premium/PremiumBadge';
+import PermissionsDialog from '@/components/integrations/PermissionsDialog';
 
 const providers = [
   {
