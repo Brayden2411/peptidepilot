@@ -4,8 +4,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
 const PRICES = {
-  premium: 'price_1T2IDFIauLfdtW75NPwrmkpk',
-  premium_annual: 'price_1T2IDFIauLfdtW75YbfvoJHE'
+  premium: 'price_1T2ILYFaI99xQNcMn7SDFMA5',
+  premium_annual: 'price_1T2ILYFaI99xQNcMY1jSd2jk'
 };
 
 Deno.serve(async (req) => {
