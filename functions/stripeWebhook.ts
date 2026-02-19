@@ -4,12 +4,13 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
 async function upsertSubscription(base44, userEmail, subData) {
-  const existing = await base44.asServiceRole.entities.Subscription.filter({ created_by: userEmail });
+  // Look up by user_email field (not created_by, since webhook runs as service)
+  const existing = await base44.asServiceRole.entities.Subscription.filter({ user_email: userEmail });
   if (existing.length > 0) {
     await base44.asServiceRole.entities.Subscription.update(existing[0].id, subData);
     console.log(`Subscription updated for ${userEmail}`);
   } else {
-    await base44.asServiceRole.entities.Subscription.create({ ...subData, created_by: userEmail });
+    await base44.asServiceRole.entities.Subscription.create({ ...subData, user_email: userEmail });
     console.log(`Subscription created for ${userEmail}`);
   }
 }
@@ -50,14 +51,10 @@ Deno.serve(async (req) => {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
 
-      // Prefer metadata email, fall back to customer_email, then look up customer
       let userEmail = session.metadata?.user_email || session.customer_email;
       if (!userEmail && session.customer) {
         userEmail = await getEmailFromCustomer(session.customer);
       }
-
-      const stripeCustomerId = session.customer;
-      const stripeSubscriptionId = session.subscription;
 
       console.log('checkout.session.completed — user:', userEmail, 'session:', session.id);
 
@@ -66,7 +63,9 @@ Deno.serve(async (req) => {
         return Response.json({ received: true });
       }
 
-      // Fetch the subscription to get accurate period end
+      const stripeCustomerId = session.customer;
+      const stripeSubscriptionId = session.subscription;
+
       let periodEnd = null;
       if (stripeSubscriptionId) {
         const sub = await stripe.subscriptions.retrieve(stripeSubscriptionId);
@@ -109,7 +108,7 @@ Deno.serve(async (req) => {
       console.log('customer.subscription.deleted — user:', userEmail);
 
       if (userEmail) {
-        const existing = await base44.asServiceRole.entities.Subscription.filter({ created_by: userEmail });
+        const existing = await base44.asServiceRole.entities.Subscription.filter({ user_email: userEmail });
         if (existing.length > 0) {
           await base44.asServiceRole.entities.Subscription.update(existing[0].id, { status: 'cancelled' });
           console.log(`Subscription cancelled for ${userEmail}`);

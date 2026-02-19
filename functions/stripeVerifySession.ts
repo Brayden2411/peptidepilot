@@ -28,6 +28,7 @@ Deno.serve(async (req) => {
 
     const sub = session.subscription;
     const subData = {
+      user_email: user.email,
       plan: 'premium',
       status: 'active',
       start_date: new Date().toISOString().split('T')[0],
@@ -37,11 +38,12 @@ Deno.serve(async (req) => {
       features: ['ai_insights', 'analytics', 'education', 'priority_updates', 'integrations']
     };
 
-    const existing = await base44.asServiceRole.entities.Subscription.filter({ created_by: user.email });
+    // Look up by user_email field
+    const existing = await base44.asServiceRole.entities.Subscription.filter({ user_email: user.email });
     if (existing.length > 0) {
       await base44.asServiceRole.entities.Subscription.update(existing[0].id, subData);
     } else {
-      await base44.asServiceRole.entities.Subscription.create({ ...subData, created_by: user.email });
+      await base44.asServiceRole.entities.Subscription.create(subData);
     }
 
     console.log(`Session verified — subscription activated for ${user.email}`);
