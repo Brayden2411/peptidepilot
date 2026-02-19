@@ -108,6 +108,60 @@ Keep the response informative but accessible. Focus on education rather than med
     setStep(4);
   };
 
+  if (!subLoading && !isPremium) {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+          <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-8">
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Dashboard</span>
+          </Link>
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-amber-500/30">
+            <Brain className="w-10 h-10 text-white" />
+          </div>
+          <h1 className="text-3xl font-bold text-slate-900 mb-3">AI Wellness Assessment</h1>
+          <p className="text-slate-500 mb-10 max-w-md mx-auto">
+            Get personalized, research-backed peptide insights tailored to your goals and wellness data.
+          </p>
+          <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-8 text-left">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
+                <Crown className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h2 className="text-white font-semibold">Unlock Your True Potential</h2>
+                <p className="text-slate-400 text-sm">$5.99/month · Cancel anytime</p>
+              </div>
+            </div>
+            <p className="text-slate-400 text-sm mb-6">
+              Get the edge with deeper insights, smarter analytics, and seamless health integrations.
+            </p>
+            <ul className="space-y-2 mb-6 text-sm text-slate-300">
+              {[
+                'AI-powered personalized wellness assessment',
+                'Research-backed peptide recommendations',
+                'Advanced analytics & weekly reports',
+                'Cycle Schedule peptide reminders',
+                'Apple Health, Samsung & Garmin sync',
+              ].map((f, i) => (
+                <li key={i} className="flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <Link to={createPageUrl('Premium')}>
+              <Button className="w-full h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl text-base font-medium">
+                <Crown className="w-5 h-5 mr-2" />
+                Get the edge. Upgrade for $5.99/month.
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="max-w-3xl mx-auto px-4 py-8">
