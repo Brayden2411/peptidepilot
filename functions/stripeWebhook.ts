@@ -100,6 +100,7 @@ Deno.serve(async (req) => {
           plan: 'premium',
           status: isActive ? 'active' : 'cancelled',
           end_date: new Date(sub.current_period_end * 1000).toISOString().split('T')[0],
+          stripe_period_end: sub.current_period_end,
           stripe_customer_id: sub.customer,
           stripe_subscription_id: sub.id
         });
