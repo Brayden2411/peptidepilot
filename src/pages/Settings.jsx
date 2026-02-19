@@ -234,16 +234,7 @@ export default function Settings() {
                 </div>
                 <ChevronRight className="w-4 h-4 text-slate-300" />
               </button>
-              <button
-                onClick={handleDeleteAccount}
-                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-red-50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Trash2 className="w-4 h-4 text-red-400" />
-                  <span className="text-sm font-medium text-red-500">Delete My Account</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-300" />
-              </button>
+
             </div>
           </div>
 
