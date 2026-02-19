@@ -11,37 +11,45 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { return_url } = await req.json();
+    let return_url = null;
+    try {
+      const body = await req.json();
+      return_url = body?.return_url || null;
+    } catch (_) {}
 
     console.log('stripePortal called for user:', user.email);
 
-    // List ALL subscriptions and filter in-memory to avoid field mapping issues
-    const allSubs = await base44.asServiceRole.entities.Subscription.list();
-    console.log('Total subscriptions in DB:', allSubs.length);
+    // Use asServiceRole to bypass entity-level permission filters
+    const byEmail = await base44.asServiceRole.entities.Subscription.filter({ user_email: user.email });
+    const byCreator = await base44.asServiceRole.entities.Subscription.filter({ created_by: user.email });
 
-    const userSubs = allSubs.filter(s =>
-      s.user_email === user.email ||
-      s.created_by === user.email
-    );
+    // Deduplicate
+    const seen = new Set();
+    const userSubs = [...byEmail, ...byCreator].filter(s => {
+      if (seen.has(s.id)) return false;
+      seen.add(s.id);
+      return true;
+    });
+
     console.log('User subscriptions found:', userSubs.length);
-    userSubs.forEach(s => console.log('  Sub:', s.id, '| customer:', s.stripe_customer_id, '| status:', s.status, '| user_email:', s.user_email));
 
-    const subscription = userSubs.find(s => s.stripe_customer_id && s.status === 'active')
-      || userSubs.find(s => s.stripe_customer_id);
+    // Pick best subscription: active with customer ID first
+    const subscription =
+      userSubs.find(s => s.stripe_customer_id && s.status === 'active') ||
+      userSubs.find(s => s.stripe_customer_id);
 
     if (!subscription?.stripe_customer_id) {
-      console.error('No stripe_customer_id found for', user.email);
-      return Response.json({ error: 'No Stripe customer found. Please contact support.' }, { status: 404 });
+      console.error('No stripe_customer_id found for', user.email, '| subs found:', userSubs.length);
+      return Response.json({ error: 'No active subscription found. Please upgrade to Premium first.' }, { status: 404 });
     }
 
-    console.log('Creating portal session for customer:', subscription.stripe_customer_id);
+    console.log('Creating billing portal for customer:', subscription.stripe_customer_id);
 
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: subscription.stripe_customer_id,
-      return_url: return_url || `${req.headers.get('origin') || 'https://app.base44.com'}/`
+      return_url: return_url || `${req.headers.get('origin') || ''}/`
     });
 
-    console.log('Portal session created:', portalSession.id);
     return Response.json({ url: portalSession.url });
   } catch (error) {
     console.error('Stripe portal error:', error.message);
