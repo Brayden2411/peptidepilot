@@ -11,14 +11,16 @@ Deno.serve(async (req) => {
 
     const { return_url } = await req.json();
 
-    // Find the subscription to get the Stripe customer ID
+    // Find the subscription using service role to ensure full access
     const [byEmail, byCreator] = await Promise.all([
-      base44.entities.Subscription.filter({ user_email: user.email }),
-      base44.entities.Subscription.filter({ created_by: user.email })
+      base44.asServiceRole.entities.Subscription.filter({ user_email: user.email }),
+      base44.asServiceRole.entities.Subscription.filter({ created_by: user.email })
     ]);
     const all = [...byEmail, ...byCreator];
     const seen = new Set();
     const subs = all.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; });
+
+    console.log('Found subscriptions for', user.email, ':', subs.map(s => ({ id: s.id, stripe_customer_id: s.stripe_customer_id, status: s.status })));
 
     const subscription = subs.find(s => s.stripe_customer_id);
     if (!subscription?.stripe_customer_id) {
