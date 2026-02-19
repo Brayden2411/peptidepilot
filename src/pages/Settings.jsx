@@ -2,7 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, User, Bell, Palette, Crown, LogOut, ChevronRight } from 'lucide-react';
+import { 
+  ArrowLeft, User, Bell, Palette, Crown, LogOut, ChevronRight, 
+  Shield, Download, Trash2, ExternalLink, Receipt
+} from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { useSubscription } from '@/components/premium/useSubscription';
@@ -16,13 +19,27 @@ export default function Settings() {
   const [notifPeptide, setNotifPeptide] = useState(true);
   const [notifCycle, setNotifCycle] = useState(true);
   const [portalLoading, setPortalLoading] = useState(false);
+  const [invoices, setInvoices] = useState([]);
+  const [invoicesLoading, setInvoicesLoading] = useState(false);
 
-  const { isPremium, isLoading } = useSubscription();
+  const { isPremium, isLoading, subscription, stripe_period_end } = useSubscription();
   const queryClient = useQueryClient();
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
+    // Always force-refetch subscription when Settings page mounts
+    queryClient.removeQueries({ queryKey: ['subscription'] });
+    queryClient.refetchQueries({ queryKey: ['subscription'] });
   }, []);
+
+  useEffect(() => {
+    if (!isPremium) return;
+    setInvoicesLoading(true);
+    base44.functions.invoke('getBillingHistory', {})
+      .then(res => setInvoices(res?.data?.invoices || []))
+      .catch(() => setInvoices([]))
+      .finally(() => setInvoicesLoading(false));
+  }, [isPremium]);
 
   const handleManageSubscription = async () => {
     setPortalLoading(true);
@@ -38,22 +55,27 @@ export default function Settings() {
       }
     } catch (e) {
       console.error('Portal error:', e);
-      const msg = e?.response?.data?.error || 'Unable to open billing portal. If you subscribed via Stripe, please try again or contact support.';
-      alert(msg);
+      alert(e?.response?.data?.error || 'Unable to open billing portal. Please contact support.');
     } finally {
       setPortalLoading(false);
     }
   };
 
-  // Always force-refetch subscription when Settings page mounts (catches return from Stripe portal)
-  useEffect(() => {
-    queryClient.removeQueries({ queryKey: ['subscription'] });
-    queryClient.refetchQueries({ queryKey: ['subscription'] });
-  }, []);
+  const handleExportData = () => {
+    alert('Data export coming soon.');
+  };
+
+  const handleDeleteAccount = () => {
+    alert('To delete your account, please contact support.');
+  };
 
   const handleSignOut = () => {
     base44.auth.logout(createPageUrl('Home'));
   };
+
+  const renewalDate = stripe_period_end
+    ? new Date(stripe_period_end * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    : null;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -67,37 +89,99 @@ export default function Settings() {
 
         <div className="space-y-4">
 
-          {/* Account Information */}
+          {/* 1. Membership Status */}
           <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
             <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
-              <div className="p-2 bg-violet-50 rounded-lg">
-                <User className="w-4 h-4 text-violet-600" />
+              <div className="p-2 bg-amber-50 rounded-lg">
+                <Crown className="w-4 h-4 text-amber-600" />
               </div>
-              <span className="font-medium text-slate-900">Account Information</span>
+              <span className="font-medium text-slate-900">Membership Status</span>
             </div>
             <div className="px-5 py-4 space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-slate-500">Name</span>
-                <span className="text-sm font-medium text-slate-800">{user?.full_name || '—'}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-slate-500">Email</span>
-                <span className="text-sm font-medium text-slate-800">{user?.email || '—'}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-slate-500">Member Status</span>
+                <span className="text-sm text-slate-500">Status</span>
                 {isLoading ? (
                   <span className="text-sm text-slate-400">Loading...</span>
                 ) : isPremium ? (
                   <PremiumBadge size="sm" />
                 ) : (
-                  <span className="text-sm text-slate-500">Free</span>
+                  <span className="text-sm font-medium text-slate-500">Free Member</span>
                 )}
               </div>
+              {isPremium && (
+                <>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-slate-500">Plan</span>
+                    <span className="text-sm font-medium text-slate-800">
+                      {subscription?.plan === 'premium_annual' ? 'Annual' : 'Monthly'}
+                    </span>
+                  </div>
+                  {renewalDate && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-slate-500">Next billing date</span>
+                      <span className="text-sm font-medium text-slate-800">{renewalDate}</span>
+                    </div>
+                  )}
+                </>
+              )}
+              {!isPremium && !isLoading && (
+                <Link
+                  to={createPageUrl('Premium')}
+                  className="inline-flex items-center gap-1.5 text-sm text-amber-600 font-medium hover:text-amber-700"
+                >
+                  Upgrade to Premium <ChevronRight className="w-3 h-3" />
+                </Link>
+              )}
             </div>
           </div>
 
-          {/* Notification Preferences */}
+          {/* 2. Billing History */}
+          {isPremium && (
+            <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
+                <div className="p-2 bg-violet-50 rounded-lg">
+                  <Receipt className="w-4 h-4 text-violet-600" />
+                </div>
+                <span className="font-medium text-slate-900">Billing History</span>
+              </div>
+              <div className="px-5 py-4">
+                {invoicesLoading ? (
+                  <p className="text-sm text-slate-400">Loading...</p>
+                ) : invoices.length === 0 ? (
+                  <p className="text-sm text-slate-400">No billing history yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {invoices.map(inv => (
+                      <div key={inv.id} className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-slate-800">
+                            ${inv.amount.toFixed(2)} {inv.currency?.toUpperCase()}
+                          </p>
+                          <p className="text-xs text-slate-400">
+                            {new Date(inv.date * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                            inv.status === 'paid' ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-500'
+                          }`}>
+                            {inv.status === 'paid' ? 'Paid' : inv.status}
+                          </span>
+                          {inv.pdf && (
+                            <a href={inv.pdf} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-slate-600">
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* 3. Notification Preferences */}
           <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
             <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
               <div className="p-2 bg-blue-50 rounded-lg">
@@ -120,19 +204,18 @@ export default function Settings() {
                 </div>
                 <Switch checked={notifPeptide} onCheckedChange={setNotifPeptide} />
               </div>
-              {isPremium && (
-                <div className="flex justify-between items-center">
-                  <div>
-                    <p className="text-sm font-medium text-slate-800">Ascend Cycle Notifications</p>
-                    <p className="text-xs text-slate-400">Cycle phase & protocol alerts</p>
-                  </div>
-                  <Switch checked={notifCycle} onCheckedChange={setNotifCycle} />
+              <div className="flex justify-between items-center">
+                <div>
+                  <p className="text-sm font-medium text-slate-800">Cycle Reminders</p>
+                  <p className="text-xs text-slate-400">Cycle phase & protocol alerts</p>
+                  {!isPremium && <p className="text-xs text-amber-500 mt-0.5">Premium only</p>}
                 </div>
-              )}
+                <Switch checked={notifCycle && isPremium} onCheckedChange={setNotifCycle} disabled={!isPremium} />
+              </div>
             </div>
           </div>
 
-          {/* Appearance */}
+          {/* 4. Appearance */}
           <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
             <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
               <div className="p-2 bg-amber-50 rounded-lg">
@@ -151,39 +234,69 @@ export default function Settings() {
             </div>
           </div>
 
-          {/* Divider */}
-          <div className="border-t border-slate-200 my-2" />
-
-          {/* Account Actions */}
+          {/* 5. Data & Privacy */}
           <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
+              <div className="p-2 bg-slate-50 rounded-lg">
+                <Shield className="w-4 h-4 text-slate-500" />
+              </div>
+              <span className="font-medium text-slate-900">Data & Privacy</span>
+            </div>
             <div className="divide-y divide-slate-100">
-              {isPremium && (
-                <button
-                  onClick={handleManageSubscription}
-                  disabled={portalLoading}
-                  className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-slate-50 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-amber-50 rounded-lg">
-                      <Crown className="w-4 h-4 text-amber-500" />
-                    </div>
-                    <span className="text-sm font-medium text-slate-700">
-                      {portalLoading ? 'Opening...' : 'Manage Subscription'}
-                    </span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
-                </button>
-              )}
               <button
-                onClick={handleSignOut}
-                className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-slate-50 transition-colors"
+                onClick={handleExportData}
+                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-slate-50 transition-colors"
               >
-                <div className="p-2 bg-red-50 rounded-lg">
-                  <LogOut className="w-4 h-4 text-red-500" />
+                <div className="flex items-center gap-3">
+                  <Download className="w-4 h-4 text-slate-400" />
+                  <span className="text-sm font-medium text-slate-700">Export My Data</span>
                 </div>
-                <span className="text-sm font-medium text-red-500">Sign Out</span>
+                <ChevronRight className="w-4 h-4 text-slate-300" />
+              </button>
+              <button
+                onClick={handleDeleteAccount}
+                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-red-50 transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <Trash2 className="w-4 h-4 text-red-400" />
+                  <span className="text-sm font-medium text-red-500">Delete My Account</span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-300" />
               </button>
             </div>
+          </div>
+
+          {/* Separator */}
+          <div className="border-t border-slate-200 my-2" />
+
+          {/* Bottom actions */}
+          <div className="flex flex-col gap-2">
+            {isPremium && (
+              <button
+                onClick={handleManageSubscription}
+                disabled={portalLoading}
+                className="w-full flex items-center justify-between px-5 py-4 bg-white rounded-2xl border border-slate-100 text-left hover:bg-slate-50 transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-amber-50 rounded-lg">
+                    <Crown className="w-4 h-4 text-amber-500" />
+                  </div>
+                  <span className="text-sm font-medium text-slate-700">
+                    {portalLoading ? 'Opening...' : 'Manage Subscription'}
+                  </span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </button>
+            )}
+            <button
+              onClick={handleSignOut}
+              className="w-full flex items-center gap-3 px-5 py-4 bg-white rounded-2xl border border-slate-100 text-left hover:bg-red-50 transition-colors"
+            >
+              <div className="p-2 bg-red-50 rounded-lg">
+                <LogOut className="w-4 h-4 text-red-500" />
+              </div>
+              <span className="text-sm font-medium text-red-500">Sign Out</span>
+            </button>
           </div>
 
         </div>
