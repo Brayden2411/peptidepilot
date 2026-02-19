@@ -47,7 +47,7 @@ const features = [
 
 export default function Premium() {
   const queryClient = useQueryClient();
-  const { subscription, isPremium, isLoading } = useSubscription();
+  const { subscription, isPremium, isLoading, stripe_period_end } = useSubscription();
 
 
   const subscribeMutation = useMutation({
