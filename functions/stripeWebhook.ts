@@ -14,6 +14,16 @@ async function upsertSubscription(base44, userEmail, subData) {
   }
 }
 
+async function getEmailFromCustomer(customerId) {
+  try {
+    const customer = await stripe.customers.retrieve(customerId);
+    return customer.email;
+  } catch (e) {
+    console.error('Failed to retrieve customer:', e.message);
+    return null;
+  }
+}
+
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
 
@@ -40,10 +50,16 @@ Deno.serve(async (req) => {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
 
-      // Primary: use client_reference_id (user ID). Fallback: metadata email.
-      const userEmail = session.metadata?.user_email || session.customer_email;
+      // Prefer metadata email, fall back to customer_email, then look up customer
+      let userEmail = session.metadata?.user_email || session.customer_email;
+      if (!userEmail && session.customer) {
+        userEmail = await getEmailFromCustomer(session.customer);
+      }
+
       const stripeCustomerId = session.customer;
       const stripeSubscriptionId = session.subscription;
+
+      console.log('checkout.session.completed — user:', userEmail, 'session:', session.id);
 
       if (!userEmail) {
         console.error('No user email found in session', session.id);
@@ -70,9 +86,10 @@ Deno.serve(async (req) => {
 
     if (event.type === 'customer.subscription.updated') {
       const sub = event.data.object;
-      const customer = await stripe.customers.retrieve(sub.customer);
-      const userEmail = customer.email;
+      const userEmail = sub.metadata?.user_email || await getEmailFromCustomer(sub.customer);
       const isActive = sub.status === 'active' || sub.status === 'trialing';
+
+      console.log('customer.subscription.updated — user:', userEmail, 'status:', sub.status);
 
       if (userEmail) {
         await upsertSubscription(base44, userEmail, {
@@ -87,8 +104,9 @@ Deno.serve(async (req) => {
 
     if (event.type === 'customer.subscription.deleted') {
       const sub = event.data.object;
-      const customer = await stripe.customers.retrieve(sub.customer);
-      const userEmail = customer.email;
+      const userEmail = sub.metadata?.user_email || await getEmailFromCustomer(sub.customer);
+
+      console.log('customer.subscription.deleted — user:', userEmail);
 
       if (userEmail) {
         const existing = await base44.asServiceRole.entities.Subscription.filter({ created_by: userEmail });
