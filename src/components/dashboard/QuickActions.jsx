@@ -26,8 +26,8 @@ const actions = [
     gradient: "from-amber-500 to-orange-600"
   },
   {
-    title: "My Schedule",
-    description: "View reminders",
+    title: "Cycle Schedule",
+    description: "Add to Cycle Schedule",
     icon: Calendar,
     page: "Schedule",
     gradient: "from-rose-500 to-pink-600"
