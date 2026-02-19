@@ -67,9 +67,11 @@ Deno.serve(async (req) => {
       const stripeSubscriptionId = session.subscription;
 
       let periodEnd = null;
+      let periodEndTs = null;
       if (stripeSubscriptionId) {
         const sub = await stripe.subscriptions.retrieve(stripeSubscriptionId);
-        periodEnd = new Date(sub.current_period_end * 1000).toISOString().split('T')[0];
+        periodEndTs = sub.current_period_end;
+        periodEnd = new Date(periodEndTs * 1000).toISOString().split('T')[0];
       }
 
       await upsertSubscription(base44, userEmail, {
@@ -77,6 +79,7 @@ Deno.serve(async (req) => {
         status: 'active',
         start_date: new Date().toISOString().split('T')[0],
         end_date: periodEnd,
+        stripe_period_end: periodEndTs,
         stripe_customer_id: stripeCustomerId,
         stripe_subscription_id: stripeSubscriptionId,
         features: ['ai_insights', 'analytics', 'education', 'priority_updates', 'integrations']
