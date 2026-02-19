@@ -215,26 +215,7 @@ export default function Settings() {
             </div>
           </div>
 
-          {/* 4. Appearance */}
-          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
-              <div className="p-2 bg-amber-50 rounded-lg">
-                <Palette className="w-4 h-4 text-amber-600" />
-              </div>
-              <span className="font-medium text-slate-900">Appearance</span>
-            </div>
-            <div className="px-5 py-4">
-              <div className="flex justify-between items-center">
-                <div>
-                  <p className="text-sm font-medium text-slate-800">Dark Mode</p>
-                  <p className="text-xs text-slate-400">Switch between light and dark</p>
-                </div>
-                <Switch checked={isDark} onCheckedChange={setIsDark} />
-              </div>
-            </div>
-          </div>
-
-          {/* 5. Data & Privacy */}
+          {/* 4. Data & Privacy */}
           <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
             <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
               <div className="p-2 bg-slate-50 rounded-lg">
