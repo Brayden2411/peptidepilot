@@ -33,6 +33,7 @@ Deno.serve(async (req) => {
       status: 'active',
       start_date: new Date().toISOString().split('T')[0],
       end_date: sub ? new Date(sub.current_period_end * 1000).toISOString().split('T')[0] : null,
+      stripe_period_end: sub ? sub.current_period_end : null,
       stripe_customer_id: session.customer,
       stripe_subscription_id: sub?.id || null,
       features: ['ai_insights', 'analytics', 'education', 'priority_updates', 'integrations']
