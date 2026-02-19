@@ -12,32 +12,30 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { plan, success_url, cancel_url } = await req.json();
+    const { success_url, cancel_url } = await req.json();
 
     const priceId = Deno.env.get('STRIPE_PRICE_ID');
-
-    console.log('Using price ID:', priceId);
-    console.log('Plan:', plan);
-
-    if (!plan) {
-      return Response.json({ error: 'Invalid plan' }, { status: 400 });
+    if (!priceId) {
+      console.error('STRIPE_PRICE_ID is not set');
+      return Response.json({ error: 'Price not configured' }, { status: 500 });
     }
 
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
+      client_reference_id: user.id,
+      customer_email: user.email,
       success_url: success_url || `${req.headers.get('origin')}/`,
       cancel_url: cancel_url || `${req.headers.get('origin')}/`,
-      customer_email: user.email,
       metadata: {
         base44_app_id: Deno.env.get('BASE44_APP_ID'),
-        user_email: user.email,
-        plan
+        user_id: user.id,
+        user_email: user.email
       }
     });
 
-    console.log('Checkout session created:', session.id);
+    console.log('Checkout session created:', session.id, 'for user:', user.email);
     return Response.json({ url: session.url });
   } catch (error) {
     console.error('Stripe checkout error:', error.message);

@@ -16,7 +16,13 @@ Deno.serve(async (req) => {
       expand: ['subscription']
     });
 
-    if (session.payment_status !== 'paid' && session.subscription?.status !== 'active' && session.subscription?.status !== 'trialing') {
+    console.log('Verify session:', session.id, 'payment_status:', session.payment_status, 'sub status:', session.subscription?.status);
+
+    const paid = session.payment_status === 'paid';
+    const subActive = session.subscription?.status === 'active' || session.subscription?.status === 'trialing';
+
+    if (!paid && !subActive) {
+      console.log('Session not paid/active, skipping subscription update');
       return Response.json({ active: false });
     }
 
@@ -31,14 +37,14 @@ Deno.serve(async (req) => {
       features: ['ai_insights', 'analytics', 'education', 'priority_updates', 'integrations']
     };
 
-    const existingSubs = await base44.asServiceRole.entities.Subscription.filter({ created_by: user.email });
-    if (existingSubs.length > 0) {
-      await base44.asServiceRole.entities.Subscription.update(existingSubs[0].id, subData);
+    const existing = await base44.asServiceRole.entities.Subscription.filter({ created_by: user.email });
+    if (existing.length > 0) {
+      await base44.asServiceRole.entities.Subscription.update(existing[0].id, subData);
     } else {
       await base44.asServiceRole.entities.Subscription.create({ ...subData, created_by: user.email });
     }
 
-    console.log(`Session verified and subscription activated for ${user.email}`);
+    console.log(`Session verified — subscription activated for ${user.email}`);
     return Response.json({ active: true });
   } catch (error) {
     console.error('Verify session error:', error.message);
