@@ -3,10 +3,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
-const PRICES = {
-  premium: Deno.env.get('STRIPE_PRICE_ID'), // Set STRIPE_PRICE_ID in environment variables
-};
-
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -18,8 +14,13 @@ Deno.serve(async (req) => {
 
     const { plan, success_url, cancel_url } = await req.json();
 
-    const priceId = PRICES[plan];
-    if (!priceId) {
+    // Use env var with fallback to the confirmed test price ID
+    const priceId = Deno.env.get('STRIPE_PRICE_ID') || 'price_1T2JqkFaI99xQNcMgpf6Qsb5';
+
+    console.log('Using price ID:', priceId);
+    console.log('Plan:', plan);
+
+    if (!plan) {
       return Response.json({ error: 'Invalid plan' }, { status: 400 });
     }
 
@@ -37,9 +38,10 @@ Deno.serve(async (req) => {
       }
     });
 
+    console.log('Checkout session created:', session.id);
     return Response.json({ url: session.url });
   } catch (error) {
-    console.error('Stripe checkout error:', error);
+    console.error('Stripe checkout error:', error.message);
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
