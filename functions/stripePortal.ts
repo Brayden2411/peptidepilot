@@ -5,63 +5,43 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
 Deno.serve(async (req) => {
   try {
-    // Read body first before SDK consumes the request stream
-    let return_url = null;
-    let bodyText = '';
-    try {
-      bodyText = await req.text();
-      if (bodyText) {
-        const body = JSON.parse(bodyText);
-        return_url = body.return_url || null;
-      }
-    } catch (_) {}
-
-    // Create a new Request with the same body for the SDK
-    const clonedReq = new Request(req.url, {
-      method: req.method,
-      headers: req.headers,
-      body: bodyText || null
-    });
-
-    const base44 = createClientFromRequest(clonedReq);
+    const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) {
-      console.error('Unauthorized - no user');
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { return_url } = await req.json();
+
     console.log('stripePortal called for user:', user.email);
 
-    // Find subscription by user_email (set by webhook) or created_by (legacy)
-    const [byEmail, byCreator] = await Promise.all([
-      base44.asServiceRole.entities.Subscription.filter({ user_email: user.email }),
-      base44.asServiceRole.entities.Subscription.filter({ created_by: user.email })
-    ]);
+    // List ALL subscriptions and filter in-memory to avoid field mapping issues
+    const allSubs = await base44.asServiceRole.entities.Subscription.list();
+    console.log('Total subscriptions in DB:', allSubs.length);
 
-    const all = [...byEmail, ...byCreator];
-    const seen = new Set();
-    const subs = all.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; });
+    const userSubs = allSubs.filter(s =>
+      s.user_email === user.email ||
+      s.created_by === user.email
+    );
+    console.log('User subscriptions found:', userSubs.length);
+    userSubs.forEach(s => console.log('  Sub:', s.id, '| customer:', s.stripe_customer_id, '| status:', s.status, '| user_email:', s.user_email));
 
-    console.log('Found', subs.length, 'subscription(s) for', user.email);
-    subs.forEach(s => console.log('  Sub:', s.id, '| customer:', s.stripe_customer_id, '| status:', s.status));
-
-    // Prefer active subscription with stripe_customer_id
-    const subscription = subs.find(s => s.stripe_customer_id && s.status === 'active')
-      || subs.find(s => s.stripe_customer_id);
+    const subscription = userSubs.find(s => s.stripe_customer_id && s.status === 'active')
+      || userSubs.find(s => s.stripe_customer_id);
 
     if (!subscription?.stripe_customer_id) {
-      console.error('No stripe_customer_id found. Total subs:', subs.length);
+      console.error('No stripe_customer_id found for', user.email);
       return Response.json({ error: 'No Stripe customer found. Please contact support.' }, { status: 404 });
     }
 
-    console.log('Creating portal for customer:', subscription.stripe_customer_id);
+    console.log('Creating portal session for customer:', subscription.stripe_customer_id);
 
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: subscription.stripe_customer_id,
-      return_url: return_url || 'https://app.base44.com'
+      return_url: return_url || `${req.headers.get('origin') || 'https://app.base44.com'}/`
     });
 
-    console.log('Portal session created for:', user.email);
+    console.log('Portal session created:', portalSession.id);
     return Response.json({ url: portalSession.url });
   } catch (error) {
     console.error('Stripe portal error:', error.message);
