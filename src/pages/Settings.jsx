@@ -31,9 +31,15 @@ export default function Settings() {
         return_url: `${window.location.origin}${createPageUrl('Settings')}`
       });
       const url = response?.data?.url;
-      if (url) window.location.href = url;
+      if (url) {
+        window.location.href = url;
+      } else {
+        alert('Unable to open billing portal. Please try again.');
+      }
     } catch (e) {
       console.error('Portal error:', e);
+      const msg = e?.response?.data?.error || 'Unable to open billing portal. If you subscribed via Stripe, please try again or contact support.';
+      alert(msg);
     } finally {
       setPortalLoading(false);
     }
