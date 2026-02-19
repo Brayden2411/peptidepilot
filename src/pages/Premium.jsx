@@ -77,7 +77,11 @@ export default function Premium() {
   React.useEffect(() => {
     if (!sessionId) return;
     base44.functions.invoke('stripeVerifySession', { session_id: sessionId })
-      .then(() => queryClient.invalidateQueries({ queryKey: ['subscription'] }))
+      .then(() => {
+        // Force full refetch — don't rely on cache
+        queryClient.invalidateQueries({ queryKey: ['subscription'] });
+        queryClient.refetchQueries({ queryKey: ['subscription'] });
+      })
       .catch(console.error);
   }, [sessionId]);
 
