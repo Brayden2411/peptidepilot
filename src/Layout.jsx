@@ -32,7 +32,8 @@ const navItems = [
   { name: 'AI Assessment', icon: Brain, page: 'Assessment' },
   { name: 'Analytics', icon: BarChart3, page: 'Analytics', highlight: true },
   { name: 'Integrations', icon: Watch, page: 'Integrations', highlight: true },
-  { name: 'Premium', icon: Crown, page: 'Premium', highlight: true }
+  { name: 'Premium', icon: Crown, page: 'Premium', highlight: true },
+  { name: 'Settings', icon: Settings, page: 'Settings' }
 ];
 
 export default function Layout({ children }) {
