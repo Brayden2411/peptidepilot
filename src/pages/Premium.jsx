@@ -47,7 +47,7 @@ const features = [
 
 export default function Premium() {
   const queryClient = useQueryClient();
-  const { subscription, isPremium, isLoading, stripe_period_end, plan_type } = useSubscription();
+  const { subscription, isPremium, isLoading, stripe_period_end, planLabel } = useSubscription();
 
 
   const subscribeMutation = useMutation({
@@ -104,7 +104,7 @@ export default function Premium() {
             
             <div className="bg-white/10 rounded-xl p-4 inline-block">
               <p className="text-sm text-slate-300">
-                Plan: <span className="font-medium text-white">Premium · {plan_type === 'year' ? 'Annual' : 'Monthly'}</span>
+                Plan: <span className="font-medium text-white">Premium{planLabel ? ` · ${planLabel}` : ''}</span>
               </p>
               {stripe_period_end && (
                 <p className="text-sm text-slate-400 mt-1">
