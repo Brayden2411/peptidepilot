@@ -8,7 +8,10 @@ export function useSubscription() {
       const user = await base44.auth.me();
       return base44.entities.Subscription.filter({ created_by: user.email });
     },
-    initialData: []
+    initialData: [],
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true
   });
 
   const subscription = subscriptions[0];
