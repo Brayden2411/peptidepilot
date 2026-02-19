@@ -16,6 +16,8 @@ export function useSubscription() {
 
   const subscription = data?.subscription;
   const stripe_period_end = data?.stripe_period_end;
+  // "month" or "year" — read directly from Stripe price object
+  const plan_type = data?.plan_type || null;
 
   const isPremium = subscription?.status === 'active' &&
     (subscription?.plan === 'premium' || subscription?.plan === 'premium_annual');
@@ -25,7 +27,7 @@ export function useSubscription() {
     isPremium,
     isLoading,
     plan: subscription?.plan || 'free',
-    // Unix timestamp from Stripe — the only source of truth for renewal date
+    plan_type,
     stripe_period_end
   };
 }
