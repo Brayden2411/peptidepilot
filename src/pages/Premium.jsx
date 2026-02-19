@@ -104,7 +104,7 @@ export default function Premium() {
             
             <div className="bg-white/10 rounded-xl p-4 inline-block">
               <p className="text-sm text-slate-300">
-                Plan: <span className="font-medium text-white">Premium · $5.99/month</span>
+                Plan: <span className="font-medium text-white">Premium · {plan_type === 'year' ? 'Annual' : 'Monthly'}</span>
               </p>
               {stripe_period_end && (
                 <p className="text-sm text-slate-400 mt-1">
