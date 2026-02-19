@@ -57,6 +57,7 @@ import PeptideLibrary from './pages/PeptideLibrary';
 import Premium from './pages/Premium';
 import Schedule from './pages/Schedule';
 import WellnessCheck from './pages/WellnessCheck';
+import Settings from './pages/Settings';
 import __Layout from './Layout.jsx';
 
 
@@ -71,6 +72,7 @@ export const PAGES = {
     "Premium": Premium,
     "Schedule": Schedule,
     "WellnessCheck": WellnessCheck,
+    "Settings": Settings,
 }
 
 export const pagesConfig = {
