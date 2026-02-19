@@ -10,12 +10,12 @@ Deno.serve(async (req) => {
     const webhookSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET');
     const body = await req.text();
 
-    let event;
-    if (webhookSecret) {
-      event = await stripe.webhooks.constructEventAsync(body, sig, webhookSecret);
-    } else {
-      event = JSON.parse(body);
+    if (!webhookSecret) {
+      console.error('STRIPE_WEBHOOK_SECRET is not set');
+      return Response.json({ error: 'Webhook secret not configured' }, { status: 500 });
     }
+
+    const event = await stripe.webhooks.constructEventAsync(body, sig, webhookSecret);
 
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
