@@ -26,11 +26,12 @@ Deno.serve(async (req) => {
     const seen = new Set();
     const subs = all.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; });
 
-    console.log('Found subscriptions for', user.email, ':', subs.map(s => ({ id: s.id, stripe_customer_id: s.stripe_customer_id, status: s.status })));
+    console.log('Found subscriptions for', user.email, ':', JSON.stringify(subs.map(s => ({ id: s.id, stripe_customer_id: s.stripe_customer_id, status: s.status }))));
 
     const subscription = subs.find(s => s.stripe_customer_id);
     if (!subscription?.stripe_customer_id) {
-      return Response.json({ error: 'No Stripe customer found' }, { status: 404 });
+      console.error('No stripe_customer_id found for user:', user.email, 'Total subs found:', subs.length);
+      return Response.json({ error: 'No Stripe customer found. Please contact support.' }, { status: 404 });
     }
 
     const portalSession = await stripe.billingPortal.sessions.create({
