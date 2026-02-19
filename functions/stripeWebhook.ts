@@ -17,6 +17,34 @@ Deno.serve(async (req) => {
 
     const event = await stripe.webhooks.constructEventAsync(body, sig, webhookSecret);
 
+    if (event.type === 'checkout.session.completed' || event.type === 'customer.subscription.created') {
+      // For subscription.created we resolve the email via customer
+      if (event.type === 'customer.subscription.created') {
+        const stripeSubscription = event.data.object;
+        const customer = await stripe.customers.retrieve(stripeSubscription.customer);
+        const userEmail = customer.email;
+        if (userEmail) {
+          const existingSubs = await base44.asServiceRole.entities.Subscription.filter({ created_by: userEmail });
+          const subData = {
+            plan: 'premium',
+            status: stripeSubscription.status === 'active' ? 'active' : 'trial',
+            start_date: new Date().toISOString().split('T')[0],
+            end_date: new Date(stripeSubscription.current_period_end * 1000).toISOString().split('T')[0],
+            stripe_customer_id: stripeSubscription.customer,
+            stripe_subscription_id: stripeSubscription.id,
+            features: ['ai_insights', 'analytics', 'education', 'priority_updates', 'integrations']
+          };
+          if (existingSubs.length > 0) {
+            await base44.asServiceRole.entities.Subscription.update(existingSubs[0].id, subData);
+          } else {
+            await base44.asServiceRole.entities.Subscription.create({ ...subData, created_by: userEmail });
+          }
+          console.log(`Subscription created for ${userEmail}`);
+        }
+        return Response.json({ received: true });
+      }
+    }
+
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
       const userEmail = session.metadata?.user_email;
