@@ -22,7 +22,7 @@ export default function Settings() {
   const [invoices, setInvoices] = useState([]);
   const [invoicesLoading, setInvoicesLoading] = useState(false);
 
-  const { isPremium, isLoading, subscription, stripe_period_end } = useSubscription();
+  const { isPremium, isLoading, subscription, stripe_period_end, plan_type } = useSubscription();
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -113,7 +113,7 @@ export default function Settings() {
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-slate-500">Plan</span>
                     <span className="text-sm font-medium text-slate-800">
-                      {subscription?.plan === 'premium_annual' ? 'Annual' : 'Monthly'}
+                      {plan_type === 'year' ? 'Annual' : plan_type === 'month' ? 'Monthly' : '—'}
                     </span>
                   </div>
                   {renewalDate && (
