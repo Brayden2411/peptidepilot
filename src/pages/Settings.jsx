@@ -18,6 +18,7 @@ export default function Settings() {
   const [portalLoading, setPortalLoading] = useState(false);
 
   const { isPremium, isLoading } = useSubscription();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
