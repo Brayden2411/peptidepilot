@@ -9,7 +9,13 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { return_url } = await req.json();
+    let return_url;
+    try {
+      const body = await req.json();
+      return_url = body.return_url;
+    } catch (_) {
+      return_url = null;
+    }
 
     // Find the subscription using service role to ensure full access
     const [byEmail, byCreator] = await Promise.all([
