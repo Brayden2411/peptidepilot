@@ -56,8 +56,8 @@ import LogPeptide from './pages/LogPeptide';
 import PeptideLibrary from './pages/PeptideLibrary';
 import Premium from './pages/Premium';
 import Schedule from './pages/Schedule';
-import WellnessCheck from './pages/WellnessCheck';
 import Settings from './pages/Settings';
+import WellnessCheck from './pages/WellnessCheck';
 import __Layout from './Layout.jsx';
 
 
@@ -71,8 +71,8 @@ export const PAGES = {
     "PeptideLibrary": PeptideLibrary,
     "Premium": Premium,
     "Schedule": Schedule,
-    "WellnessCheck": WellnessCheck,
     "Settings": Settings,
+    "WellnessCheck": WellnessCheck,
 }
 
 export const pagesConfig = {
