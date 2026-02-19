@@ -17,20 +17,22 @@ Deno.serve(async (req) => {
       return_url = null;
     }
 
-    // Find the subscription using service role to ensure full access
-    const [byEmail, byCreator] = await Promise.all([
-      base44.asServiceRole.entities.Subscription.filter({ user_email: user.email }),
-      base44.asServiceRole.entities.Subscription.filter({ created_by: user.email })
-    ]);
+    // Find subscription by user_email (set by webhook) or created_by (legacy)
+    const byEmail = await base44.asServiceRole.entities.Subscription.filter({ user_email: user.email });
+    const byCreator = await base44.asServiceRole.entities.Subscription.filter({ created_by: user.email });
     const all = [...byEmail, ...byCreator];
     const seen = new Set();
     const subs = all.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; });
 
-    console.log('Found subscriptions for', user.email, ':', JSON.stringify(subs.map(s => ({ id: s.id, stripe_customer_id: s.stripe_customer_id, status: s.status }))));
+    console.log('Found', subs.length, 'subscription(s) for', user.email);
+    subs.forEach(s => console.log('  Sub:', s.id, '| customer:', s.stripe_customer_id, '| status:', s.status));
 
-    const subscription = subs.find(s => s.stripe_customer_id);
+    // Prefer active subscription with a stripe_customer_id
+    const subscription = subs.find(s => s.stripe_customer_id && s.status === 'active')
+      || subs.find(s => s.stripe_customer_id);
+
     if (!subscription?.stripe_customer_id) {
-      console.error('No stripe_customer_id found for user:', user.email, 'Total subs found:', subs.length);
+      console.error('No stripe_customer_id found. Subs:', subs.length);
       return Response.json({ error: 'No Stripe customer found. Please contact support.' }, { status: 404 });
     }
 
