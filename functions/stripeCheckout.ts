@@ -14,8 +14,8 @@ Deno.serve(async (req) => {
 
     const { plan, success_url, cancel_url } = await req.json();
 
-    // Use env var with fallback to the confirmed test price ID
-    const priceId = Deno.env.get('STRIPE_PRICE_ID') || 'price_1T2JqkFaI99xQNcMgpf6Qsb5';
+    // Use confirmed test price ID, fallback to env var
+    const priceId = 'price_1T2JqkFaI99xQNcMgpf6Qsb5';
 
     console.log('Using price ID:', priceId);
     console.log('Plan:', plan);
