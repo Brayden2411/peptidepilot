@@ -71,7 +71,16 @@ export default function Premium() {
   });
 
   const urlParams = new URLSearchParams(window.location.search);
-  const justSubscribed = urlParams.get('success') === 'true';
+  const sessionId = urlParams.get('session_id');
+  const justSubscribed = urlParams.get('success') === 'true' || !!sessionId;
+
+  // Verify session and activate subscription if coming back from Stripe
+  React.useEffect(() => {
+    if (!sessionId) return;
+    base44.functions.invoke('stripeVerifySession', { session_id: sessionId })
+      .then(() => queryClient.invalidateQueries({ queryKey: ['subscription'] }))
+      .catch(console.error);
+  }, [sessionId]);
 
   if (isPremium || justSubscribed) {
     return (
