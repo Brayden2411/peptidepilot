@@ -16,11 +16,15 @@ export function useSubscription() {
 
   const subscription = data?.subscription;
   const stripe_period_end = data?.stripe_period_end;
-  // "month" or "year" — read directly from Stripe price object
+  // "month" or "year" — read directly from Stripe price object (source of truth)
+  // Never infer from DB plan field or dates
   const plan_type = data?.plan_type || null;
 
   const isPremium = subscription?.status === 'active' &&
     (subscription?.plan === 'premium' || subscription?.plan === 'premium_annual');
+
+  // Display label: only trust Stripe's interval. If not available, show nothing.
+  const planLabel = plan_type === 'month' ? 'Monthly' : plan_type === 'year' ? 'Annual' : null;
 
   return {
     subscription,
@@ -28,6 +32,7 @@ export function useSubscription() {
     isLoading,
     plan: subscription?.plan || 'free',
     plan_type,
+    planLabel,
     stripe_period_end
   };
 }
