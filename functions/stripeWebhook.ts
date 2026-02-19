@@ -96,17 +96,24 @@ Deno.serve(async (req) => {
       console.log('customer.subscription.updated — user:', userEmail, 'status:', sub.status);
 
       if (userEmail) {
-        await upsertSubscription(base44, userEmail, {
-          plan: 'premium',
-          status: isActive ? 'active' : 'cancelled',
-          end_date: new Date(sub.current_period_end * 1000).toISOString().split('T')[0],
-          stripe_period_end: sub.current_period_end,
-          stripe_customer_id: sub.customer,
-          stripe_subscription_id: sub.id
-        });
-        if (isCanceled) {
-          console.log(`Subscription downgraded/cancelled for ${userEmail} (status: ${sub.status})`);
-        }
+        const updateData = isCanceled
+          ? {
+              plan: 'free',
+              status: 'cancelled',
+              stripe_customer_id: sub.customer,
+              stripe_subscription_id: sub.id
+            }
+          : {
+              plan: 'premium',
+              status: 'active',
+              end_date: new Date(sub.current_period_end * 1000).toISOString().split('T')[0],
+              stripe_period_end: sub.current_period_end,
+              stripe_customer_id: sub.customer,
+              stripe_subscription_id: sub.id
+            };
+
+        await upsertSubscription(base44, userEmail, updateData);
+        console.log(`Subscription ${isCanceled ? 'cancelled (plan → free)' : 'updated (active)'} for ${userEmail}`);
       }
     }
 
@@ -117,19 +124,18 @@ Deno.serve(async (req) => {
       console.log('customer.subscription.deleted — user:', userEmail);
 
       if (userEmail) {
-        // Cancel by user_email field
+        const cancelData = { plan: 'free', status: 'cancelled' };
         const byEmail = await base44.asServiceRole.entities.Subscription.filter({ user_email: userEmail });
         for (const s of byEmail) {
-          await base44.asServiceRole.entities.Subscription.update(s.id, { status: 'cancelled' });
+          await base44.asServiceRole.entities.Subscription.update(s.id, cancelData);
         }
-        // Also cancel legacy records created_by user
         const byCreator = await base44.asServiceRole.entities.Subscription.filter({ created_by: userEmail });
         for (const s of byCreator) {
           if (s.status !== 'cancelled') {
-            await base44.asServiceRole.entities.Subscription.update(s.id, { status: 'cancelled' });
+            await base44.asServiceRole.entities.Subscription.update(s.id, cancelData);
           }
         }
-        console.log(`All subscriptions cancelled for ${userEmail}`);
+        console.log(`All subscriptions set to plan:free, status:cancelled for ${userEmail}`);
       }
     }
 
