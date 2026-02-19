@@ -39,6 +39,12 @@ export default function Settings() {
     }
   };
 
+  // When returning from Stripe portal, force re-fetch subscription status
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ['subscription'] });
+    queryClient.refetchQueries({ queryKey: ['subscription'] });
+  }, []);
+
   const handleSignOut = () => {
     base44.auth.logout(createPageUrl('Home'));
   };
