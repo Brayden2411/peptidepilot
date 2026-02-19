@@ -25,9 +25,13 @@ Deno.serve(async (req) => {
 
     // Fetch live data from Stripe
     let stripe_period_end = null;
+    let plan_type = null;
     try {
-      const stripeSub = await stripe.subscriptions.retrieve(sub.stripe_subscription_id);
+      const stripeSub = await stripe.subscriptions.retrieve(sub.stripe_subscription_id, {
+        expand: ['items.data.price']
+      });
       stripe_period_end = stripeSub.current_period_end;
+      plan_type = stripeSub.items?.data?.[0]?.price?.recurring?.interval || null;
 
       // Keep DB in sync if it diverges
       if (sub.stripe_period_end !== stripe_period_end) {
@@ -38,11 +42,10 @@ Deno.serve(async (req) => {
       }
     } catch (e) {
       console.error('Failed to fetch Stripe subscription:', e.message);
-      // Fall back to stored value if available
       stripe_period_end = sub.stripe_period_end || null;
     }
 
-    return Response.json({ subscription: sub, stripe_period_end });
+    return Response.json({ subscription: sub, stripe_period_end, plan_type });
   } catch (error) {
     console.error('getSubscriptionStatus error:', error.message);
     return Response.json({ error: error.message }, { status: 500 });
