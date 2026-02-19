@@ -106,9 +106,11 @@ export default function Premium() {
               <p className="text-sm text-slate-300">
                 Plan: <span className="font-medium text-white">Premium · $5.99/month</span>
               </p>
-              {subscription?.end_date && (
+              {(subscription?.stripe_period_end || subscription?.end_date) && (
                 <p className="text-sm text-slate-400 mt-1">
-                  Renews: {new Date(subscription.end_date).toLocaleDateString()}
+                  Renews: {subscription?.stripe_period_end
+                    ? new Date(subscription.stripe_period_end * 1000).toLocaleDateString()
+                    : new Date(subscription.end_date).toLocaleDateString()}
                 </p>
               )}
             </div>
