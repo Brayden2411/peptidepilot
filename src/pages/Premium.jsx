@@ -60,7 +60,7 @@ export default function Premium() {
 
       const { data } = await base44.functions.invoke('stripeCheckout', {
         plan: 'premium',
-        success_url: `${window.location.origin}${createPageUrl('Premium')}?success=true`,
+        success_url: `${window.location.origin}${createPageUrl('Premium')}?success=true&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${window.location.origin}${createPageUrl('Premium')}`
       });
 
