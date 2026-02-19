@@ -35,7 +35,7 @@ export default function Assessment() {
   const [concerns, setConcerns] = useState('');
   const [loading, setLoading] = useState(false);
   const [insights, setInsights] = useState(null);
-  const { isPremium } = useSubscription();
+  const { isPremium, isLoading: subLoading } = useSubscription();
 
   const { data: wellnessLogs } = useQuery({
     queryKey: ['wellnessLogs'],
