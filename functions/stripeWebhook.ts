@@ -86,7 +86,9 @@ Deno.serve(async (req) => {
     if (event.type === 'customer.subscription.updated') {
       const sub = event.data.object;
       const userEmail = sub.metadata?.user_email || await getEmailFromCustomer(sub.customer);
+      const canceledStatuses = ['canceled', 'cancelled', 'incomplete_expired', 'unpaid', 'past_due'];
       const isActive = sub.status === 'active' || sub.status === 'trialing';
+      const isCanceled = canceledStatuses.includes(sub.status);
 
       console.log('customer.subscription.updated — user:', userEmail, 'status:', sub.status);
 
@@ -98,6 +100,9 @@ Deno.serve(async (req) => {
           stripe_customer_id: sub.customer,
           stripe_subscription_id: sub.id
         });
+        if (isCanceled) {
+          console.log(`Subscription downgraded/cancelled for ${userEmail} (status: ${sub.status})`);
+        }
       }
     }
 
@@ -108,11 +113,19 @@ Deno.serve(async (req) => {
       console.log('customer.subscription.deleted — user:', userEmail);
 
       if (userEmail) {
-        const existing = await base44.asServiceRole.entities.Subscription.filter({ user_email: userEmail });
-        if (existing.length > 0) {
-          await base44.asServiceRole.entities.Subscription.update(existing[0].id, { status: 'cancelled' });
-          console.log(`Subscription cancelled for ${userEmail}`);
+        // Cancel by user_email field
+        const byEmail = await base44.asServiceRole.entities.Subscription.filter({ user_email: userEmail });
+        for (const s of byEmail) {
+          await base44.asServiceRole.entities.Subscription.update(s.id, { status: 'cancelled' });
         }
+        // Also cancel legacy records created_by user
+        const byCreator = await base44.asServiceRole.entities.Subscription.filter({ created_by: userEmail });
+        for (const s of byCreator) {
+          if (s.status !== 'cancelled') {
+            await base44.asServiceRole.entities.Subscription.update(s.id, { status: 'cancelled' });
+          }
+        }
+        console.log(`All subscriptions cancelled for ${userEmail}`);
       }
     }
 
