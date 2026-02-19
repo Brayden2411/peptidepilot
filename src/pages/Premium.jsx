@@ -58,15 +58,14 @@ export default function Premium() {
         return;
       }
 
-      const { data } = await base44.functions.invoke('stripeCheckout', {
-        plan: 'premium',
+      const response = await base44.functions.invoke('stripeCheckout', {
         success_url: `${window.location.origin}${createPageUrl('Premium')}?success=true&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${window.location.origin}${createPageUrl('Premium')}`
       });
 
-      if (data?.url) {
-        window.location.href = data.url;
-      }
+      const url = response?.data?.url;
+      if (!url) throw new Error('No checkout URL returned from Stripe');
+      window.location.href = url;
     }
   });
 
