@@ -3,18 +3,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
-async function upsertSubscription(base44, userEmail, subData) {
-  // Look up by user_email field (not created_by, since webhook runs as service)
-  const existing = await base44.asServiceRole.entities.Subscription.filter({ user_email: userEmail });
-  if (existing.length > 0) {
-    await base44.asServiceRole.entities.Subscription.update(existing[0].id, subData);
-    console.log(`Subscription updated for ${userEmail}`);
-  } else {
-    await base44.asServiceRole.entities.Subscription.create({ ...subData, user_email: userEmail });
-    console.log(`Subscription created for ${userEmail}`);
-  }
-}
-
 async function getEmailFromCustomer(customerId) {
   try {
     const customer = await stripe.customers.retrieve(customerId);
@@ -23,6 +11,50 @@ async function getEmailFromCustomer(customerId) {
     console.error('Failed to retrieve customer:', e.message);
     return null;
   }
+}
+
+async function upsertSubscription(base44, userEmail, subData) {
+  // Look up by user_email field first, then by created_by
+  const byEmail = await base44.asServiceRole.entities.Subscription.filter({ user_email: userEmail });
+  const byCreator = await base44.asServiceRole.entities.Subscription.filter({ created_by: userEmail });
+
+  const seen = new Set();
+  const existing = [...byEmail, ...byCreator].filter(s => {
+    if (seen.has(s.id)) return false;
+    seen.add(s.id);
+    return true;
+  });
+
+  if (existing.length > 0) {
+    await base44.asServiceRole.entities.Subscription.update(existing[0].id, subData);
+    console.log(`Subscription updated for ${userEmail}:`, JSON.stringify(subData));
+  } else {
+    await base44.asServiceRole.entities.Subscription.create({ ...subData, user_email: userEmail });
+    console.log(`Subscription created for ${userEmail}:`, JSON.stringify(subData));
+  }
+}
+
+async function findEmailForSubscription(base44, stripeSubId, stripeCustomerId) {
+  // 1. Try to find by stripe_subscription_id in DB
+  if (stripeSubId) {
+    const bySubId = await base44.asServiceRole.entities.Subscription.filter({ stripe_subscription_id: stripeSubId });
+    if (bySubId.length > 0 && bySubId[0].user_email) return bySubId[0].user_email;
+    if (bySubId.length > 0 && bySubId[0].created_by) return bySubId[0].created_by;
+  }
+
+  // 2. Try to find by stripe_customer_id in DB
+  if (stripeCustomerId) {
+    const byCust = await base44.asServiceRole.entities.Subscription.filter({ stripe_customer_id: stripeCustomerId });
+    if (byCust.length > 0 && byCust[0].user_email) return byCust[0].user_email;
+    if (byCust.length > 0 && byCust[0].created_by) return byCust[0].created_by;
+  }
+
+  // 3. Fallback: fetch from Stripe customer object
+  if (stripeCustomerId) {
+    return await getEmailFromCustomer(stripeCustomerId);
+  }
+
+  return null;
 }
 
 Deno.serve(async (req) => {
@@ -88,38 +120,38 @@ Deno.serve(async (req) => {
 
     if (event.type === 'customer.subscription.updated') {
       const sub = event.data.object;
-      const userEmail = sub.metadata?.user_email || await getEmailFromCustomer(sub.customer);
-      const canceledStatuses = ['canceled', 'cancelled', 'incomplete_expired', 'unpaid', 'past_due'];
+      const userEmail = await findEmailForSubscription(base44, sub.id, sub.customer);
+      const canceledStatuses = ['canceled', 'cancelled', 'incomplete_expired', 'unpaid'];
       const isActive = sub.status === 'active' || sub.status === 'trialing';
       const isCanceled = canceledStatuses.includes(sub.status);
 
       console.log('customer.subscription.updated — user:', userEmail, 'status:', sub.status);
 
       if (userEmail) {
-        const updateData = isCanceled
-          ? {
-              plan: 'free',
-              status: 'cancelled',
-              stripe_customer_id: sub.customer,
-              stripe_subscription_id: sub.id
-            }
-          : {
-              plan: 'premium',
-              status: 'active',
-              end_date: new Date(sub.current_period_end * 1000).toISOString().split('T')[0],
-              stripe_period_end: sub.current_period_end,
-              stripe_customer_id: sub.customer,
-              stripe_subscription_id: sub.id
-            };
-
-        await upsertSubscription(base44, userEmail, updateData);
-        console.log(`Subscription ${isCanceled ? 'cancelled (plan → free)' : 'updated (active)'} for ${userEmail}`);
+        if (isCanceled) {
+          await upsertSubscription(base44, userEmail, {
+            plan: 'free',
+            status: 'cancelled',
+            stripe_customer_id: sub.customer,
+            stripe_subscription_id: sub.id
+          });
+          console.log(`Premium REMOVED for ${userEmail} — subscription status: ${sub.status}`);
+        } else {
+          await upsertSubscription(base44, userEmail, {
+            plan: 'premium',
+            status: 'active',
+            end_date: new Date(sub.current_period_end * 1000).toISOString().split('T')[0],
+            stripe_period_end: sub.current_period_end,
+            stripe_customer_id: sub.customer,
+            stripe_subscription_id: sub.id
+          });
+        }
       }
     }
 
     if (event.type === 'customer.subscription.deleted') {
       const sub = event.data.object;
-      const userEmail = sub.metadata?.user_email || await getEmailFromCustomer(sub.customer);
+      const userEmail = await findEmailForSubscription(base44, sub.id, sub.customer);
 
       console.log('customer.subscription.deleted — user:', userEmail);
 
@@ -135,7 +167,7 @@ Deno.serve(async (req) => {
             await base44.asServiceRole.entities.Subscription.update(s.id, cancelData);
           }
         }
-        console.log(`All subscriptions set to plan:free, status:cancelled for ${userEmail}`);
+        console.log(`Premium REMOVED (deleted event) for ${userEmail}`);
       }
     }
 

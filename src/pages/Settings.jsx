@@ -45,9 +45,9 @@ export default function Settings() {
     }
   };
 
-  // When returning from Stripe portal, force re-fetch subscription status
+  // Always force-refetch subscription when Settings page mounts (catches return from Stripe portal)
   useEffect(() => {
-    queryClient.invalidateQueries({ queryKey: ['subscription'] });
+    queryClient.removeQueries({ queryKey: ['subscription'] });
     queryClient.refetchQueries({ queryKey: ['subscription'] });
   }, []);
 
