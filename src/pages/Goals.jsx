@@ -135,7 +135,12 @@ export default function Goals() {
       ? <p className="text-sm text-slate-400 text-center py-8">No goals here</p>
       : <div className="grid sm:grid-cols-2 gap-4">
           {list.map(g => (
-            <GoalCard key={g.id} goal={g} peptideLogs={peptideLogs} onAchieve={setAchievedGoal} />
+            <GoalCard
+              key={g.id}
+              goal={g}
+              trackedData={trackerMap.get(g.id)}
+              onAchieve={setAchievedGoal}
+            />
           ))}
         </div>
   );
