@@ -48,15 +48,29 @@ export function getNotificationPermission() {
   return Notification.permission;
 }
 
-function fireNotification(reminder) {
+async function fireNotification(reminder) {
   if (Notification.permission !== 'granted') return;
-  new Notification('Cycle Schedule', {
-    body: getNotificationBody(reminder.peptide_name),
-    icon: '/favicon.ico',
-    badge: '/favicon.ico',
-    tag: `cycle-schedule-${reminder.id}`,
-    renotify: true,
-  });
+  const body = getNotificationBody(reminder.peptide_name);
+  const tag = `cycle-schedule-${reminder.id}`;
+
+  // Prefer Service Worker notification (works even with tab in background)
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.controller.postMessage({
+      type: 'SHOW_NOTIFICATION',
+      title: 'Cycle Schedule',
+      body,
+      tag,
+      icon: '/favicon.ico'
+    });
+  } else {
+    // Fallback: direct Notification API
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      reg.showNotification('Cycle Schedule', { body, tag, icon: '/favicon.ico', renotify: true });
+    } catch {
+      new Notification('Cycle Schedule', { body, tag, icon: '/favicon.ico', renotify: true });
+    }
+  }
 }
 
 function shouldFireToday(days) {
