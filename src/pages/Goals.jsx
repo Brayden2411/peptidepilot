@@ -65,8 +65,38 @@ export default function Goals() {
     initialData: []
   });
 
+  const { data: reminders } = useQuery({
+    queryKey: ['reminders'],
+    queryFn: () => base44.entities.Reminder.list(),
+    initialData: []
+  });
+
+  const { data: quickLogTemplates } = useQuery({
+    queryKey: ['quickLogTemplates'],
+    queryFn: () => base44.entities.QuickLogTemplate.list(),
+    initialData: []
+  });
+
+  // Real-time subscriptions — refetch goals + logs when PeptideLog changes
+  useEffect(() => {
+    const unsub = base44.entities.PeptideLog.subscribe(() => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+    });
+    return unsub;
+  }, [queryClient]);
+
+  // Collect all peptide names from every source
   const commonPeptides = ['BPC-157', 'TB-500', 'Ipamorelin', 'CJC-1295', 'Semaglutide', 'PT-141', 'Semax', 'Selank', 'DSIP'];
-  const allPeptideNames = [...new Set([...commonPeptides, ...peptides.map(p => p.name)])].sort();
+  const allPeptideNames = [...new Set([
+    ...commonPeptides,
+    ...peptides.map(p => p.name),
+    ...peptideLogs.map(l => l.peptide_name).filter(Boolean),
+    ...quickLogTemplates.map(t => t.peptide_name).filter(Boolean),
+    ...reminders.map(r => r.peptide_name).filter(Boolean)
+  ])].sort();
+
+  // Compute real-time derived progress for all goals
+  const trackerMap = useGoalAutoTracker({ goals, peptideLogs, reminders, wellnessLogs });
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.UserGoal.create({
