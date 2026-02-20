@@ -126,6 +126,23 @@ export default function Settings() {
     }
   };
 
+  const handleEnableNotifications = async () => {
+    setNotifLoading(true);
+    try {
+      if (!('Notification' in window)) {
+        alert('Notifications are not supported in this browser.');
+        return;
+      }
+      const result = await Notification.requestPermission();
+      setNotifPermission(result);
+      if (result === 'granted' && 'serviceWorker' in navigator) {
+        await navigator.serviceWorker.register('/sw.js');
+      }
+    } finally {
+      setNotifLoading(false);
+    }
+  };
+
   const handleSignOut = () => {
     base44.auth.logout(createPageUrl('Home'));
   };
