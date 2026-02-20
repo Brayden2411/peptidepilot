@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -18,6 +18,7 @@ import GoalAIInsights from '@/components/goals/GoalAIInsights';
 import GoalTemplates from '@/components/goals/GoalTemplates';
 import AchievementModal from '@/components/goals/AchievementModal';
 import { GOAL_CATEGORIES } from '@/components/goals/goalConstants';
+import { useGoalAutoTracker } from '@/components/goals/useGoalAutoTracker';
 
 const emptyGoal = {
   title: '',
