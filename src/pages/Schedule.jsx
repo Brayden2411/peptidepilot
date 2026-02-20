@@ -406,8 +406,12 @@ export default function Schedule() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
+                    {notifPermission !== 'granted' && (
+                      <span className="text-xs text-slate-500">Enable notifications first</span>
+                    )}
                     <Switch
                       checked={reminder.is_active}
+                      disabled={notifPermission !== 'granted'}
                       onCheckedChange={(checked) =>
                         updateMutation.mutate({ id: reminder.id, data: { is_active: checked } })
                       }
