@@ -19,9 +19,11 @@ export function useGoalAutoTracker({ goals, peptideLogs, reminders, wellnessLogs
 
       // ── Peptide-linked auto-tracking ────────────────────────────────────
       if (goal.linked_peptide && peptideLogs?.length) {
+        const targetName = goal.linked_peptide.trim().toLowerCase();
         const matchingLogs = peptideLogs.filter(l =>
-          l.peptide_name?.toLowerCase() === goal.linked_peptide?.toLowerCase()
+          l.peptide_name?.trim().toLowerCase() === targetName
         );
+        console.log(`[GoalTracker] Goal "${goal.title || goal.goal_type}" linked to "${goal.linked_peptide}" → ${matchingLogs.length} matching logs`);
 
         if (goal.unit_label === 'doses') {
           // Count total individual log entries
