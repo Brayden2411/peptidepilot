@@ -148,6 +148,8 @@ export default function WellnessCheck() {
               quickLogTemplates={quickLogTemplates}
               isPremium={isPremium}
               onLogWellness={() => setCheckInOpen(true)}
+              categoryPeptides={categoryPeptides}
+              onSetCategoryPeptide={handleSetCategoryPeptide}
             />
           ))}
         </div>
