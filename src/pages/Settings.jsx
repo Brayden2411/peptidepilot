@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
   ArrowLeft, Bell, Crown, LogOut, ChevronRight, 
-  Shield, Download, ExternalLink, Receipt, Bug, RefreshCw, RotateCcw
+  Shield, Download, ExternalLink, Receipt, Bug, RefreshCw, RotateCcw, BellRing
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
