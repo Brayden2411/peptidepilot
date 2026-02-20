@@ -49,6 +49,7 @@ export default function LogPeptide() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [showSuccess, setShowSuccess] = useState(false);
+  const { isPremium } = useSubscription();
 
   const [formData, setFormData] = useState({
     peptide_name: '',
