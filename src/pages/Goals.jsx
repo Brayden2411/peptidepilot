@@ -80,10 +80,12 @@ export default function Goals() {
     initialData: []
   });
 
-  // Real-time subscriptions — refetch goals + logs when PeptideLog changes
+  // Real-time subscription — immediately refetch when ANY PeptideLog changes
   useEffect(() => {
-    const unsub = base44.entities.PeptideLog.subscribe(() => {
+    const unsub = base44.entities.PeptideLog.subscribe((event) => {
+      console.log('[Goals] PeptideLog event received:', event.type, event.data?.peptide_name);
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.refetchQueries({ queryKey: ['peptideLogs'] });
     });
     return unsub;
   }, [queryClient]);
