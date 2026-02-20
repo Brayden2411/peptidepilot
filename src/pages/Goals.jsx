@@ -145,6 +145,8 @@ export default function Goals() {
               goal={g}
               trackedData={trackerMap.get(g.id)}
               onAchieve={setAchievedGoal}
+              isPremium={isPremium}
+              quickLogTemplates={quickLogTemplates}
             />
           ))}
         </div>
