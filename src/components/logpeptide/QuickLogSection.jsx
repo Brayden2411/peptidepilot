@@ -49,14 +49,16 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
   const logMutation = useMutation({
     mutationFn: async (template) => {
       const now = new Date();
-      await base44.entities.PeptideLog.create({
+      const logEntry = {
         peptide_name: template.peptide_name,
         dosage: parseFloat(template.dosage),
         unit: template.unit,
         notes: template.notes || '',
         date: format(now, 'yyyy-MM-dd'),
         time: format(now, 'HH:mm'),
-      });
+      };
+      console.log('[QuickLog] Creating PeptideLog:', logEntry);
+      await base44.entities.PeptideLog.create(logEntry);
       // increment use_count
       await base44.entities.QuickLogTemplate.update(template.id, {
         use_count: (template.use_count || 0) + 1
@@ -64,8 +66,11 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
       return template.id;
     },
     onSuccess: (id) => {
+      // Invalidate AND refetch so Goals tracker picks it up immediately
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.refetchQueries({ queryKey: ['peptideLogs'] });
       queryClient.invalidateQueries({ queryKey: ['quickLogTemplates'] });
+      console.log('[QuickLog] Logged — invalidated peptideLogs cache');
       setLoggedId(id);
       setTimeout(() => setLoggedId(null), 2000);
     }
