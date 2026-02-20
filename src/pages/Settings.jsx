@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
-  ArrowLeft, User, Bell, Palette, Crown, LogOut, ChevronRight, 
-  Shield, Download, Trash2, ExternalLink, Receipt
+  ArrowLeft, Bell, Crown, LogOut, ChevronRight, 
+  Shield, Download, ExternalLink, Receipt, Bug, RefreshCw, RotateCcw
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
