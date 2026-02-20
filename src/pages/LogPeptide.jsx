@@ -67,10 +67,38 @@ export default function LogPeptide() {
     initialData: []
   });
 
+  const { data: recentLogs } = useQuery({
+    queryKey: ['peptideLogs', 'recent'],
+    queryFn: () => base44.entities.PeptideLog.list('-date', 50),
+    initialData: []
+  });
+
+  const { data: templates } = useQuery({
+    queryKey: ['quickLogTemplates'],
+    queryFn: () => base44.entities.QuickLogTemplate.list(),
+    initialData: [],
+    enabled: isPremium
+  });
+
   const allPeptideNames = [...new Set([
     ...commonPeptides,
     ...peptides.map(p => p.name)
   ])].sort();
+
+  // Auto-suggest: peptides logged 3+ times not yet a template
+  const suggestedTemplates = React.useMemo(() => {
+    if (!isPremium || recentLogs.length < 3) return [];
+    const freq = {};
+    recentLogs.forEach(l => {
+      const key = `${l.peptide_name}|${l.dosage}|${l.unit}`;
+      freq[key] = (freq[key] || { ...l, count: 0 });
+      freq[key].count++;
+    });
+    const existingKeys = new Set(templates.map(t => `${t.peptide_name}|${t.dosage}|${t.unit}`));
+    return Object.values(freq)
+      .filter(e => e.count >= 3 && !existingKeys.has(`${e.peptide_name}|${e.dosage}|${e.unit}`))
+      .slice(0, 2);
+  }, [recentLogs, templates, isPremium]);
 
   const mutation = useMutation({
     mutationFn: (data) => base44.entities.PeptideLog.create({
