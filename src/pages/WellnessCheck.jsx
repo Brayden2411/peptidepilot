@@ -38,6 +38,16 @@ export default function WellnessCheck() {
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [formData, setFormData] = useState(emptyForm);
   const [showSuccess, setShowSuccess] = useState(false);
+  // User-selected peptide per category, persisted in localStorage
+  const [categoryPeptides, setCategoryPeptides] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('wellnessCategoryPeptides') || '{}'); } catch { return {}; }
+  });
+
+  const handleSetCategoryPeptide = (category, peptide) => {
+    const next = { ...categoryPeptides, [category]: peptide };
+    setCategoryPeptides(next);
+    localStorage.setItem('wellnessCategoryPeptides', JSON.stringify(next));
+  };
 
   const { data: wellnessLogs } = useQuery({
     queryKey: ['wellnessLogs'],
