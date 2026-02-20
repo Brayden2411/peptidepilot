@@ -73,21 +73,24 @@ export default function Schedule() {
     p.name.toLowerCase().includes(peptideSearch.toLowerCase())
   );
 
-  // Register SW on mount if permission already granted
-  useEffect(() => {
-    if (Notification.permission === 'granted') registerServiceWorker();
-  }, []);
-
   useEffect(() => {
     if (reminders.length > 0 && notifPermission === 'granted') {
       scheduleAllReminders(reminders);
     }
   }, [reminders, notifPermission]);
 
-  const handleRequestPermission = async () => {
-    const result = await requestNotificationPermission();
-    setNotifPermission(result);
-    if (result === 'granted' && reminders.length > 0) scheduleAllReminders(reminders);
+  const handleEnableNotifications = async () => {
+    const permission = await Notification.requestPermission();
+    setNotifPermission(permission);
+    if (permission === 'granted') {
+      if ('serviceWorker' in navigator) {
+        await navigator.serviceWorker.register('/sw.js');
+      }
+      if (reminders.length > 0) scheduleAllReminders(reminders);
+      alert('Notifications enabled');
+    } else if (permission === 'denied') {
+      alert('Notifications are blocked. Please enable them in your browser settings.');
+    }
   };
 
   const createMutation = useMutation({
