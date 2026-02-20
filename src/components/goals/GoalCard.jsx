@@ -273,6 +273,33 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
         </div>
       )}
 
+      {/* Premium upgrade modal */}
+      <Dialog open={upgradeOpen} onOpenChange={setUpgradeOpen}>
+        <DialogContent className="sm:max-w-xs text-center">
+          <DialogHeader>
+            <DialogTitle className="text-center">Unlock Quick Log</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col items-center gap-4 pt-2 pb-2">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+              <Crown className="w-7 h-7 text-white" />
+            </div>
+            <div className="space-y-1.5 text-sm text-slate-600">
+              {['One-tap peptide logging', 'Auto goal progress', 'Cycle-linked reminders', 'Advanced analytics'].map(f => (
+                <div key={f} className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span>{f}</span>
+                </div>
+              ))}
+            </div>
+            <Link to={createPageUrl('Premium')} className="w-full">
+              <Button className="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 gap-2">
+                <Crown className="w-4 h-4" /> Upgrade to Premium
+              </Button>
+            </Link>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Milestones toggle */}
       <button
         onClick={() => setExpanded(!expanded)}
