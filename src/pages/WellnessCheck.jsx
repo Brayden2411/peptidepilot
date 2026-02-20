@@ -1,32 +1,69 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
-import { ArrowLeft, Check, Activity } from 'lucide-react';
+import { ArrowLeft, Check, Activity, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Link } from 'react-router-dom';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import WellnessSlider from '../components/ui/WellnessSlider';
+import WellnessCategoryCard from '../components/wellness/WellnessCategoryCard';
+import WeeklyWellnessSummary from '../components/wellness/WeeklyWellnessSummary';
+import { useCategoryScore } from '../components/wellness/useCategoryScore';
+import { useSubscription } from '../components/premium/useSubscription';
+
+const CATEGORIES = ['sleep', 'recovery', 'mood', 'energy', 'performance'];
+
+const emptyForm = {
+  date: format(new Date(), 'yyyy-MM-dd'),
+  sleep_quality: 5,
+  sleep_hours: '',
+  energy_level: 5,
+  mood: 5,
+  recovery: 5,
+  focus: 5,
+  notes: ''
+};
 
 export default function WellnessCheck() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { isPremium } = useSubscription();
+
+  const [checkInOpen, setCheckInOpen] = useState(false);
+  const [formData, setFormData] = useState(emptyForm);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  const [formData, setFormData] = useState({
-    date: format(new Date(), 'yyyy-MM-dd'),
-    sleep_quality: 5,
-    sleep_hours: '',
-    energy_level: 5,
-    mood: 5,
-    recovery: 5,
-    focus: 5,
-    notes: ''
+  const { data: wellnessLogs } = useQuery({
+    queryKey: ['wellnessLogs'],
+    queryFn: () => base44.entities.WellnessLog.list('-date', 30),
+    initialData: []
   });
+
+  const { data: goals } = useQuery({
+    queryKey: ['goals'],
+    queryFn: () => base44.entities.UserGoal.list(),
+    initialData: []
+  });
+
+  const { data: peptideLogs } = useQuery({
+    queryKey: ['peptideLogs'],
+    queryFn: () => base44.entities.PeptideLog.list('-date', 200),
+    initialData: []
+  });
+
+  const { data: quickLogTemplates } = useQuery({
+    queryKey: ['quickLogTemplates'],
+    queryFn: () => base44.entities.QuickLogTemplate.list(),
+    initialData: []
+  });
+
+  const scores = useCategoryScore({ wellnessLogs, goals, peptideLogs });
 
   const mutation = useMutation({
     mutationFn: (data) => base44.entities.WellnessLog.create({
@@ -35,8 +72,10 @@ export default function WellnessCheck() {
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
+      setCheckInOpen(false);
       setShowSuccess(true);
-      setTimeout(() => navigate(createPageUrl('Home')), 1500);
+      setFormData(emptyForm);
+      setTimeout(() => setShowSuccess(false), 2000);
     }
   });
 
@@ -45,61 +84,104 @@ export default function WellnessCheck() {
     mutation.mutate(formData);
   };
 
-  if (showSuccess) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl p-12 shadow-lg text-center max-w-md w-full">
-          <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Check className="w-10 h-10 text-emerald-600" />
-          </div>
-          <h2 className="text-2xl font-semibold text-slate-900 mb-2">Check-in Complete!</h2>
-          <p className="text-slate-500">Your wellness metrics have been recorded.</p>
-        </div>
-      </div>
-    );
-  }
+  const loggedToday = wellnessLogs.some(l => l.date === format(new Date(), 'yyyy-MM-dd'));
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6">
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Dashboard</span>
-        </Link>
-
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-          <div className="bg-gradient-to-br from-emerald-500 to-teal-600 p-8 text-white">
-            <div className="flex items-center gap-3 mb-2">
-              <Activity className="w-6 h-6" />
-              <h1 className="text-2xl font-semibold">Wellness Check</h1>
+      <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
+        {/* Header */}
+        <div>
+          <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-5">
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Dashboard</span>
+          </Link>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h1 className="text-2xl font-semibold text-slate-900">Wellness</h1>
+              <p className="text-sm text-slate-500 mt-0.5">Scores update from your logs, goals &amp; cycles</p>
             </div>
-            <p className="text-emerald-100">Track how you're feeling today</p>
+            <Button
+              onClick={() => setCheckInOpen(true)}
+              className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              {loggedToday ? 'Update Check-in' : 'Daily Check-in'}
+            </Button>
           </div>
+          {loggedToday && (
+            <div className="mt-3 inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 text-xs px-3 py-1.5 rounded-full">
+              <Check className="w-3.5 h-3.5" /> Checked in today
+            </div>
+          )}
+        </div>
 
-          <form onSubmit={handleSubmit} className="p-8 space-y-8">
-            <div className="space-y-2">
+        {/* Success toast */}
+        {showSuccess && (
+          <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex items-center gap-3">
+            <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center shrink-0">
+              <Check className="w-4 h-4 text-emerald-600" />
+            </div>
+            <p className="text-sm font-medium text-emerald-800">Check-in saved! Scores will update shortly.</p>
+          </div>
+        )}
+
+        {/* Category Cards */}
+        <div className="space-y-3">
+          {CATEGORIES.map(cat => (
+            <WellnessCategoryCard
+              key={cat}
+              category={cat}
+              score={scores[cat] || 0}
+              wellnessLogs={wellnessLogs}
+              goals={goals}
+              peptideLogs={peptideLogs}
+              quickLogTemplates={quickLogTemplates}
+              isPremium={isPremium}
+              onLogWellness={() => setCheckInOpen(true)}
+            />
+          ))}
+        </div>
+
+        {/* Weekly Summary */}
+        <WeeklyWellnessSummary
+          isPremium={isPremium}
+          wellnessLogs={wellnessLogs}
+          goals={goals}
+          peptideLogs={peptideLogs}
+          scores={scores}
+        />
+      </div>
+
+      {/* Check-in Dialog */}
+      <Dialog open={checkInOpen} onOpenChange={setCheckInOpen}>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Activity className="w-5 h-5 text-emerald-500" />
+              Daily Wellness Check-in
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-5 pt-2">
+            <div className="space-y-1.5">
               <Label className="text-slate-700">Date</Label>
               <Input
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="h-12 rounded-xl max-w-xs"
+                className="h-11 rounded-xl max-w-xs"
                 required
               />
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-5">
               <WellnessSlider
                 type="sleep"
                 label="Sleep Quality"
                 value={formData.sleep_quality}
                 onChange={(v) => setFormData({ ...formData, sleep_quality: v })}
               />
-
               <div className="space-y-2">
-                <Label className="text-slate-700 flex items-center gap-2">
-                  🕐 Hours of Sleep
-                </Label>
+                <Label className="text-slate-700 flex items-center gap-2">🕐 Hours of Sleep</Label>
                 <Input
                   type="number"
                   step="0.5"
@@ -107,32 +189,28 @@ export default function WellnessCheck() {
                   max="24"
                   value={formData.sleep_hours}
                   onChange={(e) => setFormData({ ...formData, sleep_hours: e.target.value })}
-                  className="h-12 rounded-xl max-w-xs"
+                  className="h-11 rounded-xl max-w-xs"
                   placeholder="e.g. 7.5"
                 />
               </div>
-
               <WellnessSlider
                 type="energy"
                 label="Energy Level"
                 value={formData.energy_level}
                 onChange={(v) => setFormData({ ...formData, energy_level: v })}
               />
-
               <WellnessSlider
                 type="mood"
                 label="Mood"
                 value={formData.mood}
                 onChange={(v) => setFormData({ ...formData, mood: v })}
               />
-
               <WellnessSlider
                 type="recovery"
                 label="Recovery (muscle soreness, fatigue)"
                 value={formData.recovery}
                 onChange={(v) => setFormData({ ...formData, recovery: v })}
               />
-
               <WellnessSlider
                 type="focus"
                 label="Focus & Mental Clarity"
@@ -141,7 +219,7 @@ export default function WellnessCheck() {
               />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label className="text-slate-700">Notes (optional)</Label>
               <Textarea
                 value={formData.notes}
@@ -154,14 +232,14 @@ export default function WellnessCheck() {
 
             <Button
               type="submit"
-              className="w-full h-14 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-lg font-medium"
+              className="w-full h-12 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 font-medium"
               disabled={mutation.isPending}
             >
               {mutation.isPending ? 'Saving...' : 'Save Check-in'}
             </Button>
           </form>
-        </div>
-      </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
