@@ -25,6 +25,10 @@ export default function Settings() {
   const [devRefreshLoading, setDevRefreshLoading] = useState(false);
   const [devResetMsg, setDevResetMsg] = useState('');
   const [devRawData, setDevRawData] = useState(null);
+  const [notifPermission, setNotifPermission] = useState(
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+  );
+  const [notifLoading, setNotifLoading] = useState(false);
 
   const isDev = window.location.hostname === 'localhost' || window.location.hostname.includes('base44');
 
