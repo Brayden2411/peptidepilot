@@ -2,11 +2,15 @@ import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { format } from 'date-fns';
-import { Pause, Play, Trash2, Check, Zap, Award, ChevronDown, ChevronUp } from 'lucide-react';
+import { Pause, Play, Trash2, Check, Zap, Award, ChevronDown, ChevronUp, Lock, Crown, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { GOAL_CATEGORIES } from './goalConstants';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 import confetti from 'canvas-confetti';
+import { toast } from 'sonner';
 
 export default function GoalCard({ goal, trackedData, onAchieve }) {
   const queryClient = useQueryClient();
