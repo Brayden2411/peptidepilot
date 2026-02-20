@@ -283,7 +283,9 @@ export default function Settings() {
               >
                 <div className="flex items-center gap-3">
                   <Download className="w-4 h-4 text-slate-400" />
-                  <span className="text-sm font-medium text-slate-700">Export My Data</span>
+                  <span className="text-sm font-medium text-slate-700">
+                    {exportLoading ? 'Exporting...' : 'Export My Data'}
+                  </span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-slate-300" />
               </button>
