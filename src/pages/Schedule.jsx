@@ -322,31 +322,27 @@ export default function Schedule() {
         </div>
 
         {/* Notification permission banner */}
-        {notifPermission !== 'granted' && notifPermission !== 'unsupported' && (
-          <div className={cn(
-            "mb-5 rounded-2xl p-4 flex items-center gap-4 border",
-            notifPermission === 'denied' ? "bg-red-950/40 border-red-800/50" : "bg-teal-950/40 border-teal-700/50"
-          )}>
-            <BellRing className={cn("w-5 h-5 shrink-0", notifPermission === 'denied' ? "text-red-400" : "text-teal-400")} />
+        {notifPermission === 'denied' && (
+          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-red-950/40 border-red-800/50">
+            <BellRing className="w-5 h-5 shrink-0 text-red-400" />
             <div className="flex-1">
-              {notifPermission === 'denied' ? (
-                <>
-                  <p className="font-medium text-red-300 text-sm">Notifications blocked</p>
-                  <p className="text-xs text-red-400/70 mt-0.5">Enable in browser settings to receive Cycle Schedule reminders.</p>
-                </>
-              ) : (
-                <>
-                  <p className="font-medium text-teal-300 text-sm">Enable Cycle Schedule notifications</p>
-                  <p className="text-xs text-teal-400/70 mt-0.5">Allow notifications to receive peptide-specific dose reminders.</p>
-                </>
-              )}
+              <p className="font-medium text-red-300 text-sm">Notifications blocked in your browser</p>
+              <p className="text-xs text-red-400/70 mt-0.5">Please enable them in your browser settings to use Cycle reminders.</p>
             </div>
-            {notifPermission !== 'denied' && (
-              <Button size="sm" onClick={handleRequestPermission}
-                className="rounded-xl bg-teal-600 hover:bg-teal-500 text-white shrink-0">
-                Enable
-              </Button>
-            )}
+          </div>
+        )}
+
+        {notifPermission !== 'granted' && notifPermission !== 'denied' && notifPermission !== 'unsupported' && (
+          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-teal-950/40 border-teal-700/50">
+            <BellRing className="w-5 h-5 shrink-0 text-teal-400" />
+            <div className="flex-1">
+              <p className="font-medium text-teal-300 text-sm">Enable Cycle Schedule notifications</p>
+              <p className="text-xs text-teal-400/70 mt-0.5">Please enable notifications to use reminders.</p>
+            </div>
+            <Button size="sm" onClick={handleEnableNotifications}
+              className="rounded-xl bg-teal-600 hover:bg-teal-500 text-white shrink-0">
+              Enable Notifications
+            </Button>
           </div>
         )}
 
