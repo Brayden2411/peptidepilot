@@ -223,16 +223,28 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
               <div className="flex-1 bg-violet-50 rounded-xl px-3 py-2 text-xs text-violet-600 font-medium truncate">
                 <Zap className="w-3 h-3 inline mr-1" />
                 Auto: <strong>{goal.linked_peptide}</strong>
+                {linkedTemplate && <span className="text-violet-400 ml-1">· {linkedTemplate.dosage}{linkedTemplate.unit}</span>}
               </div>
-              <Button
-                size="sm"
-                className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-xs gap-1 shrink-0"
-                onClick={handleQuickLog}
-                disabled={quickLogging}
-              >
-                <Zap className="w-3 h-3" />
-                {quickLogging ? 'Logging...' : 'Quick Log'}
-              </Button>
+              {isPremium ? (
+                <Button
+                  size="sm"
+                  className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-xs gap-1 shrink-0"
+                  onClick={handleQuickLog}
+                  disabled={quickLogging}
+                >
+                  <Zap className="w-3 h-3" />
+                  {quickLogging ? 'Logging...' : 'Quick Log'}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  className="rounded-xl bg-slate-100 text-slate-400 text-xs gap-1 shrink-0 relative overflow-hidden"
+                  onClick={() => setUpgradeOpen(true)}
+                >
+                  <Lock className="w-3 h-3" />
+                  Quick Log
+                </Button>
+              )}
             </div>
           ) : (
             <div className="flex gap-2">
