@@ -37,6 +37,7 @@ export function useGoalAutoTracker({ goals, peptideLogs, reminders, wellnessLogs
       // ── Consistency goal: count any-peptide log days ────────────────────
       if (goal.goal_type === 'consistency' && !goal.linked_peptide && peptideLogs?.length) {
         displayProgress = new Set(peptideLogs.map(l => l.date)).size;
+        console.log(`[GoalTracker] Consistency goal "${goal.title || goal.goal_type}" → ${displayProgress} unique log days`);
       }
 
       // ── Streak calculation ──────────────────────────────────────────────
