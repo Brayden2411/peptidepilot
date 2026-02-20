@@ -73,21 +73,45 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
     onAchieve && onAchieve(goal);
   };
 
+  // Find matching quick log template for this goal's linked peptide
+  const linkedTemplate = goal.linked_peptide
+    ? quickLogTemplates.find(t => t.peptide_name?.trim().toLowerCase() === goal.linked_peptide?.trim().toLowerCase())
+    : null;
+
   // Quick Log for linked peptide
   const handleQuickLog = async () => {
+    if (!isPremium) { setUpgradeOpen(true); return; }
     if (!goal.linked_peptide) return;
     setQuickLogging(true);
     const now = new Date();
+    const dosage = linkedTemplate ? parseFloat(linkedTemplate.dosage) : 1;
+    const unit = linkedTemplate ? linkedTemplate.unit : 'mcg';
     await base44.entities.PeptideLog.create({
       peptide_name: goal.linked_peptide,
-      dosage: 1,
-      unit: 'mcg',
+      dosage,
+      unit,
       date: format(now, 'yyyy-MM-dd'),
       time: format(now, 'HH:mm'),
       notes: `Quick log from goal: ${goal.title || categoryInfo.label}`
     });
     queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+    queryClient.refetchQueries({ queryKey: ['peptideLogs'] });
     setQuickLogging(false);
+
+    // Smart progress toast
+    const newProgress = displayProgress + 1;
+    const pct = goal.target_value > 0 ? Math.round((newProgress / goal.target_value) * 100) : 0;
+    if (pct >= 100) {
+      toast.success('🏆 Goal complete! Amazing work!');
+    } else if (streak >= 6) {
+      toast.success(`🔥 ${streak + 1}-day streak! Keep going!`);
+    } else if (pct >= 75) {
+      toast.success(`💪 ${pct}% done — almost there!`);
+    } else if (pct >= 50) {
+      toast.success(`⚡ Halfway there! ${goal.target_value - newProgress} ${goal.unit_label || 'days'} to go.`);
+    } else {
+      toast.success('✅ Goal progress updated!');
+    }
   };
 
   const priorityColor = { high: 'bg-red-100 text-red-600', medium: 'bg-amber-100 text-amber-600', low: 'bg-slate-100 text-slate-500' };
