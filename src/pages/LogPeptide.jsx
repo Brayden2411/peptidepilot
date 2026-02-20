@@ -139,6 +139,29 @@ export default function LogPeptide() {
           <span>Back to Dashboard</span>
         </Link>
 
+        {/* Auto-suggest banner */}
+        {suggestedTemplates.length > 0 && (
+          <div className="mb-5 bg-violet-50 border border-violet-100 rounded-2xl p-4">
+            <p className="text-sm font-medium text-violet-700 mb-2 flex items-center gap-1.5">
+              <Zap className="w-4 h-4" /> Save time — create Quick Log templates
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {suggestedTemplates.map(s => (
+                <button
+                  key={`${s.peptide_name}${s.dosage}`}
+                  onClick={() => base44.entities.QuickLogTemplate.create({ peptide_name: s.peptide_name, dosage: s.dosage, unit: s.unit }).then(() => queryClient.invalidateQueries({ queryKey: ['quickLogTemplates'] }))}
+                  className="text-xs bg-white border border-violet-200 text-violet-600 px-3 py-1.5 rounded-lg hover:bg-violet-100 transition-colors"
+                >
+                  + Save "{s.peptide_name} {s.dosage}{s.unit}" as Quick Log
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Quick Log Section */}
+        <QuickLogSection isPremium={isPremium} peptideNames={allPeptideNames} />
+
         <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
           <div className="bg-gradient-to-br from-violet-500 to-purple-600 p-8 text-white">
             <div className="flex items-center gap-3 mb-2">
