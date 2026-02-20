@@ -286,6 +286,46 @@ export default function Settings() {
                 </div>
                 <Switch checked={notifCycle && isPremium} onCheckedChange={setNotifCycle} disabled={!isPremium} />
               </div>
+
+              {/* Notification permission row */}
+              <div className={`rounded-xl p-3 flex items-center gap-3 ${
+                notifPermission === 'granted'
+                  ? 'bg-green-50 border border-green-100'
+                  : notifPermission === 'denied'
+                  ? 'bg-red-50 border border-red-100'
+                  : 'bg-blue-50 border border-blue-100'
+              }`}>
+                <BellRing className={`w-4 h-4 shrink-0 ${
+                  notifPermission === 'granted' ? 'text-green-500' :
+                  notifPermission === 'denied' ? 'text-red-400' : 'text-blue-500'
+                }`} />
+                <div className="flex-1 min-w-0">
+                  {notifPermission === 'granted' && (
+                    <p className="text-xs text-green-700 font-medium">Browser notifications enabled</p>
+                  )}
+                  {notifPermission === 'denied' && (
+                    <>
+                      <p className="text-xs text-red-700 font-medium">Notifications blocked</p>
+                      <p className="text-xs text-red-400 mt-0.5">Enable them in your browser settings to receive reminders.</p>
+                    </>
+                  )}
+                  {notifPermission === 'default' && (
+                    <p className="text-xs text-blue-700 font-medium">Allow notifications to receive dose reminders</p>
+                  )}
+                  {notifPermission === 'unsupported' && (
+                    <p className="text-xs text-slate-500">Notifications not supported in this browser</p>
+                  )}
+                </div>
+                {notifPermission !== 'granted' && notifPermission !== 'denied' && notifPermission !== 'unsupported' && (
+                  <button
+                    onClick={handleEnableNotifications}
+                    disabled={notifLoading}
+                    className="text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50 shrink-0"
+                  >
+                    {notifLoading ? 'Requesting...' : 'Enable'}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
