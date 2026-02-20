@@ -2,10 +2,23 @@
  * Cycle Schedule Notification Scheduler
  * Uses the Web Notifications API + setTimeout to fire peptide-specific
  * browser notifications at the exact scheduled time, auto-rescheduling daily.
+ * Also registers a Service Worker for background notification support.
  */
 
 const DAY_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 const activeTimeouts = new Map();
+
+// Register service worker once
+export async function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    return reg;
+  } catch (e) {
+    console.warn('SW registration failed:', e);
+    return null;
+  }
+}
 
 function getNotificationBody(peptideName) {
   const messages = [
