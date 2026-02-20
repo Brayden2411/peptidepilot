@@ -4,13 +4,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
-import { ArrowLeft, Check, Pill, Clock, MapPin } from 'lucide-react';
+import { ArrowLeft, Check, Pill, Clock, MapPin, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Link } from 'react-router-dom';
+import { useSubscription } from '@/components/premium/useSubscription';
+import QuickLogSection from '@/components/logpeptide/QuickLogSection';
 
 const commonPeptides = [
   "CJC-1295", "CJC-1295 (DAC)", "Modified GRF 1-29", "Sermorelin", "Ipamorelin",
