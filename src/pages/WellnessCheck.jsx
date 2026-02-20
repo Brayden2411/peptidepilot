@@ -57,12 +57,6 @@ export default function WellnessCheck() {
     initialData: []
   });
 
-  const { data: quickLogTemplates } = useQuery({
-    queryKey: ['quickLogTemplates'],
-    queryFn: () => base44.entities.QuickLogTemplate.list(),
-    initialData: []
-  });
-
   const scores = useCategoryScore({ wellnessLogs, goals, peptideLogs });
 
   const mutation = useMutation({
