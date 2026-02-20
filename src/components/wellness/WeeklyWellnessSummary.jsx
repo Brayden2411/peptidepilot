@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crown, TrendingUp, Target, Flame } from 'lucide-react';
+import { Crown, TrendingUp, TrendingDown, Target, Flame, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
@@ -7,12 +7,29 @@ import { cn } from '@/lib/utils';
 import { subDays, format } from 'date-fns';
 
 const FIELDS = [
-  { key: 'sleep_quality', label: 'Sleep' },
-  { key: 'energy_level', label: 'Energy' },
-  { key: 'mood', label: 'Mood' },
-  { key: 'recovery', label: 'Recovery' },
-  { key: 'focus', label: 'Performance' }
+  { key: 'sleep_quality', label: 'Sleep', category: 'sleep' },
+  { key: 'energy_level', label: 'Energy', category: 'energy' },
+  { key: 'mood', label: 'Mood', category: 'mood' },
+  { key: 'recovery', label: 'Recovery', category: 'recovery' },
+  { key: 'focus', label: 'Performance', category: 'performance' }
 ];
+
+// Category → library category param
+const LIBRARY_CATS = {
+  sleep: 'sleep',
+  energy: 'metabolism',
+  mood: 'cognition',
+  recovery: 'recovery',
+  performance: 'performance'
+};
+
+const PEPTIDE_SUGGESTIONS = {
+  sleep: 'Peptides researched for sleep quality (e.g. DSIP, Epithalon)',
+  energy: 'Peptides researched for metabolic energy (e.g. AOD-9604)',
+  mood: 'Peptides researched for mood support (e.g. Selank, Semax)',
+  recovery: 'Peptides researched for tissue recovery (e.g. BPC-157, TB-500)',
+  performance: 'Peptides researched for focus & output (e.g. Semax, CJC-1295)'
+};
 
 export default function WeeklyWellnessSummary({ isPremium, wellnessLogs, goals, peptideLogs, scores }) {
   if (!isPremium) {
@@ -20,7 +37,7 @@ export default function WeeklyWellnessSummary({ isPremium, wellnessLogs, goals, 
       <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 rounded-2xl p-6 text-center">
         <Crown className="w-8 h-8 text-amber-500 mx-auto mb-3" />
         <h3 className="font-semibold text-slate-800 mb-1">Weekly Wellness Summary</h3>
-        <p className="text-sm text-slate-500 mb-4">Unlock your personalized weekly report with scores, insights, streaks, and cycle progress.</p>
+        <p className="text-sm text-slate-500 mb-4">Unlock your personalized weekly report with scores, insights, streaks, cycle progress, and peptide suggestions.</p>
         <Link to={createPageUrl('Premium')}>
           <Button className="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-90 gap-2 text-sm">
             <Crown className="w-4 h-4" /> Unlock Weekly Reports
@@ -31,13 +48,13 @@ export default function WeeklyWellnessSummary({ isPremium, wellnessLogs, goals, 
   }
 
   const last7 = Array.from({ length: 7 }, (_, i) => format(subDays(new Date(), i), 'yyyy-MM-dd'));
-  const week = wellnessLogs.filter(l => last7.includes(l.date));
   const prev7 = Array.from({ length: 7 }, (_, i) => format(subDays(new Date(), i + 7), 'yyyy-MM-dd'));
+  const week = wellnessLogs.filter(l => last7.includes(l.date));
   const prevWeek = wellnessLogs.filter(l => prev7.includes(l.date));
 
   const weekAvg = (field) => {
     const vals = week.map(l => l[field]).filter(v => v != null);
-    return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : '—';
+    return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : null;
   };
   const prevAvg = (field) => {
     const vals = prevWeek.map(l => l[field]).filter(v => v != null);
@@ -45,12 +62,8 @@ export default function WeeklyWellnessSummary({ isPremium, wellnessLogs, goals, 
   };
 
   const activeGoals = goals.filter(g => g.status === 'active');
-  const achievedGoals = goals.filter(g => g.status === 'achieved');
-
-  // Peptide streak this week
   const peptideDays = new Set(peptideLogs.filter(l => last7.includes(l.date)).map(l => l.date)).size;
 
-  // Overall wellness streak (wellness logs)
   let wellnessStreak = 0;
   for (let i = 0; i < 14; i++) {
     const d = format(subDays(new Date(), i), 'yyyy-MM-dd');
@@ -58,31 +71,41 @@ export default function WeeklyWellnessSummary({ isPremium, wellnessLogs, goals, 
     else break;
   }
 
+  // Determine which categories dipped this week → generate suggestions
+  const dippedCategories = FIELDS.filter(({ key }) => {
+    const cur = weekAvg(key);
+    const prev = prevAvg(key);
+    return cur != null && prev != null && (cur - prev) < -0.5;
+  });
+
   return (
     <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
       <div className="bg-gradient-to-r from-violet-500 to-purple-600 px-5 py-4 flex items-center gap-3">
         <TrendingUp className="w-5 h-5 text-white" />
         <div>
           <h3 className="font-semibold text-white">Weekly Wellness Summary</h3>
-          <p className="text-xs text-violet-200">Last 7 days</p>
+          <p className="text-xs text-violet-200">Last 7 days vs prior week</p>
         </div>
       </div>
+
       <div className="p-5 space-y-5">
-        {/* Metric scores */}
+        {/* Metric scores with delta */}
         <div className="grid grid-cols-5 gap-2">
           {FIELDS.map(({ key, label }) => {
-            const cur = parseFloat(weekAvg(key));
+            const cur = weekAvg(key);
             const prev = prevAvg(key);
-            const delta = cur && prev ? (cur - prev).toFixed(1) : null;
+            const delta = cur != null && prev != null ? +(cur - prev).toFixed(1) : null;
+            const display = cur != null ? cur.toFixed(1) : '—';
             return (
               <div key={key} className="text-center">
                 <p className="text-xs text-slate-500 mb-1">{label}</p>
                 <p className={cn('text-base font-bold', cur >= 7 ? 'text-emerald-600' : cur >= 4 ? 'text-amber-600' : 'text-rose-600')}>
-                  {weekAvg(key)}
+                  {display}
                 </p>
-                {delta && (
-                  <p className={cn('text-xs', parseFloat(delta) >= 0 ? 'text-emerald-500' : 'text-rose-400')}>
-                    {parseFloat(delta) >= 0 ? '+' : ''}{delta}
+                {delta != null && (
+                  <p className={cn('text-xs flex items-center justify-center gap-0.5', delta >= 0 ? 'text-emerald-500' : 'text-rose-400')}>
+                    {delta >= 0 ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
+                    {delta > 0 ? '+' : ''}{delta}
                   </p>
                 )}
               </div>
@@ -140,17 +163,38 @@ export default function WeeklyWellnessSummary({ isPremium, wellnessLogs, goals, 
           </div>
         )}
 
-        {/* Insight */}
-        {scores && (
-          <div className="bg-violet-50 rounded-xl px-4 py-3">
-            <p className="text-xs font-medium text-violet-700 mb-1">Weekly Insight</p>
-            <p className="text-xs text-violet-600">
-              {Object.values(scores).reduce((a, b) => a + b, 0) / Object.keys(scores).length >= 60
-                ? "Strong week overall! Your scores are above average — stay consistent."
-                : "Your scores have room to grow. Consistency in logging and routines drives results."}
-            </p>
+        {/* Peptide Suggestions based on dipped categories */}
+        {dippedCategories.length > 0 && (
+          <div>
+            <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Suggested Peptides This Week</p>
+            <div className="space-y-2">
+              {dippedCategories.map(({ key, label, category }) => (
+                <div key={key} className="rounded-xl border border-violet-100 bg-violet-50 p-3">
+                  <p className="text-xs font-semibold text-violet-700 mb-1">
+                    {label} score dipped this week
+                  </p>
+                  <p className="text-xs text-slate-600 mb-2">{PEPTIDE_SUGGESTIONS[category]}</p>
+                  <p className="text-xs text-slate-400 italic mb-2">Educational only — not medical advice.</p>
+                  <Link to={`${createPageUrl('PeptideLibrary')}?category=${LIBRARY_CATS[category]}`}>
+                    <Button size="sm" className="rounded-xl text-xs gap-1.5 bg-gradient-to-r from-violet-500 to-purple-600 hover:opacity-90">
+                      <BookOpen className="w-3 h-3" /> Explore {label} Peptides
+                    </Button>
+                  </Link>
+                </div>
+              ))}
+            </div>
           </div>
         )}
+
+        {/* Overall insight */}
+        <div className="bg-violet-50 rounded-xl px-4 py-3">
+          <p className="text-xs font-medium text-violet-700 mb-1">Weekly Insight</p>
+          <p className="text-xs text-violet-600">
+            {scores && Object.values(scores).reduce((a, b) => a + b, 0) / Object.keys(scores).length >= 60
+              ? "Strong week overall! Your scores are above average — stay consistent."
+              : "Your scores have room to grow. Consistency in logging and daily routines drives results."}
+          </p>
+        </div>
       </div>
     </div>
   );
