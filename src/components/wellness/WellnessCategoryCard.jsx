@@ -1,27 +1,23 @@
-import React, { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import React, { useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { format } from 'date-fns';
-import { ChevronDown, ChevronUp, Crown, Zap, Target, Lock } from 'lucide-react';
+import { ChevronDown, ChevronUp, Crown, Zap, Lock, Settings, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import CategoryTrendLine from './CategoryTrendLine';
-import { toast } from 'sonner';
+import { useUnifiedPeptideLog } from './useUnifiedPeptideLog';
 
 const CATEGORY_CONFIG = {
   sleep: {
-    label: 'Sleep',
-    icon: '🌙',
-    color: 'from-indigo-500 to-blue-600',
-    bg: 'bg-indigo-50',
-    border: 'border-indigo-100',
-    text: 'text-indigo-700',
+    label: 'Sleep', icon: '🌙',
+    color: 'from-indigo-500 to-blue-600', bg: 'bg-indigo-50', border: 'border-indigo-100', text: 'text-indigo-700',
     goalTypes: ['sleep'],
-    quickAction: { label: 'Log Sleep', action: 'wellness' },
+    quickAction: { label: 'Log Check-in', action: 'wellness' },
     tips: [
       'Consistent sleep timing helps regulate your circadian rhythm.',
       'Cooler room temperatures are associated with deeper sleep stages.',
@@ -29,12 +25,8 @@ const CATEGORY_CONFIG = {
     ]
   },
   recovery: {
-    label: 'Recovery',
-    icon: '💪',
-    color: 'from-emerald-500 to-teal-600',
-    bg: 'bg-emerald-50',
-    border: 'border-emerald-100',
-    text: 'text-emerald-700',
+    label: 'Recovery', icon: '💪',
+    color: 'from-emerald-500 to-teal-600', bg: 'bg-emerald-50', border: 'border-emerald-100', text: 'text-emerald-700',
     goalTypes: ['recovery', 'cycle_completion'],
     quickAction: { label: 'Quick Log Peptide', action: 'peptide', premium: true },
     tips: [
@@ -43,42 +35,30 @@ const CATEGORY_CONFIG = {
     ]
   },
   mood: {
-    label: 'Mood',
-    icon: '😊',
-    color: 'from-rose-500 to-pink-600',
-    bg: 'bg-rose-50',
-    border: 'border-rose-100',
-    text: 'text-rose-700',
+    label: 'Mood', icon: '😊',
+    color: 'from-rose-500 to-pink-600', bg: 'bg-rose-50', border: 'border-rose-100', text: 'text-rose-700',
     goalTypes: ['mood'],
-    quickAction: { label: 'Log Mood', action: 'wellness' },
+    quickAction: { label: 'Log Check-in', action: 'wellness' },
     tips: [
       'Tracking mood patterns over time can reveal lifestyle correlations.',
       'Regular outdoor activity is associated with improved emotional wellbeing.'
     ]
   },
   energy: {
-    label: 'Energy',
-    icon: '⚡',
-    color: 'from-amber-500 to-orange-500',
-    bg: 'bg-amber-50',
-    border: 'border-amber-100',
-    text: 'text-amber-700',
+    label: 'Energy', icon: '⚡',
+    color: 'from-amber-500 to-orange-500', bg: 'bg-amber-50', border: 'border-amber-100', text: 'text-amber-700',
     goalTypes: ['energy', 'performance'],
-    quickAction: { label: 'Log Energy', action: 'wellness' },
+    quickAction: { label: 'Log Check-in', action: 'wellness' },
     tips: [
       'Consistent meal timing helps maintain stable energy levels.',
       'Short walks after meals are linked to sustained afternoon energy.'
     ]
   },
   performance: {
-    label: 'Performance',
-    icon: '🎯',
-    color: 'from-violet-500 to-purple-600',
-    bg: 'bg-violet-50',
-    border: 'border-violet-100',
-    text: 'text-violet-700',
+    label: 'Performance', icon: '🎯',
+    color: 'from-violet-500 to-purple-600', bg: 'bg-violet-50', border: 'border-violet-100', text: 'text-violet-700',
     goalTypes: ['performance', 'focus'],
-    quickAction: { label: 'Log Focus', action: 'wellness' },
+    quickAction: { label: 'Quick Log Peptide', action: 'peptide', premium: true },
     tips: [
       'Mental performance tends to peak in the late morning for most people.',
       'Breaking tasks into focused intervals can improve sustained output.'
@@ -86,7 +66,7 @@ const CATEGORY_CONFIG = {
   }
 };
 
-function generateInsights(category, wellnessLogs, goals, peptideLogs, cycles) {
+function generateInsights(category, wellnessLogs, goals) {
   const cfg = CATEGORY_CONFIG[category];
   const recent = wellnessLogs.slice(0, 7);
   const fieldMap = { sleep: 'sleep_quality', recovery: 'recovery', mood: 'mood', energy: 'energy_level', performance: 'focus' };
@@ -96,31 +76,39 @@ function generateInsights(category, wellnessLogs, goals, peptideLogs, cycles) {
   const older = wellnessLogs.slice(7, 14);
   const olderVals = older.map(l => l[field]).filter(v => v != null);
   const olderAvg = olderVals.length ? olderVals.reduce((a, b) => a + b, 0) / olderVals.length : null;
-
   const insights = [];
 
   if (avg != null) {
     const trend = olderAvg != null ? avg - olderAvg : 0;
-    if (trend > 0.5) insights.push(`Your ${cfg.label.toLowerCase()} score improved by ${trend.toFixed(1)} points vs last week. 📈`);
-    else if (trend < -0.5) insights.push(`Your ${cfg.label.toLowerCase()} score dipped by ${Math.abs(trend).toFixed(1)} points vs last week — worth monitoring.`);
-    else if (avg >= 7) insights.push(`Solid ${cfg.label.toLowerCase()} score averaging ${avg.toFixed(1)}/10 this week. Keep it up!`);
-    else if (avg < 5) insights.push(`Your ${cfg.label.toLowerCase()} has been below average this week (avg ${avg.toFixed(1)}/10). Consider adjusting your routine.`);
+    if (trend > 0.5) insights.push(`${cfg.label} improved by ${trend.toFixed(1)} pts vs last week 📈`);
+    else if (trend < -0.5) insights.push(`${cfg.label} dipped ${Math.abs(trend).toFixed(1)} pts vs last week — worth monitoring`);
+    else if (avg >= 7) insights.push(`Solid ${cfg.label.toLowerCase()} averaging ${avg.toFixed(1)}/10 this week!`);
+    else if (avg < 5) insights.push(`${cfg.label} below average this week (${avg.toFixed(1)}/10)`);
   }
 
-  // Logging streak
   const logDays = new Set(recent.map(l => l.date));
-  if (logDays.size >= 5) insights.push(`Great logging consistency — ${logDays.size} of 7 days checked in!`);
-  else if (logDays.size <= 2) insights.push(`Only ${logDays.size} logs this week — more consistent tracking gives better insights.`);
+  if (logDays.size >= 5) insights.push(`Great consistency — ${logDays.size}/7 days logged`);
+  else if (logDays.size <= 2) insights.push(`Only ${logDays.size} logs this week — track more for better insights`);
 
-  // Related goals
-  const relGoals = goals.filter(g => cfg.goalTypes.includes(g.goal_type) && g.status === 'active');
-  if (relGoals.length) {
-    const top = relGoals[0];
-    const pct = top.target_value > 0 ? Math.round(((top.current_value || 0) / top.target_value) * 100) : 0;
-    insights.push(`Goal "${top.title || top.goal_type}": ${pct}% complete.`);
+  const relGoal = goals.find(g => cfg.goalTypes.includes(g.goal_type) && g.status === 'active');
+  if (relGoal) {
+    const pct = relGoal.target_value > 0 ? Math.round(((relGoal.current_value || 0) / relGoal.target_value) * 100) : 0;
+    insights.push(`Goal "${relGoal.title || relGoal.goal_type}": ${pct}% complete`);
   }
 
   return insights.slice(0, 2);
+}
+
+/** Top N peptides by frequency in logs */
+function topPeptidesByFrequency(peptideLogs, n = 8) {
+  const counts = {};
+  for (const l of peptideLogs) {
+    if (l.peptide_name) counts[l.peptide_name] = (counts[l.peptide_name] || 0) + 1;
+  }
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([name]) => name);
 }
 
 export default function WellnessCategoryCard({
@@ -132,42 +120,40 @@ export default function WellnessCategoryCard({
   cycles = [],
   quickLogTemplates = [],
   isPremium,
-  onLogWellness
+  onLogWellness,
+  // User-selected peptide mapping stored in parent: { sleep: 'DSIP', recovery: 'BPC-157', ... }
+  categoryPeptides = {},
+  onSetCategoryPeptide,
 }) {
-  const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [quickLogging, setQuickLogging] = useState(false);
+  const [selectOpen, setSelectOpen] = useState(false);
+  const [pendingPeptide, setPendingPeptide] = useState('');
 
   const cfg = CATEGORY_CONFIG[category];
   const relGoals = goals.filter(g => cfg.goalTypes.includes(g.goal_type) && g.status === 'active');
+  const nextCycle = cycles.find(c => cfg.goalTypes.some(t => c.category?.toLowerCase().includes(t)));
 
-  // Cycle integration for recovery/performance
-  const relCycles = cycles.filter(c => cfg.goalTypes.some(t => c.category?.toLowerCase().includes(t) || c.peptide_name));
-  const nextCycle = relCycles[0] || null;
-
-  const insights = generateInsights(category, wellnessLogs, goals, peptideLogs, cycles);
+  const insights = generateInsights(category, wellnessLogs, goals);
   const tip = cfg.tips[Math.floor(Date.now() / 86400000) % cfg.tips.length];
 
-  const quickLogMutation = useMutation({
-    mutationFn: async (template) => {
-      const now = new Date();
-      await base44.entities.PeptideLog.create({
-        peptide_name: template.peptide_name,
-        dosage: parseFloat(template.dosage),
-        unit: template.unit || 'mcg',
-        date: format(now, 'yyyy-MM-dd'),
-        time: format(now, 'HH:mm'),
-        notes: `Quick log from Wellness — ${cfg.label}`
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.refetchQueries({ queryKey: ['peptideLogs'] });
-      setQuickLogging(false);
-      toast.success('Peptide logged!');
-    }
-  });
+  // The peptide for this category: user-selected > first related goal's linked peptide > first template
+  const assignedPeptide =
+    categoryPeptides[category] ||
+    relGoals.find(g => g.linked_peptide)?.linked_peptide ||
+    (quickLogTemplates[0]?.peptide_name) ||
+    null;
+
+  // Top peptides from logs for auto-suggest
+  const topPeptides = useMemo(() => topPeptidesByFrequency(peptideLogs), [peptideLogs]);
+  const allPeptideOptions = [...new Set([...topPeptides, ...quickLogTemplates.map(t => t.peptide_name).filter(Boolean)])];
+
+  // Template for the assigned peptide (for dosage)
+  const assignedTemplate = quickLogTemplates.find(
+    t => t.peptide_name?.trim().toLowerCase() === assignedPeptide?.trim().toLowerCase()
+  );
+
+  const logMutation = useUnifiedPeptideLog();
 
   const handleQuickAction = () => {
     const action = cfg.quickAction;
@@ -175,17 +161,32 @@ export default function WellnessCategoryCard({
       onLogWellness?.();
       return;
     }
-    if (action.action === 'peptide') {
-      if (!isPremium) { setUpgradeOpen(true); return; }
-      const template = quickLogTemplates[0];
-      if (!template) { toast.info('No quick log templates set up. Add one on the Goals page.'); return; }
-      setQuickLogging(true);
-      quickLogMutation.mutate(template);
+    // peptide action
+    if (!isPremium) { setUpgradeOpen(true); return; }
+    if (!assignedPeptide) {
+      setSelectOpen(true);
+      return;
     }
+    logMutation.mutate({
+      peptide_name: assignedPeptide,
+      dosage: assignedTemplate ? parseFloat(assignedTemplate.dosage) : 1,
+      unit: assignedTemplate?.unit || 'mcg',
+      notes: `Quick log from Wellness — ${cfg.label}`,
+    });
+  };
+
+  const handleGoalQuickLog = (g) => {
+    if (!isPremium) { setUpgradeOpen(true); return; }
+    const tmpl = quickLogTemplates.find(t => t.peptide_name?.trim().toLowerCase() === g.linked_peptide?.trim().toLowerCase());
+    logMutation.mutate({
+      peptide_name: g.linked_peptide,
+      dosage: tmpl ? parseFloat(tmpl.dosage) : 1,
+      unit: tmpl?.unit || 'mcg',
+      notes: `Quick log from Wellness — ${g.title || g.goal_type}`,
+    });
   };
 
   const scoreColor = score >= 70 ? 'text-emerald-600' : score >= 45 ? 'text-amber-600' : 'text-rose-600';
-  const scoreBg = score >= 70 ? 'bg-emerald-50' : score >= 45 ? 'bg-amber-50' : 'bg-rose-50';
 
   return (
     <>
@@ -197,7 +198,7 @@ export default function WellnessCategoryCard({
             <h3 className="font-semibold text-slate-900">{cfg.label}</h3>
             {insights[0] && <p className="text-xs text-slate-500 truncate mt-0.5">{insights[0]}</p>}
           </div>
-          <div className={cn('text-right shrink-0')}>
+          <div className="text-right shrink-0">
             <span className={cn('text-xl font-bold', scoreColor)}>{score}</span>
             <span className="text-xs text-slate-400 block">/ 100</span>
           </div>
@@ -214,17 +215,36 @@ export default function WellnessCategoryCard({
           <Progress value={score} className="h-2" />
         </div>
 
-        {/* Quick action */}
+        {/* Quick action row */}
         <div className="px-4 pb-3 flex items-center gap-2">
+          {/* Assigned peptide badge */}
+          {cfg.quickAction.action === 'peptide' && assignedPeptide && isPremium && (
+            <span className={cn('text-xs px-2 py-1 rounded-lg font-medium flex-shrink-0', cfg.bg, cfg.text)}>
+              {assignedPeptide}
+            </span>
+          )}
+
           <Button
             size="sm"
             className={cn('rounded-xl text-xs gap-1.5 flex-1', `bg-gradient-to-r ${cfg.color} text-white hover:opacity-90`)}
             onClick={handleQuickAction}
-            disabled={quickLogging}
+            disabled={logMutation.isPending}
           >
             {cfg.quickAction.premium && !isPremium && <Lock className="w-3 h-3" />}
-            {quickLogging ? 'Logging...' : cfg.quickAction.label}
+            {logMutation.isPending ? 'Logging...' : cfg.quickAction.label}
           </Button>
+
+          {/* Change peptide button for peptide-action categories */}
+          {cfg.quickAction.action === 'peptide' && isPremium && (
+            <button
+              onClick={() => { setPendingPeptide(assignedPeptide || ''); setSelectOpen(true); }}
+              className="p-2 rounded-xl hover:bg-slate-50 text-slate-400"
+              title="Change peptide"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+          )}
+
           <button
             onClick={() => setExpanded(!expanded)}
             className="p-2 rounded-xl hover:bg-slate-50 text-slate-400"
@@ -232,6 +252,22 @@ export default function WellnessCategoryCard({
             {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
         </div>
+
+        {/* Auto-suggest banner */}
+        {cfg.quickAction.action === 'peptide' && isPremium && !categoryPeptides[category] && topPeptides[0] && !assignedPeptide && (
+          <div className={cn('mx-4 mb-3 rounded-xl px-3 py-2 flex items-center justify-between gap-2', cfg.bg)}>
+            <p className="text-xs text-slate-600">
+              You often log <strong>{topPeptides[0]}</strong> — use for {cfg.label}?
+            </p>
+            <Button
+              size="sm"
+              className={cn('text-xs h-7 rounded-lg bg-gradient-to-r', cfg.color)}
+              onClick={() => onSetCategoryPeptide?.(category, topPeptides[0])}
+            >
+              Use
+            </Button>
+          </div>
+        )}
 
         {/* Expanded section */}
         {expanded && (
@@ -267,37 +303,21 @@ export default function WellnessCategoryCard({
                           <p className="text-xs text-slate-400">Next milestone: {nextMilestone.label} at {nextMilestone.value}</p>
                         )}
                         {g.linked_peptide && (
-                          <div className="flex items-center gap-1.5">
-                            {isPremium ? (
-                              <Button
-                                size="sm"
-                                className={cn('rounded-lg text-xs gap-1 h-7 bg-gradient-to-r', cfg.color)}
-                                onClick={() => {
-                                  const tmpl = quickLogTemplates.find(t => t.peptide_name?.trim().toLowerCase() === g.linked_peptide?.trim().toLowerCase());
-                                  if (!tmpl && !isPremium) { setUpgradeOpen(true); return; }
-                                  const now = new Date();
-                                  base44.entities.PeptideLog.create({
-                                    peptide_name: g.linked_peptide,
-                                    dosage: tmpl ? parseFloat(tmpl.dosage) : 1,
-                                    unit: tmpl?.unit || 'mcg',
-                                    date: format(now, 'yyyy-MM-dd'),
-                                    time: format(now, 'HH:mm'),
-                                    notes: `Quick log from Wellness — ${g.title || g.goal_type}`
-                                  }).then(() => {
-                                    queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-                                    toast.success('Logged!');
-                                  });
-                                }}
-                              >
-                                <Zap className="w-3 h-3" />
-                                Quick Log {g.linked_peptide}
-                              </Button>
-                            ) : (
-                              <button onClick={() => setUpgradeOpen(true)} className="text-xs text-amber-600 flex items-center gap-1">
-                                <Crown className="w-3 h-3" /> Premium to quick log
-                              </button>
-                            )}
-                          </div>
+                          isPremium ? (
+                            <Button
+                              size="sm"
+                              className={cn('rounded-lg text-xs gap-1 h-7 bg-gradient-to-r', cfg.color)}
+                              onClick={() => handleGoalQuickLog(g)}
+                              disabled={logMutation.isPending}
+                            >
+                              <Zap className="w-3 h-3" />
+                              Quick Log {g.linked_peptide}
+                            </Button>
+                          ) : (
+                            <button onClick={() => setUpgradeOpen(true)} className="text-xs text-amber-600 flex items-center gap-1">
+                              <Crown className="w-3 h-3" /> Premium to quick log
+                            </button>
+                          )
                         )}
                       </div>
                     );
@@ -326,6 +346,45 @@ export default function WellnessCategoryCard({
           </div>
         )}
       </div>
+
+      {/* Select peptide dialog */}
+      <Dialog open={selectOpen} onOpenChange={setSelectOpen}>
+        <DialogContent className="sm:max-w-xs">
+          <DialogHeader>
+            <DialogTitle>Peptide for {cfg.label}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <p className="text-xs text-slate-500">Choose which peptide to log when you tap Quick Log on {cfg.label}.</p>
+            <Select value={pendingPeptide} onValueChange={setPendingPeptide}>
+              <SelectTrigger className="rounded-xl h-11">
+                <SelectValue placeholder="Select peptide" />
+              </SelectTrigger>
+              <SelectContent className="max-h-60">
+                {allPeptideOptions.map(name => (
+                  <SelectItem key={name} value={name}>{name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              className={cn('w-full rounded-xl bg-gradient-to-r', cfg.color)}
+              disabled={!pendingPeptide}
+              onClick={() => {
+                onSetCategoryPeptide?.(category, pendingPeptide);
+                setSelectOpen(false);
+                // Immediately log if we just selected
+                logMutation.mutate({
+                  peptide_name: pendingPeptide,
+                  dosage: assignedTemplate ? parseFloat(assignedTemplate.dosage) : 1,
+                  unit: assignedTemplate?.unit || 'mcg',
+                  notes: `Quick log from Wellness — ${cfg.label}`,
+                });
+              }}
+            >
+              <Check className="w-4 h-4 mr-2" /> Set & Log Now
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Premium upgrade modal */}
       <Dialog open={upgradeOpen} onOpenChange={setUpgradeOpen}>
