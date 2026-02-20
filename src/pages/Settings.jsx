@@ -273,6 +273,48 @@ export default function Settings() {
             </div>
           </div>
 
+          {/* Developer Tools — only visible in dev/preview environments */}
+          {isDev && (
+            <div className="bg-white rounded-2xl border border-dashed border-slate-300 overflow-hidden">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-dashed border-slate-200">
+                <div className="p-2 bg-slate-100 rounded-lg">
+                  <Bug className="w-4 h-4 text-slate-500" />
+                </div>
+                <span className="font-medium text-slate-500">Developer Tools</span>
+                <span className="ml-auto text-xs bg-slate-100 text-slate-400 px-2 py-0.5 rounded-full">Dev Only</span>
+              </div>
+              <div className="px-5 py-4 space-y-3">
+                <p className="text-xs text-slate-400">Use these tools to reset and retest the full subscription flow without creating a new account.</p>
+                <div className="flex gap-2 flex-wrap">
+                  <button
+                    onClick={handleDevReset}
+                    disabled={devResetLoading}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 text-red-600 text-sm font-medium hover:bg-red-100 transition-colors disabled:opacity-50"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    {devResetLoading ? 'Resetting...' : 'Reset Subscription'}
+                  </button>
+                  <button
+                    onClick={handleDevRefresh}
+                    disabled={devRefreshLoading}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 text-blue-600 text-sm font-medium hover:bg-blue-100 transition-colors disabled:opacity-50"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    {devRefreshLoading ? 'Fetching...' : 'Force Refresh from Stripe'}
+                  </button>
+                </div>
+                {devResetMsg && (
+                  <p className="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2">{devResetMsg}</p>
+                )}
+                {devRawData && (
+                  <pre className="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2 overflow-auto max-h-48">
+                    {JSON.stringify(devRawData, null, 2)}
+                  </pre>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Separator */}
           <div className="border-t border-slate-200 my-2" />
 
