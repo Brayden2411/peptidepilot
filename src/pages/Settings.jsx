@@ -21,6 +21,12 @@ export default function Settings() {
   const [portalLoading, setPortalLoading] = useState(false);
   const [invoices, setInvoices] = useState([]);
   const [invoicesLoading, setInvoicesLoading] = useState(false);
+  const [devResetLoading, setDevResetLoading] = useState(false);
+  const [devRefreshLoading, setDevRefreshLoading] = useState(false);
+  const [devResetMsg, setDevResetMsg] = useState('');
+  const [devRawData, setDevRawData] = useState(null);
+
+  const isDev = window.location.hostname === 'localhost' || window.location.hostname.includes('base44');
 
   const { isPremium, isLoading, subscription, stripe_period_end, planLabel } = useSubscription();
   const queryClient = useQueryClient();
