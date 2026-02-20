@@ -19,7 +19,8 @@ import {
   cancelReminder,
   scheduleAllReminders,
   requestNotificationPermission,
-  getNotificationPermission
+  getNotificationPermission,
+  registerServiceWorker
 } from '../components/schedule/useNotificationScheduler';
 
 const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
