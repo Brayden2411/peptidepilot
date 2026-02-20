@@ -129,7 +129,6 @@ export default function WellnessCheck() {
               wellnessLogs={wellnessLogs}
               goals={goals}
               peptideLogs={peptideLogs}
-              quickLogTemplates={quickLogTemplates}
               isPremium={isPremium}
               onLogWellness={() => setCheckInOpen(true)}
             />
