@@ -49,8 +49,11 @@ export default function Goals() {
 
   const { data: peptideLogs } = useQuery({
     queryKey: ['peptideLogs'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 100),
-    initialData: []
+    queryFn: () => base44.entities.PeptideLog.list('-date', 500),
+    initialData: [],
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true
   });
 
   const { data: wellnessLogs } = useQuery({
