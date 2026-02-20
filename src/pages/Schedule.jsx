@@ -73,6 +73,11 @@ export default function Schedule() {
     p.name.toLowerCase().includes(peptideSearch.toLowerCase())
   );
 
+  // Register SW on mount if permission already granted
+  useEffect(() => {
+    if (Notification.permission === 'granted') registerServiceWorker();
+  }, []);
+
   useEffect(() => {
     if (reminders.length > 0 && notifPermission === 'granted') {
       scheduleAllReminders(reminders);
