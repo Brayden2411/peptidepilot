@@ -67,8 +67,26 @@ export default function Settings() {
     }
   };
 
-  const handleExportData = () => {
-    alert('Data export coming soon.');
+  const [exportLoading, setExportLoading] = useState(false);
+
+  const handleExportData = async () => {
+    setExportLoading(true);
+    try {
+      const res = await base44.functions.invoke('exportData', {});
+      const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `user-export-${user?.id || 'data'}.json`;
+      document.body.appendChild(a);
+      a.click();
+      URL.revokeObjectURL(url);
+      a.remove();
+    } catch (e) {
+      alert('Export failed. Please try again.');
+    } finally {
+      setExportLoading(false);
+    }
   };
 
   const handleDevReset = async () => {
