@@ -71,8 +71,37 @@ export default function Settings() {
     alert('Data export coming soon.');
   };
 
-  const handleDeleteAccount = () => {
-    alert('To delete your account, please contact support.');
+  const handleDevReset = async () => {
+    if (!confirm('Reset your subscription? This will cancel any active Stripe subscription and delete your local subscription record.')) return;
+    setDevResetLoading(true);
+    setDevResetMsg('');
+    setDevRawData(null);
+    try {
+      const res = await base44.functions.invoke('devResetSubscription', {});
+      setDevResetMsg(res?.data?.message || 'Reset complete.');
+      queryClient.removeQueries({ queryKey: ['subscription'] });
+      queryClient.refetchQueries({ queryKey: ['subscription'] });
+    } catch (e) {
+      setDevResetMsg('Error: ' + (e?.response?.data?.error || e.message));
+    } finally {
+      setDevResetLoading(false);
+    }
+  };
+
+  const handleDevRefresh = async () => {
+    setDevRefreshLoading(true);
+    setDevResetMsg('');
+    setDevRawData(null);
+    try {
+      const res = await base44.functions.invoke('devRefreshSubscription', {});
+      setDevRawData(res?.data);
+      queryClient.removeQueries({ queryKey: ['subscription'] });
+      queryClient.refetchQueries({ queryKey: ['subscription'] });
+    } catch (e) {
+      setDevResetMsg('Error: ' + (e?.response?.data?.error || e.message));
+    } finally {
+      setDevRefreshLoading(false);
+    }
   };
 
   const handleSignOut = () => {
