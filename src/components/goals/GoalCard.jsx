@@ -12,10 +12,11 @@ import { createPageUrl } from '@/utils';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 
-export default function GoalCard({ goal, trackedData, onAchieve }) {
+export default function GoalCard({ goal, trackedData, onAchieve, isPremium = false, quickLogTemplates = [] }) {
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const [quickLogging, setQuickLogging] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   const categoryInfo = GOAL_CATEGORIES.find(c => c.id === goal.goal_type) || GOAL_CATEGORIES[0];
 
