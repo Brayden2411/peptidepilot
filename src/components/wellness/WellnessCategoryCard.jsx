@@ -156,11 +156,12 @@ export default function WellnessCategoryCard({
   const tip = cfg.tips[todayIndex % cfg.tips.length];
 
   const scoreColor = score >= 70 ? 'text-emerald-600' : score >= 45 ? 'text-amber-600' : 'text-rose-600';
-  const scoreBg = score >= 70 ? 'bg-emerald-50' : score >= 45 ? 'bg-amber-50' : 'bg-rose-50';
 
-  // Show peptide suggestion when score dipped this week
-  const showSuggestion = change != null && change < -0.5;
+  // Score dropped = this week lower than last week
+  const scoreDropped = change != null && change < 0;
+  // Always show suggestion card; title changes based on whether score dropped
   const libraryUrl = `${createPageUrl('PeptideLibrary')}?category=${cfg.libraryCategory}`;
+  const CategoryIcon = CATEGORY_ICONS[category];
 
   return (
     <>
