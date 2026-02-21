@@ -84,8 +84,8 @@ const CATEGORY_CONFIG = {
     bg: 'bg-violet-50', border: 'border-violet-100', text: 'text-violet-700',
     gradient: 'from-violet-500 to-purple-600',
     goalTypes: ['performance', 'focus'],
-    libraryCategory: 'performance',
-    suggestionText: 'Explore peptides commonly researched for focus, cognitive output, and athletic performance.',
+    libraryCategory: PEPTIDE_CATEGORY_MAP.performance,
+    suggestionText: 'Explore peptides commonly used in performance and training wellness routines.',
     tips: [
       'Mental performance tends to peak in the late morning for most people.',
       'Breaking tasks into focused intervals can improve sustained output.',
