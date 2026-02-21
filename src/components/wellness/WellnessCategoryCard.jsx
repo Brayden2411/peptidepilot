@@ -198,33 +198,43 @@ export default function WellnessCategoryCard({
           <Progress value={score} className="h-1.5" />
         </div>
 
-        {/* Peptide suggestion (when score dipped) */}
-        {showSuggestion && (
-          <div className={cn('mx-4 mb-3 rounded-xl p-3', cfg.bg, 'border', cfg.border)}>
-            <div className="flex gap-2 mb-2">
-              <BookOpen className={cn('w-4 h-4 shrink-0 mt-0.5', cfg.text)} />
-              <div>
-                <p className={cn('text-xs font-semibold', cfg.text)}>Your {cfg.label} score dipped this week</p>
-                <p className="text-xs text-slate-600 mt-0.5">{cfg.suggestionText}</p>
-                <p className="text-xs text-slate-400 mt-1 italic">Educational only — not medical advice.</p>
+        {/* Peptide suggestion card — always shown, triggered by score drop */}
+        <div className={cn('mx-4 mb-3 rounded-xl border overflow-hidden', cfg.border)}>
+          {/* Card content — blurred for non-premium */}
+          <div className={cn('relative', !isPremium && 'select-none')}>
+            {!isPremium && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-white/70 backdrop-blur-sm rounded-xl px-4 text-center">
+                <Lock className="w-5 h-5 text-slate-500" />
+                <p className="text-xs font-medium text-slate-700">Unlock personalized peptide suggestions with Premium</p>
+                <button
+                  onClick={() => setUpgradeOpen(true)}
+                  className="mt-1 text-xs bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-full font-medium flex items-center gap-1"
+                >
+                  <Crown className="w-3 h-3" /> Upgrade
+                </button>
+              </div>
+            )}
+            <div className={cn('p-3', cfg.bg, !isPremium && 'blur-[2px]')}>
+              <div className="flex gap-2 mb-2.5">
+                {CategoryIcon && <CategoryIcon className={cn('w-4 h-4 shrink-0 mt-0.5', cfg.text)} />}
+                <div>
+                  <p className={cn('text-xs font-semibold', cfg.text)}>
+                    {scoreDropped ? `Your ${cfg.label} score dipped this week` : `Explore ${cfg.label} Peptides`}
+                  </p>
+                  <p className="text-xs text-slate-600 mt-0.5">{cfg.suggestionText}</p>
+                  <p className="text-xs text-slate-400 mt-1 italic">Educational only — not medical advice.</p>
+                </div>
+              </div>
+              <div className={cn('w-full rounded-xl text-xs h-8 gap-1.5 flex items-center justify-center font-medium text-white bg-gradient-to-r', cfg.gradient)}>
+                <BookOpen className="w-3 h-3" /> Explore in Peptide Library
               </div>
             </div>
-            {isPremium ? (
-              <Link to={libraryUrl}>
-                <Button size="sm" className={cn('w-full rounded-xl text-xs h-8 gap-1.5 bg-gradient-to-r', cfg.gradient)}>
-                  <BookOpen className="w-3 h-3" /> Explore in Peptide Library
-                </Button>
-              </Link>
-            ) : (
-              <button
-                onClick={() => setUpgradeOpen(true)}
-                className={cn('w-full text-xs flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white border', cfg.border, cfg.text, 'font-medium')}
-              >
-                <Crown className="w-3 h-3" /> Unlock Peptide Suggestions — Premium
-              </button>
-            )}
           </div>
-        )}
+          {/* Tappable overlay for premium users */}
+          {isPremium && (
+            <Link to={libraryUrl} className="block -mt-[56px] h-[56px] relative z-10" />
+          )}
+        </div>
 
         {/* Expand / collapse */}
         <div className="px-4 pb-3 flex justify-end">
