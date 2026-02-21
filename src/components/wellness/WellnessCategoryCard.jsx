@@ -45,8 +45,8 @@ const CATEGORY_CONFIG = {
     bg: 'bg-emerald-50', border: 'border-emerald-100', text: 'text-emerald-700',
     gradient: 'from-emerald-500 to-teal-600',
     goalTypes: ['recovery', 'cycle_completion'],
-    libraryCategory: 'recovery',
-    suggestionText: 'Explore peptides commonly researched for tissue repair and recovery, such as BPC-157 or TB-500.',
+    libraryCategory: PEPTIDE_CATEGORY_MAP.recovery,
+    suggestionText: 'Explore peptides commonly used in recovery and healing wellness routines.',
     tips: [
       'Active recovery on rest days can reduce muscle soreness.',
       'Hydration plays a key role in tissue repair and overall recovery.',
