@@ -130,7 +130,9 @@ export default function WellnessCheck() {
               score={scores[cat] || 0}
               wellnessLogs={wellnessLogs}
               goals={goals}
+              peptideLogs={peptideLogs}
               isPremium={isPremium}
+              isWeakest={cat === weakestCategory}
             />
           ))}
         </div>
