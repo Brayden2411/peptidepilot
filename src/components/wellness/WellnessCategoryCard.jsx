@@ -176,15 +176,32 @@ export default function WellnessCategoryCard({
           </div>
         )}
 
-        {/* Peptide Impact (non-medical correlation) */}
-        {peptideImpact.length > 0 && (
-          <div className="mx-4 mb-3 bg-slate-50 rounded-xl px-3 py-2 flex items-start gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-violet-500 shrink-0 mt-0.5" />
-            <div className="space-y-0.5">
-              {peptideImpact.map((p, i) => (
-                <p key={i} className="text-xs text-slate-600 italic">{p}</p>
-              ))}
-              <p className="text-xs text-slate-400">Observational pattern only — not medical advice.</p>
+        {/* Peptide Impact Highlights — Premium gated */}
+        {correlationInsights.length > 0 && (
+          <div className="mx-4 mb-3">
+            <div className="relative rounded-xl border border-violet-100 overflow-hidden">
+              {!isPremium && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 bg-white/80 backdrop-blur-sm rounded-xl px-4 text-center">
+                  <Lock className="w-4 h-4 text-slate-500" />
+                  <p className="text-xs font-medium text-slate-700">Unlock personalized insights with Premium</p>
+                  <button
+                    onClick={() => setUpgradeOpen(true)}
+                    className="text-xs bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-full font-medium flex items-center gap-1"
+                  >
+                    <Crown className="w-3 h-3" /> Upgrade
+                  </button>
+                </div>
+              )}
+              <div className={cn('bg-violet-50 px-3 py-2.5 flex items-start gap-2', !isPremium && 'blur-[2px] select-none')}>
+                <Sparkles className="w-3.5 h-3.5 text-violet-500 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold text-violet-700">Peptide Impact</p>
+                  {correlationInsights.slice(0, 1).map((insight, i) => (
+                    <p key={i} className="text-xs text-slate-600 italic leading-snug">{insight}</p>
+                  ))}
+                  <p className="text-xs text-slate-400">Observational pattern — not medical advice.</p>
+                </div>
+              </div>
             </div>
           </div>
         )}
