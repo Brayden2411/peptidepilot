@@ -1,10 +1,11 @@
 import React from 'react';
-import { Crown, TrendingUp, TrendingDown, Target, Flame, BookOpen } from 'lucide-react';
+import { Crown, TrendingUp, TrendingDown, Target, Flame, BookOpen, Sparkles, Lock, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { subDays, format } from 'date-fns';
+import { useAllCategoryCorrelations } from './usePeptideCorrelation';
 
 const FIELDS = [
   { key: 'sleep_quality', label: 'Sleep', category: 'sleep' },
