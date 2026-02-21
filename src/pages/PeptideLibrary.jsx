@@ -143,8 +143,11 @@ const defaultPeptides = [
 ];
 
 export default function PeptideLibrary() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const categoryParam = urlParams.get('category') || 'all';
+
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState(categoryParam);
   const [selectedPeptide, setSelectedPeptide] = useState(null);
   const [detailedInfo, setDetailedInfo] = useState(null);
   const [loading, setLoading] = useState(false);
