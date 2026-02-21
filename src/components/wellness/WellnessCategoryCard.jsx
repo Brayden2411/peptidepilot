@@ -11,6 +11,7 @@ import { createPageUrl } from '@/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useCategoryIntelligence } from './useCategoryIntelligence';
+import { usePeptideCorrelation } from './usePeptideCorrelation';
 
 const CATEGORY_CONFIG = {
   sleep: {
