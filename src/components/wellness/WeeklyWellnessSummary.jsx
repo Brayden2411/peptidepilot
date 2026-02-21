@@ -32,7 +32,11 @@ const PEPTIDE_SUGGESTIONS = {
   performance: 'Peptides researched for focus & output (e.g. Semax, CJC-1295)'
 };
 
+const CATEGORY_LABELS = { sleep: 'Sleep', recovery: 'Recovery', mood: 'Mood', energy: 'Energy', performance: 'Performance' };
+const LIBRARY_CATS_MAP = { sleep: 'sleep', energy: 'metabolism', mood: 'cognition', recovery: 'recovery', performance: 'performance' };
+
 export default function WeeklyWellnessSummary({ isPremium, wellnessLogs, goals, peptideLogs, scores }) {
+  const allCorrelations = useAllCategoryCorrelations({ wellnessLogs, peptideLogs });
   if (!isPremium) {
     return (
       <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 rounded-2xl p-6 text-center">
