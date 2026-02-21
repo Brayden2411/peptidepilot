@@ -80,12 +80,17 @@ export default function WellnessCategoryCard({
     drivers,
     helping,
     hurting,
-    peptideImpact,
     forecast,
     forecastText,
     relGoals,
     libraryCategory,
   } = useCategoryIntelligence({ category, wellnessLogs, peptideLogs, cycles, goals });
+
+  const { insights: correlationInsights } = usePeptideCorrelation({
+    category,
+    wellnessLogs,
+    peptideLogs,
+  });
 
   const mc = MOMENTUM_CONFIG[momentum];
   const fc = FORECAST_CONFIG[forecast] || FORECAST_CONFIG.stable;
