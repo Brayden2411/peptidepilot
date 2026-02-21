@@ -71,8 +71,8 @@ const CATEGORY_CONFIG = {
     bg: 'bg-amber-50', border: 'border-amber-100', text: 'text-amber-700',
     gradient: 'from-amber-500 to-orange-500',
     goalTypes: ['energy', 'performance'],
-    libraryCategory: 'metabolism',
-    suggestionText: 'Explore peptides commonly researched for metabolic energy and vitality, such as MOTS-c or AOD-9604.',
+    libraryCategory: PEPTIDE_CATEGORY_MAP.energy,
+    suggestionText: 'Explore peptides commonly used in energy and vitality wellness routines.',
     tips: [
       'Consistent meal timing helps maintain stable energy levels throughout the day.',
       'Short walks after meals are linked to sustained afternoon energy.',
