@@ -9,14 +9,31 @@ import { cn } from '@/lib/utils';
 import CategoryTrendLine from './CategoryTrendLine';
 import { subDays, format } from 'date-fns';
 
+// Category → library filter mapping
+const PEPTIDE_CATEGORY_MAP = {
+  sleep: 'sleep',
+  recovery: 'recovery',
+  energy: 'metabolism',
+  mood: 'cognition',
+  performance: 'performance'
+};
+
+const CATEGORY_ICONS = {
+  sleep: Moon,
+  recovery: Activity,
+  mood: Smile,
+  energy: Zap,
+  performance: Target,
+};
+
 const CATEGORY_CONFIG = {
   sleep: {
     label: 'Sleep', icon: '🌙',
     bg: 'bg-indigo-50', border: 'border-indigo-100', text: 'text-indigo-700',
     gradient: 'from-indigo-500 to-blue-600',
     goalTypes: ['sleep'],
-    libraryCategory: 'sleep',
-    suggestionText: 'Explore peptides commonly researched for sleep quality and circadian regulation — such as DSIP or Epitalon.',
+    libraryCategory: PEPTIDE_CATEGORY_MAP.sleep,
+    suggestionText: 'Explore peptides commonly used in sleep-focused wellness routines.',
     tips: [
       'Consistent sleep timing helps regulate your circadian rhythm.',
       'Cooler room temperatures are associated with deeper sleep stages.',
