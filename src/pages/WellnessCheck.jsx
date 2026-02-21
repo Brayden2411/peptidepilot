@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
 import { ArrowLeft, Check, Activity, Plus } from 'lucide-react';
@@ -32,7 +31,6 @@ const emptyForm = {
 };
 
 export default function WellnessCheck() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isPremium } = useSubscription();
 
@@ -131,7 +129,6 @@ export default function WellnessCheck() {
               goals={goals}
               peptideLogs={peptideLogs}
               isPremium={isPremium}
-              onLogWellness={() => setCheckInOpen(true)}
             />
           ))}
         </div>
