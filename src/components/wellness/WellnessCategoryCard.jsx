@@ -58,8 +58,8 @@ const CATEGORY_CONFIG = {
     bg: 'bg-rose-50', border: 'border-rose-100', text: 'text-rose-700',
     gradient: 'from-rose-500 to-pink-600',
     goalTypes: ['mood'],
-    libraryCategory: 'cognition',
-    suggestionText: 'Explore peptides commonly researched for mood and stress response, such as Selank or Semax.',
+    libraryCategory: PEPTIDE_CATEGORY_MAP.mood,
+    suggestionText: 'Explore peptides commonly used in mood and well-being wellness routines.',
     tips: [
       'Tracking mood patterns over time can reveal lifestyle correlations.',
       'Regular outdoor activity is associated with improved emotional wellbeing.',
