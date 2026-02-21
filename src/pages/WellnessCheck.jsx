@@ -58,6 +58,9 @@ export default function WellnessCheck() {
 
   const scores = useCategoryScore({ wellnessLogs, goals, peptideLogs });
 
+  const CATEGORIES_LIST = ['sleep', 'recovery', 'mood', 'energy', 'performance'];
+  const weakestCategory = CATEGORIES_LIST.reduce((a, b) => (scores[a] || 0) <= (scores[b] || 0) ? a : b);
+
   const mutation = useMutation({
     mutationFn: (data) => base44.entities.WellnessLog.create({
       ...data,
