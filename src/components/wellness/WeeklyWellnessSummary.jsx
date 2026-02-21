@@ -191,6 +191,43 @@ export default function WeeklyWellnessSummary({ isPremium, wellnessLogs, goals, 
           </div>
         )}
 
+        {/* Peptide Impact Highlights — Premium gated */}
+        <div className="relative rounded-xl border border-violet-100 overflow-hidden">
+          {!isPremium && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-white/80 backdrop-blur-sm rounded-xl px-4 text-center">
+              <Lock className="w-5 h-5 text-slate-500" />
+              <p className="text-xs font-medium text-slate-700">Unlock Peptide Impact Insights with Premium</p>
+              <Link to={createPageUrl('Premium')}>
+                <button className="text-xs bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-full font-medium flex items-center gap-1">
+                  <Crown className="w-3 h-3" /> Upgrade
+                </button>
+              </Link>
+            </div>
+          )}
+          <div className={cn('bg-violet-50 px-4 py-3 space-y-2', !isPremium && 'blur-[2px] select-none')}>
+            <div className="flex items-center gap-2 mb-1">
+              <Sparkles className="w-4 h-4 text-violet-500" />
+              <p className="text-xs font-semibold text-violet-700">Peptide Impact Highlights</p>
+            </div>
+            {allCorrelations.length === 0 ? (
+              <p className="text-xs text-slate-500">Log more peptides and wellness data to see correlations.</p>
+            ) : (
+              allCorrelations.map(({ category, insight, positive }) => (
+                <div key={category} className="flex items-start gap-2">
+                  {positive
+                    ? <ThumbsUp className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                    : <ThumbsDown className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />}
+                  <div>
+                    <span className="text-xs font-medium text-slate-700">{CATEGORY_LABELS[category]}: </span>
+                    <span className="text-xs text-slate-600 italic">{insight}</span>
+                  </div>
+                </div>
+              ))
+            )}
+            <p className="text-xs text-slate-400 pt-1">Observational patterns — not medical advice.</p>
+          </div>
+        </div>
+
         {/* Overall insight */}
         <div className="bg-violet-50 rounded-xl px-4 py-3">
           <p className="text-xs font-medium text-violet-700 mb-1">Weekly Insight</p>
