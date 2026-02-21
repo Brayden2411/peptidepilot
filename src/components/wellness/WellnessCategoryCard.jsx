@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Crown, BookOpen, TrendingDown, TrendingUp, Minus, Target } from 'lucide-react';
+import { ChevronDown, ChevronUp, Crown, BookOpen, TrendingDown, TrendingUp, Minus, Target, Lock, Moon, Zap, Smile, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Link } from 'react-router-dom';
