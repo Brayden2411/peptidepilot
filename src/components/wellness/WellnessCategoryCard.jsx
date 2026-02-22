@@ -86,7 +86,7 @@ export default function WellnessCategoryCard({
     libraryCategory,
   } = useCategoryIntelligence({ category, wellnessLogs, peptideLogs, cycles, goals });
 
-  const { insights: correlationInsights } = usePeptideCorrelation({
+  const { insight: peptideInsight, hasData: hasPeptideInsight } = usePeptideCorrelation({
     category,
     wellnessLogs,
     peptideLogs,
