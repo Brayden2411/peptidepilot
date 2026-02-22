@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crown, TrendingUp, TrendingDown, Target, Flame, BookOpen, Sparkles, Lock, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Crown, TrendingUp, TrendingDown, Target, Flame, BookOpen, Sparkles, Lock, ThumbsUp, ThumbsDown, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
