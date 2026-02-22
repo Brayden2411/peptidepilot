@@ -177,11 +177,11 @@ export default function WellnessCategoryCard({
         )}
 
         {/* Peptide Impact Highlights — Premium gated */}
-        {correlationInsights.length > 0 && (
+        {(hasPeptideInsight || !isPremium) && (
           <div className="mx-4 mb-3">
             <div className="relative rounded-xl border border-violet-100 overflow-hidden">
               {!isPremium && (
-                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 bg-white/80 backdrop-blur-sm rounded-xl px-4 text-center">
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-white/80 backdrop-blur-sm rounded-xl px-4 text-center">
                   <Lock className="w-4 h-4 text-slate-500" />
                   <p className="text-xs font-medium text-slate-700">Unlock personalized insights with Premium</p>
                   <button
@@ -192,15 +192,59 @@ export default function WellnessCategoryCard({
                   </button>
                 </div>
               )}
-              <div className={cn('bg-violet-50 px-3 py-2.5 flex items-start gap-2', !isPremium && 'blur-[2px] select-none')}>
-                <Sparkles className="w-3.5 h-3.5 text-violet-500 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-violet-700">Peptide Impact</p>
-                  {correlationInsights.slice(0, 1).map((insight, i) => (
-                    <p key={i} className="text-xs text-slate-600 italic leading-snug">{insight}</p>
-                  ))}
-                  <p className="text-xs text-slate-400">Observational pattern — not medical advice.</p>
+              <div className={cn('bg-violet-50 px-3 py-3 space-y-2', !isPremium && 'blur-[2px] select-none pointer-events-none')}>
+                {/* Header */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-violet-500 shrink-0" />
+                    <p className="text-xs font-semibold text-violet-700">Peptide Impact</p>
+                  </div>
+                  {peptideInsight && (
+                    <span className={cn(
+                      'text-xs font-medium px-2 py-0.5 rounded-full',
+                      peptideInsight.confidence === 'Strong'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : peptideInsight.confidence === 'Moderate'
+                        ? 'bg-amber-100 text-amber-700'
+                        : 'bg-slate-100 text-slate-500'
+                    )}>
+                      {peptideInsight.confidenceLabel}
+                    </span>
+                  )}
                 </div>
+
+                {peptideInsight ? (
+                  <>
+                    {/* Main insight */}
+                    <p className="text-xs text-slate-700 font-medium leading-snug">{peptideInsight.mainInsight}</p>
+
+                    {/* Why you're seeing this */}
+                    <div className="bg-white/60 rounded-lg px-2.5 py-1.5 space-y-0.5">
+                      <p className="text-xs text-slate-500 font-medium">Why you're seeing this</p>
+                      <p className="text-xs text-slate-600 leading-snug">{peptideInsight.whyText}</p>
+                    </div>
+
+                    {/* Meta: based on + timestamp */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs text-slate-400">{peptideInsight.basedOnLabel}</span>
+                      <span className="text-xs text-slate-400">{peptideInsight.updatedLabel}</span>
+                    </div>
+
+                    {/* CTA to library */}
+                    <Link
+                      to={`${createPageUrl('PeptideLibrary')}?category=${peptideInsight.libraryUrl}`}
+                      className="flex items-center gap-1.5 text-xs font-medium text-violet-600 hover:text-violet-800 transition-colors mt-0.5"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      Explore peptides commonly used in {cfg.label.toLowerCase()} routines
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </>
+                ) : (
+                  <p className="text-xs text-slate-500">Log more peptides & wellness data to see personalized insights.</p>
+                )}
+
+                <p className="text-xs text-slate-400 border-t border-violet-100 pt-1.5">Observational patterns — not medical advice.</p>
               </div>
             </div>
           </div>
