@@ -113,27 +113,14 @@ export default function WellnessCategoryCard({
         </div>
       )}
 
-      {/* Helping / Hurting */}
-      {(helping.length > 0 || hurting.length > 0) && (
-        <div className="mx-4 mb-3 space-y-2">
-          {helping.length > 0 && (
-            <div className="flex items-start gap-2 bg-emerald-50 rounded-xl px-3 py-2">
-              <ThumbsUp className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-xs font-semibold text-emerald-700 mb-0.5">What's helping</p>
-                {helping.map((h, i) => <p key={i} className="text-xs text-emerald-700">{h}</p>)}
-              </div>
-            </div>
-          )}
-          {hurting.length > 0 && (
-            <div className="flex items-start gap-2 bg-rose-50 rounded-xl px-3 py-2">
-              <ThumbsDown className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-xs font-semibold text-rose-600 mb-0.5">What's hurting</p>
-                {hurting.map((h, i) => <p key={i} className="text-xs text-rose-600">{h}</p>)}
-              </div>
-            </div>
-          )}
+      {/* Today's Key Driver */}
+      {keyDriver && (
+        <div className="mx-4 mb-3 flex items-start gap-2 bg-slate-50 rounded-xl px-3 py-2.5">
+          <Zap className="w-3.5 h-3.5 text-violet-500 shrink-0 mt-0.5" />
+          <div>
+            <p className="text-xs font-semibold text-slate-700 mb-0.5">Today's Key Driver</p>
+            <p className="text-xs text-slate-600 leading-snug">{keyDriver}</p>
+          </div>
         </div>
       )}
 
