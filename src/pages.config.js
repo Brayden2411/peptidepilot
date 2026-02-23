@@ -49,6 +49,7 @@
  */
 import Analytics from './pages/Analytics';
 import Assessment from './pages/Assessment';
+import CycleCalendar from './pages/CycleCalendar';
 import Goals from './pages/Goals';
 import Home from './pages/Home';
 import Integrations from './pages/Integrations';
@@ -58,13 +59,13 @@ import Premium from './pages/Premium';
 import Schedule from './pages/Schedule';
 import Settings from './pages/Settings';
 import WellnessCheck from './pages/WellnessCheck';
-import CycleCalendar from './pages/CycleCalendar';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "Analytics": Analytics,
     "Assessment": Assessment,
+    "CycleCalendar": CycleCalendar,
     "Goals": Goals,
     "Home": Home,
     "Integrations": Integrations,
@@ -74,7 +75,6 @@ export const PAGES = {
     "Schedule": Schedule,
     "Settings": Settings,
     "WellnessCheck": WellnessCheck,
-    "CycleCalendar": CycleCalendar,
 }
 
 export const pagesConfig = {

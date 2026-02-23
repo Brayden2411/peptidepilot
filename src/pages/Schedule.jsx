@@ -164,8 +164,25 @@ export default function Schedule() {
 
   const createCycleMutation = useMutation({
     mutationFn: async (cycleData) => {
-      const cycle = await base44.entities.PeptideCycle.create({ ...cycleData, status: 'active' });
-      // Auto-create a reminder for this cycle
+      const { doseDates = [], ...rest } = cycleData;
+      // 1. Create the cycle record
+      const cycle = await base44.entities.PeptideCycle.create({ ...rest, status: 'active' });
+
+      // 2. Bulk-create PeptideLogs for every scheduled dose date
+      if (doseDates.length > 0) {
+        const logs = doseDates.map(date => ({
+          peptide_name: cycleData.peptide_name,
+          dosage: cycleData.dosage,
+          unit: cycleData.unit,
+          date,
+          time: cycleData.time || '08:00',
+          notes: cycleData.notes || '',
+          completed: false,
+        }));
+        await base44.entities.PeptideLog.bulkCreate(logs);
+      }
+
+      // 3. Auto-create a reminder for the cycle
       if (cycleData.time) {
         const freqToDays = {
           daily: [],
@@ -188,6 +205,7 @@ export default function Schedule() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
       queryClient.invalidateQueries({ queryKey: ['reminders'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
     }
   });
 
