@@ -1,0 +1,166 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Dark theme variables */
+    --bg-primary: #0B0F19;
+    --bg-card: #121722;
+    --bg-elevated: #1A2030;
+    --border: #1E2430;
+    --accent-teal: #00C2A8;
+    --accent-mint: #4DE2C1;
+    --text-primary: #FFFFFF;
+    --text-secondary: #A7B0C0;
+    --success: #4DE2C1;
+    --warning: #F5C16C;
+    --error: #FF6B6B;
+
+    /* shadcn/radix overrides */
+    --background: 217 37% 8%;
+    --foreground: 0 0% 100%;
+    --card: 220 37% 10%;
+    --card-foreground: 0 0% 100%;
+    --popover: 220 37% 10%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 172 100% 38%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 25% 16%;
+    --secondary-foreground: 215 20% 65%;
+    --muted: 220 25% 14%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 220 25% 16%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 70% 70%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 25% 18%;
+    --input: 220 25% 14%;
+    --ring: 172 100% 38%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: #0B0F19;
+    color: #FFFFFF;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1 { font-size: 32px; font-weight: 700; }
+  h2 { font-size: 24px; font-weight: 600; }
+  h3 { font-size: 20px; font-weight: 600; }
+  p  { font-size: 16px; }
+  small { font-size: 14px; }
+}
+
+@layer utilities {
+  /* Card styles */
+  .ds-card {
+    background-color: #121722;
+    border: 1px solid #1E2430;
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .ds-card-elevated {
+    background-color: #1A2030;
+    border: 1px solid #1E2430;
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  /* Teal glow */
+  .teal-glow {
+    box-shadow: 0 0 20px rgba(0, 194, 168, 0.15);
+  }
+
+  .teal-glow-sm {
+    box-shadow: 0 0 10px rgba(0, 194, 168, 0.1);
+  }
+
+  /* Subtle card shadow */
+  .card-shadow {
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Fade-in animation */
+  .fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+  }
+
+  .fade-in-up {
+    animation: fadeInUp 0.4s ease-out forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Skeleton loading */
+  .skeleton {
+    background: linear-gradient(90deg, #1E2430 25%, #252d3d 50%, #1E2430 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 8px;
+  }
+
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Hover glow on interactive elements */
+  .hover-glow {
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .hover-glow:hover {
+    box-shadow: 0 0 16px rgba(0, 194, 168, 0.2);
+    transform: translateY(-2px);
+  }
+
+  /* Active nav state */
+  .nav-active {
+    color: #00C2A8;
+    background: rgba(0, 194, 168, 0.1);
+  }
+
+  /* Teal input focus ring */
+  .input-teal:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 194, 168, 0.4);
+    border-color: #00C2A8;
+  }
+
+  /* Score colors */
+  .score-good    { color: #4DE2C1; }
+  .score-medium  { color: #F5C16C; }
+  .score-low     { color: #FF6B6B; }
+
+  /* Text utilities */
+  .text-accent  { color: #00C2A8; }
+  .text-mint    { color: #4DE2C1; }
+  .text-dim     { color: #A7B0C0; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0B0F19; }
+  ::-webkit-scrollbar-thumb { background: #1E2430; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #00C2A8; }
+}
