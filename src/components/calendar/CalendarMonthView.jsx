@@ -127,9 +127,9 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
       {/* Legend */}
       {Object.keys(colorMap).length > 0 && (
         <div className="mt-4 flex flex-wrap gap-3 px-1">
-          {Object.entries(colorMap).map(([name, color]) => (
+          {Object.entries(colorMap).map(([name, idx]) => (
             <div key={name} className="flex items-center gap-1.5">
-              <div className={cn('w-2.5 h-2.5 rounded-full', color)} />
+              <div className={cn('w-2.5 h-2.5 rounded-full', PEPTIDE_COLORS[idx])} />
               <span className="text-xs text-slate-400">{name}</span>
             </div>
           ))}
