@@ -26,9 +26,53 @@ export default function WellnessCategoryCard({
 }) {
   const cfg = CATEGORY_CONFIG[category];
 
-  const { wkChange, helping, hurting, dailyInsightText, nextStep } = useDailyInsight({
+  const { wkChange, dailyInsightText, nextStep, raw, consistency, streak } = useDailyInsight({
     category, wellnessLogs, peptideLogs, cycles, goals,
   });
+
+  const KEY_DRIVER_TEMPLATES = {
+    sleep: {
+      high:  'Earlier wind-down times supported better sleep quality today.',
+      low:   'Irregular sleep timing may be affecting your sleep score.',
+      streak:'Consecutive nights of good rest are reinforcing your sleep rhythm.',
+      default: 'Your sleep score reflects recent nighttime patterns.',
+    },
+    recovery: {
+      high:  'Your recovery score benefited from steady daily habits.',
+      low:   'Reduced logging frequency may be impacting recovery tracking.',
+      streak:'Consistent rest and routine are driving your recovery momentum.',
+      default: 'Recovery reflects your recent activity and rest balance.',
+    },
+    mood: {
+      high:  'Positive daily patterns and routine are stabilizing your mood today.',
+      low:   'Gaps in daily logging may be masking mood trends.',
+      streak:'A consistent routine is contributing to mood stability.',
+      default: 'Your mood score reflects recent behavioral patterns.',
+    },
+    energy: {
+      high:  'Stable daytime habits contributed to balanced energy levels.',
+      low:   'Inconsistent logging makes it harder to track energy drivers.',
+      streak:'Your energy is benefiting from a consistent daily rhythm.',
+      default: 'Energy reflects your recent activity and rest patterns.',
+    },
+    performance: {
+      high:  'Focused and consistent habits are supporting strong performance today.',
+      low:   'Lower-rated days recently are pulling down your performance score.',
+      streak:'Sustained effort over multiple days is lifting your performance score.',
+      default: 'Performance reflects your focus and routine consistency.',
+    },
+  };
+
+  function getKeyDriver() {
+    const t = KEY_DRIVER_TEMPLATES[category];
+    if (!t) return null;
+    if (streak >= 3) return t.streak;
+    if (raw != null && raw >= 7) return t.high;
+    if (raw != null && raw < 5) return t.low;
+    return t.default;
+  }
+
+  const keyDriver = getKeyDriver();
 
   const scoreColor = score >= 70 ? 'text-emerald-600' : score >= 45 ? 'text-amber-600' : 'text-rose-600';
 
