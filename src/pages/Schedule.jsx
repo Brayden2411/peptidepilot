@@ -505,6 +505,7 @@ export default function Schedule() {
           scheduledReminders={selectedDay.scheduledReminders}
           onClose={() => setSelectedDay(null)}
           onDelete={(id) => deleteLogMutation.mutate(id)}
+          onMarkCompleted={(id) => markCompletedMutation.mutate(id)}
         />
       )}
     </div>
