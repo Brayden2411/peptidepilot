@@ -124,6 +124,9 @@ export default function WellnessCheck() {
           </div>
         )}
 
+        {/* Wellness Forecast */}
+        <WellnessForecast wellnessLogs={wellnessLogs} isPremium={isPremium} />
+
         {/* Category Cards */}
         <div className="space-y-3">
           {CATEGORIES.map(cat => (
