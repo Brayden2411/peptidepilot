@@ -18,7 +18,7 @@ function getPeptideColor(name, colorMap) {
   return PEPTIDE_COLORS[getPeptideColorIdx(name, colorMap)];
 }
 
-export default function CalendarMonthView({ currentDate, peptideLogs, reminders, onDayClick }) {
+export default function CalendarMonthView({ currentDate, peptideLogs, reminders, onDayClick, fullscreen = false }) {
   const colorMap = React.useRef({}).current;
 
   const monthStart = startOfMonth(currentDate);
