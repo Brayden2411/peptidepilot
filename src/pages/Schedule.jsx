@@ -217,6 +217,13 @@ export default function Schedule() {
     }
   });
 
+  const markCompletedMutation = useMutation({
+    mutationFn: (id) => base44.entities.PeptideLog.update(id, { completed: true }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+    }
+  });
+
   const toggleDay = (day) => {
     setNewReminder(prev => ({
       ...prev,
