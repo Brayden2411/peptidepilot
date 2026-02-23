@@ -1,123 +1,456 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { format } from 'date-fns';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Syringe, Clock, Trash2, CheckCircle2, Circle } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Syringe, Clock, Trash2, CheckCircle2, Zap, Lock, Crown,
+  ArrowLeft, Edit2, Plus, ChevronRight
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 
-export default function DayDetailSheet({ date, logs, scheduledReminders, onClose, onDelete, onMarkCompleted }) {
+const fallbackPeptides = [
+  "BPC-157", "TB-500", "Ipamorelin", "CJC-1295", "Sermorelin",
+  "Tesamorelin", "GHK-Cu", "Epithalon", "DSIP", "Selank"
+];
+
+// ─── Quick Log — pick from scheduled doses ───────────────────────────────────
+function QuickLogScheduled({ scheduledReminders, onLog, onBack, isLogging }) {
+  return (
+    <div className="space-y-3">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors mb-1">
+        <ArrowLeft className="w-3.5 h-3.5" /> Back
+      </button>
+      <p className="text-sm font-medium text-slate-300 mb-3">Tap a peptide to log it instantly:</p>
+      {scheduledReminders.map((r, i) => (
+        <button
+          key={i}
+          disabled={isLogging}
+          onClick={() => onLog({ peptide_name: r.peptide_name, dosage: r.dosage, unit: r.unit, time: r.time, notes: '' })}
+          className="w-full flex items-center gap-3 bg-slate-800 hover:bg-teal-500/10 border border-slate-700 hover:border-teal-500/40 rounded-xl px-4 py-3 transition-all text-left"
+        >
+          <div className="w-9 h-9 rounded-lg bg-teal-500/20 flex items-center justify-center shrink-0">
+            <Syringe className="w-4 h-4 text-teal-400" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-white">{r.peptide_name}</p>
+            <p className="text-xs text-slate-400">{r.dosage} {r.unit} · {r.time}</p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ─── Quick Log — manual form ─────────────────────────────────────────────────
+function QuickLogForm({ date, activeCycles, onLog, onBack, isLogging }) {
+  const suggestedCycle = activeCycles?.[0];
+
+  const [form, setForm] = useState({
+    peptide_name: suggestedCycle?.peptide_name || '',
+    dosage: suggestedCycle?.dosage || '',
+    unit: suggestedCycle?.unit || 'mcg',
+    time: suggestedCycle?.time || '08:00',
+    notes: '',
+  });
+  const [peptideSearch, setPeptideSearch] = useState('');
+
+  const allPeptides = useMemo(() => {
+    const fromCycles = activeCycles?.map(c => c.peptide_name) || [];
+    return [...new Set([...fromCycles, ...fallbackPeptides])];
+  }, [activeCycles]);
+
+  const filtered = allPeptides.filter(n => n.toLowerCase().includes(peptideSearch.toLowerCase()));
+
+  const isValid = form.peptide_name && form.dosage;
+
+  return (
+    <div className="space-y-3">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors mb-1">
+        <ArrowLeft className="w-3.5 h-3.5" /> Back
+      </button>
+
+      {suggestedCycle && (
+        <div className="bg-teal-500/10 border border-teal-500/20 rounded-xl px-3 py-2 text-xs text-teal-300 flex items-center gap-2">
+          <Zap className="w-3.5 h-3.5 shrink-0" />
+          Auto-filled from your active <span className="font-semibold">{suggestedCycle.peptide_name}</span> cycle
+        </div>
+      )}
+
+      {/* Peptide picker */}
+      <div className="space-y-1">
+        <Label className="text-slate-300 text-xs">Peptide</Label>
+        <Input
+          value={peptideSearch || form.peptide_name}
+          onChange={(e) => { setPeptideSearch(e.target.value); setForm(f => ({ ...f, peptide_name: e.target.value })); }}
+          placeholder="Search peptide..."
+          className="bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500 h-9 text-sm"
+        />
+        {peptideSearch && filtered.length > 0 && (
+          <div className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden max-h-32 overflow-y-auto">
+            {filtered.slice(0, 5).map(name => (
+              <button key={name} type="button"
+                onClick={() => { setForm(f => ({ ...f, peptide_name: name })); setPeptideSearch(''); }}
+                className="w-full text-left px-3 py-2 text-sm text-slate-300 hover:bg-slate-700 transition-colors">
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Dosage + Unit */}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-1">
+          <Label className="text-slate-300 text-xs">Dosage</Label>
+          <Input type="number" step="0.1" min="0"
+            value={form.dosage}
+            onChange={e => setForm(f => ({ ...f, dosage: e.target.value }))}
+            className="bg-slate-800 border-slate-700 text-white rounded-xl h-9 text-sm"
+          />
+        </div>
+        <div className="space-y-1">
+          <Label className="text-slate-300 text-xs">Unit</Label>
+          <Select value={form.unit} onValueChange={v => setForm(f => ({ ...f, unit: v }))}>
+            <SelectTrigger className="bg-slate-800 border-slate-700 text-white rounded-xl h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent className="bg-slate-800 border-slate-700 text-white">
+              <SelectItem value="mcg" className="focus:bg-slate-700">mcg</SelectItem>
+              <SelectItem value="mg" className="focus:bg-slate-700">mg</SelectItem>
+              <SelectItem value="IU" className="focus:bg-slate-700">IU</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Time */}
+      <div className="space-y-1">
+        <Label className="text-slate-300 text-xs">Time</Label>
+        <Input type="time" value={form.time}
+          onChange={e => setForm(f => ({ ...f, time: e.target.value }))}
+          className="bg-slate-800 border-slate-700 text-white rounded-xl h-9 text-sm"
+        />
+      </div>
+
+      {/* Notes */}
+      <div className="space-y-1">
+        <Label className="text-slate-300 text-xs">Notes (optional)</Label>
+        <Input value={form.notes}
+          onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+          placeholder="Optional notes..."
+          className="bg-slate-800 border-slate-700 text-white rounded-xl h-9 text-sm placeholder:text-slate-600"
+        />
+      </div>
+
+      <Button
+        disabled={!isValid || isLogging}
+        onClick={() => onLog({ ...form, dosage: parseFloat(form.dosage) })}
+        className="w-full rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 font-medium"
+      >
+        {isLogging ? 'Logging...' : 'Log Dose'}
+      </Button>
+    </div>
+  );
+}
+
+// ─── Edit Dose ────────────────────────────────────────────────────────────────
+function EditDoseForm({ log, onSave, onBack, isSaving }) {
+  const [form, setForm] = useState({
+    dosage: log.dosage,
+    unit: log.unit,
+    time: log.time || '08:00',
+    notes: log.notes || '',
+  });
+
+  return (
+    <div className="space-y-3">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors mb-1">
+        <ArrowLeft className="w-3.5 h-3.5" /> Back
+      </button>
+      <p className="text-sm font-semibold text-white">{log.peptide_name}</p>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-1">
+          <Label className="text-slate-300 text-xs">Dosage</Label>
+          <Input type="number" step="0.1" min="0" value={form.dosage}
+            onChange={e => setForm(f => ({ ...f, dosage: e.target.value }))}
+            className="bg-slate-800 border-slate-700 text-white rounded-xl h-9 text-sm"
+          />
+        </div>
+        <div className="space-y-1">
+          <Label className="text-slate-300 text-xs">Unit</Label>
+          <Select value={form.unit} onValueChange={v => setForm(f => ({ ...f, unit: v }))}>
+            <SelectTrigger className="bg-slate-800 border-slate-700 text-white rounded-xl h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent className="bg-slate-800 border-slate-700 text-white">
+              <SelectItem value="mcg" className="focus:bg-slate-700">mcg</SelectItem>
+              <SelectItem value="mg" className="focus:bg-slate-700">mg</SelectItem>
+              <SelectItem value="IU" className="focus:bg-slate-700">IU</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <Label className="text-slate-300 text-xs">Time</Label>
+        <Input type="time" value={form.time}
+          onChange={e => setForm(f => ({ ...f, time: e.target.value }))}
+          className="bg-slate-800 border-slate-700 text-white rounded-xl h-9 text-sm"
+        />
+      </div>
+
+      <div className="space-y-1">
+        <Label className="text-slate-300 text-xs">Notes</Label>
+        <Input value={form.notes}
+          onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+          placeholder="Optional notes..."
+          className="bg-slate-800 border-slate-700 text-white rounded-xl h-9 text-sm placeholder:text-slate-600"
+        />
+      </div>
+
+      <Button disabled={isSaving} onClick={() => onSave(log.id, { ...form, dosage: parseFloat(form.dosage) })}
+        className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 font-medium">
+        {isSaving ? 'Saving...' : 'Save Changes'}
+      </Button>
+    </div>
+  );
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+export default function DayDetailSheet({
+  date, logs, scheduledReminders, activeCycles,
+  onClose, onDelete, onMarkCompleted, onQuickLog, onEditLog,
+  isPremium, isLogging, isSaving
+}) {
+  // 'main' | 'quick-log-scheduled' | 'quick-log-form' | 'edit'
+  const [panel, setPanel] = useState('main');
   const [confirming, setConfirming] = useState(null);
+  const [editingLog, setEditingLog] = useState(null);
+  const [justLogged, setJustLogged] = useState(null);
 
   if (!date) return null;
 
+  const hasScheduled = scheduledReminders?.length > 0;
+
+  const handleQuickLogTap = () => {
+    if (!isPremium) return;
+    if (hasScheduled) {
+      setPanel('quick-log-scheduled');
+    } else {
+      setPanel('quick-log-form');
+    }
+  };
+
+  const handleLog = async (payload) => {
+    await onQuickLog?.({ ...payload, date: format(date, 'yyyy-MM-dd') });
+    setJustLogged(payload.peptide_name);
+    setPanel('main');
+    setTimeout(() => setJustLogged(null), 3000);
+  };
+
+  const handleEdit = (log) => {
+    setEditingLog(log);
+    setPanel('edit');
+  };
+
+  const handleSave = async (id, data) => {
+    await onEditLog?.(id, data);
+    setPanel('main');
+    setEditingLog(null);
+  };
+
   return (
     <Dialog open={!!date} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md bg-slate-900 border-slate-800 text-white">
+      <DialogContent className="sm:max-w-md bg-slate-900 border-slate-800 text-white max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-white">
             {format(date, 'EEEE, MMMM d')}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 pt-2">
-          {/* Logged doses */}
-          {logs.length > 0 && (
-            <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Logged Doses</p>
-              <div className="space-y-2">
-                {logs.map((log, i) => (
-                  <div key={i} className="bg-slate-800 rounded-xl px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className={cn(
-                        "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                        log.completed ? "bg-emerald-500/20" : "bg-teal-500/20"
+        <div className="space-y-4 pt-1">
+          {/* ── Success flash ── */}
+          {justLogged && (
+            <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3 text-sm text-emerald-300 animate-in fade-in slide-in-from-top-2 duration-300">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span><span className="font-semibold">{justLogged}</span> logged successfully!</span>
+            </div>
+          )}
+
+          {/* ── SUB PANELS ── */}
+          {panel === 'quick-log-scheduled' && (
+            <QuickLogScheduled
+              scheduledReminders={scheduledReminders}
+              onLog={handleLog}
+              onBack={() => setPanel('main')}
+              isLogging={isLogging}
+            />
+          )}
+
+          {panel === 'quick-log-form' && (
+            <QuickLogForm
+              date={date}
+              activeCycles={activeCycles}
+              onLog={handleLog}
+              onBack={() => setPanel('main')}
+              isLogging={isLogging}
+            />
+          )}
+
+          {panel === 'edit' && editingLog && (
+            <EditDoseForm
+              log={editingLog}
+              onSave={handleSave}
+              onBack={() => { setPanel('main'); setEditingLog(null); }}
+              isSaving={isSaving}
+            />
+          )}
+
+          {/* ── MAIN PANEL ── */}
+          {panel === 'main' && (
+            <>
+              {/* Quick Log button */}
+              <div className="relative">
+                <button
+                  onClick={handleQuickLogTap}
+                  disabled={!isPremium}
+                  className={cn(
+                    "w-full flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-sm transition-all",
+                    isPremium
+                      ? "bg-gradient-to-r from-teal-500/20 to-cyan-500/20 border border-teal-500/40 text-teal-300 hover:from-teal-500/30 hover:to-cyan-500/30 hover:border-teal-400/60"
+                      : "bg-slate-800/50 border border-slate-700/50 text-slate-500 cursor-default"
+                  )}
+                >
+                  {isPremium ? (
+                    <Zap className="w-4 h-4 text-teal-400 shrink-0" />
+                  ) : (
+                    <Lock className="w-4 h-4 text-amber-500 shrink-0" />
+                  )}
+                  <span className="flex-1 text-left">
+                    {isPremium ? 'Quick Log a Dose' : 'Quick Log'}
+                  </span>
+                  {isPremium
+                    ? <ChevronRight className="w-4 h-4 text-teal-500 shrink-0" />
+                    : <Crown className="w-4 h-4 text-amber-500 shrink-0" />
+                  }
+                </button>
+
+                {!isPremium && (
+                  <div className="mt-1.5 text-center">
+                    <Link to={createPageUrl('Premium')} className="text-xs text-amber-500 hover:text-amber-400 underline underline-offset-2">
+                      Upgrade to log doses directly from your calendar
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* Logged doses */}
+              {logs.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Logged Doses</p>
+                  <div className="space-y-2">
+                    {logs.map((log, i) => (
+                      <div key={i} className={cn(
+                        "bg-slate-800 rounded-xl px-4 py-3 transition-all duration-500",
+                        justLogged === log.peptide_name && "ring-1 ring-emerald-500/40"
                       )}>
-                        {log.completed
-                          ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                          : <Syringe className="w-4 h-4 text-teal-400" />}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white">{log.peptide_name}</p>
-                        <p className="text-xs text-slate-400">{log.dosage} {log.unit}</p>
-                        {log.time && (
-                          <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                            <Clock className="w-3 h-3" />{log.time}
-                          </p>
-                        )}
-                        {log.notes && <p className="text-xs text-slate-500 mt-0.5">{log.notes}</p>}
-                        {log.completed && (
-                          <p className="text-xs text-emerald-400 mt-0.5">✓ Completed</p>
-                        )}
-                      </div>
-                      <div className="flex flex-col gap-1 shrink-0">
-                        {!log.completed && onMarkCompleted && (
-                          <Button
-                            variant="ghost" size="sm"
-                            onClick={() => onMarkCompleted(log.id)}
-                            className="h-7 px-2 text-xs text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Done
-                          </Button>
-                        )}
-                        {confirming === log.id ? (
-                          <div className="flex gap-1">
-                            <Button variant="ghost" size="sm"
-                              onClick={() => { onDelete && onDelete(log.id); setConfirming(null); }}
-                              className="h-7 px-2 text-xs text-red-400 hover:bg-red-500/10">
-                              Delete
-                            </Button>
-                            <Button variant="ghost" size="sm"
-                              onClick={() => setConfirming(null)}
-                              className="h-7 px-2 text-xs text-slate-400 hover:bg-slate-700">
-                              Cancel
-                            </Button>
+                        <div className="flex items-center gap-3">
+                          <div className={cn(
+                            "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
+                            log.completed ? "bg-emerald-500/20" : "bg-teal-500/20"
+                          )}>
+                            {log.completed
+                              ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                              : <Syringe className="w-4 h-4 text-teal-400" />}
                           </div>
-                        ) : (
-                          <Button
-                            variant="ghost" size="icon"
-                            onClick={() => setConfirming(log.id)}
-                            className="h-7 w-7 text-slate-600 hover:text-red-400"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
-                        )}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-white">{log.peptide_name}</p>
+                            <p className="text-xs text-slate-400">{log.dosage} {log.unit}</p>
+                            {log.time && (
+                              <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                <Clock className="w-3 h-3" />{log.time}
+                              </p>
+                            )}
+                            {log.notes && <p className="text-xs text-slate-500 mt-0.5">{log.notes}</p>}
+                            {log.completed && <p className="text-xs text-emerald-400 mt-0.5">✓ Completed</p>}
+                          </div>
+                          <div className="flex flex-col gap-1 shrink-0">
+                            {!log.completed && onMarkCompleted && (
+                              <Button variant="ghost" size="sm"
+                                onClick={() => onMarkCompleted(log.id)}
+                                className="h-7 px-2 text-xs text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10">
+                                <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Done
+                              </Button>
+                            )}
+                            <Button variant="ghost" size="sm"
+                              onClick={() => handleEdit(log)}
+                              className="h-7 px-2 text-xs text-slate-400 hover:text-white hover:bg-slate-700">
+                              <Edit2 className="w-3.5 h-3.5 mr-1" /> Edit
+                            </Button>
+                            {confirming === log.id ? (
+                              <div className="flex gap-1">
+                                <Button variant="ghost" size="sm"
+                                  onClick={() => { onDelete?.(log.id); setConfirming(null); }}
+                                  className="h-7 px-2 text-xs text-red-400 hover:bg-red-500/10">
+                                  Delete
+                                </Button>
+                                <Button variant="ghost" size="sm"
+                                  onClick={() => setConfirming(null)}
+                                  className="h-7 px-2 text-xs text-slate-400 hover:bg-slate-700">
+                                  Cancel
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button variant="ghost" size="icon"
+                                onClick={() => setConfirming(log.id)}
+                                className="h-7 w-7 text-slate-600 hover:text-red-400">
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                </div>
+              )}
 
-          {/* Scheduled reminders for this day */}
-          {scheduledReminders.length > 0 && (
-            <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Scheduled Reminders</p>
-              <div className="space-y-2">
-                {scheduledReminders.map((r, i) => (
-                  <div key={i} className="bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-3 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center shrink-0">
-                      <Clock className="w-4 h-4 text-slate-400" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-slate-300">{r.peptide_name}</p>
-                      <p className="text-xs text-slate-500">{r.dosage} {r.unit} · {r.time}</p>
-                    </div>
+              {/* Scheduled reminders */}
+              {scheduledReminders?.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Scheduled</p>
+                  <div className="space-y-2">
+                    {scheduledReminders.map((r, i) => (
+                      <div key={i} className="bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-3 flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center shrink-0">
+                          <Clock className="w-4 h-4 text-slate-400" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-slate-300">{r.peptide_name}</p>
+                          <p className="text-xs text-slate-500">{r.dosage} {r.unit} · {r.time}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                </div>
+              )}
 
-          {logs.length === 0 && scheduledReminders.length === 0 && (
-            <p className="text-sm text-slate-500 text-center py-4">No doses logged or scheduled for this day.</p>
+              {logs.length === 0 && (!scheduledReminders || scheduledReminders.length === 0) && (
+                <p className="text-sm text-slate-500 text-center py-4">No doses logged or scheduled for this day.</p>
+              )}
+            </>
           )}
         </div>
 
-        <Button variant="outline" onClick={onClose}
-          className="w-full rounded-xl border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800">
-          Close
-        </Button>
+        {panel === 'main' && (
+          <Button variant="outline" onClick={onClose}
+            className="w-full rounded-xl border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 mt-2">
+            Close
+          </Button>
+        )}
       </DialogContent>
     </Dialog>
   );
