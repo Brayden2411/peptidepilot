@@ -183,12 +183,13 @@ export default function WellnessCategoryCard({
               {!isPremium && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-white/80 backdrop-blur-sm rounded-xl px-4 text-center">
                   <Lock className="w-4 h-4 text-slate-500" />
-                  <p className="text-xs font-medium text-slate-700">Unlock personalized insights with Premium</p>
+                  <p className="text-xs font-semibold text-slate-800">Unlock personalized {cfg.label} insights</p>
+                  <p className="text-xs text-slate-500 leading-snug">Get peptide correlations, suggestions, and advanced analytics.</p>
                   <button
                     onClick={() => setUpgradeOpen(true)}
-                    className="text-xs bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-full font-medium flex items-center gap-1"
+                    className="text-xs bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-full font-medium flex items-center gap-1"
                   >
-                    <Crown className="w-3 h-3" /> Upgrade
+                    <Crown className="w-3 h-3" /> Upgrade to Premium
                   </button>
                 </div>
               )}
