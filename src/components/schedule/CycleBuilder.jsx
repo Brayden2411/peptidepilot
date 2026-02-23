@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { format, addWeeks, parseISO } from 'date-fns';
-import { Plus, Search, ChevronDown } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { format, addWeeks, addDays, parseISO, eachDayOfInterval } from 'date-fns';
+import { Plus, Search, ChevronDown, Calendar, Clock, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,7 +26,7 @@ const fallbackPeptides = [
   "Tesamorelin", "GHK-Cu", "Epithalon", "DSIP", "Selank"
 ];
 
-const today = format(new Date(), 'yyyy-MM-dd');
+const todayStr = format(new Date(), 'yyyy-MM-dd');
 
 const emptyForm = {
   peptide_name: '',
@@ -34,19 +34,44 @@ const emptyForm = {
   custom_weeks: '',
   frequency: 'daily',
   custom_every_days: 2,
-  start_date: today,
+  start_date: todayStr,
   dosage: '',
   unit: 'mcg',
   time: '08:00',
   notes: '',
 };
 
+// Pure function: generate all scheduled dose dates for a cycle
+export function generateDoseDates({ start_date, end_date, frequency, custom_every_days }) {
+  if (!start_date || !end_date) return [];
+  const start = parseISO(start_date);
+  const end = parseISO(end_date);
+  const dates = [];
+
+  if (frequency === 'daily') {
+    let d = start;
+    while (d <= end) { dates.push(format(d, 'yyyy-MM-dd')); d = addDays(d, 1); }
+  } else if (frequency === 'every_other_day') {
+    let d = start;
+    while (d <= end) { dates.push(format(d, 'yyyy-MM-dd')); d = addDays(d, 2); }
+  } else if (frequency === 'weekly') {
+    let d = start;
+    while (d <= end) { dates.push(format(d, 'yyyy-MM-dd')); d = addDays(d, 7); }
+  } else if (frequency === 'custom') {
+    const step = parseInt(custom_every_days) || 2;
+    let d = start;
+    while (d <= end) { dates.push(format(d, 'yyyy-MM-dd')); d = addDays(d, step); }
+  }
+  return dates;
+}
+
 export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCreating }) {
   const [expanded, setExpanded] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [peptideSearch, setPeptideSearch] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
 
-  const allPeptideNames = React.useMemo(() => {
+  const allPeptideNames = useMemo(() => {
     const fromLib = libraryPeptides.map(p => p.name);
     return [...new Set([...fromLib, ...fallbackPeptides])];
   }, [libraryPeptides]);
@@ -63,17 +88,42 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
     ? format(addWeeks(parseISO(form.start_date), effectiveWeeks), 'yyyy-MM-dd')
     : null;
 
-  const handleSubmit = (e) => {
+  const doseDates = useMemo(() => {
+    if (!endDate) return [];
+    return generateDoseDates({
+      start_date: form.start_date,
+      end_date: endDate,
+      frequency: form.frequency,
+      custom_every_days: form.custom_every_days,
+    });
+  }, [form.start_date, endDate, form.frequency, form.custom_every_days]);
+
+  const freqLabel = {
+    daily: 'Daily',
+    every_other_day: 'Every Other Day',
+    weekly: 'Weekly',
+    custom: `Every ${form.custom_every_days} Days`,
+  }[form.frequency];
+
+  const isFormValid = form.peptide_name && form.dosage && effectiveWeeks >= 1;
+
+  const handlePreview = (e) => {
     e.preventDefault();
+    setShowPreview(true);
+  };
+
+  const handleConfirm = () => {
     onCreateCycle({
       ...form,
       cycle_length_weeks: effectiveWeeks,
       end_date: endDate,
       dosage: parseFloat(form.dosage),
       custom_every_days: form.frequency === 'custom' ? parseInt(form.custom_every_days) : undefined,
+      doseDates,
     });
     setForm(emptyForm);
     setPeptideSearch('');
+    setShowPreview(false);
     setExpanded(false);
   };
 
@@ -92,9 +142,8 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
         <ChevronDown className={cn('w-4 h-4 text-slate-400 transition-transform', expanded && 'rotate-180')} />
       </button>
 
-      {expanded && (
-        <form onSubmit={handleSubmit} className="px-5 pb-5 space-y-4 border-t border-slate-800 pt-4">
-
+      {expanded && !showPreview && (
+        <form onSubmit={handlePreview} className="px-5 pb-5 space-y-4 border-t border-slate-800 pt-4">
           {/* Peptide */}
           <div className="space-y-1.5">
             <Label className="text-slate-300 text-sm">Peptide</Label>
@@ -102,10 +151,7 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <Input
                 value={peptideSearch || form.peptide_name}
-                onChange={(e) => {
-                  setPeptideSearch(e.target.value);
-                  setForm(f => ({ ...f, peptide_name: e.target.value }));
-                }}
+                onChange={(e) => { setPeptideSearch(e.target.value); setForm(f => ({ ...f, peptide_name: e.target.value })); }}
                 placeholder="Search peptide..."
                 className="pl-9 bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500"
               />
@@ -115,8 +161,7 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
                 {filtered.slice(0, 6).map(name => (
                   <button key={name} type="button"
                     onClick={() => { setForm(f => ({ ...f, peptide_name: name })); setPeptideSearch(''); }}
-                    className="w-full text-left px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 transition-colors"
-                  >
+                    className="w-full text-left px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 transition-colors">
                     {name}
                   </button>
                 ))}
@@ -129,28 +174,20 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
             <Label className="text-slate-300 text-sm">Cycle Length</Label>
             <div className="grid grid-cols-4 gap-2">
               {CYCLE_LENGTHS.map(opt => (
-                <button
-                  key={opt.value} type="button"
+                <button key={opt.value} type="button"
                   onClick={() => setForm(f => ({ ...f, cycle_length_weeks: opt.value }))}
-                  className={cn(
-                    'py-2 rounded-xl text-xs font-medium transition-all',
-                    form.cycle_length_weeks === opt.value
-                      ? 'bg-teal-500 text-white'
-                      : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-                  )}
-                >
+                  className={cn('py-2 rounded-xl text-xs font-medium transition-all',
+                    form.cycle_length_weeks === opt.value ? 'bg-teal-500 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                  )}>
                   {opt.label}
                 </button>
               ))}
             </div>
             {form.cycle_length_weeks === 0 && (
-              <Input
-                type="number" min="1" max="52"
-                value={form.custom_weeks}
+              <Input type="number" min="1" max="52" value={form.custom_weeks}
                 onChange={e => setForm(f => ({ ...f, custom_weeks: e.target.value }))}
                 placeholder="Number of weeks"
-                className="bg-slate-800 border-slate-700 text-white rounded-xl"
-              />
+                className="bg-slate-800 border-slate-700 text-white rounded-xl" />
             )}
           </div>
 
@@ -158,26 +195,19 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
           <div className="space-y-1.5">
             <Label className="text-slate-300 text-sm">Frequency</Label>
             <Select value={form.frequency} onValueChange={v => setForm(f => ({ ...f, frequency: v }))}>
-              <SelectTrigger className="bg-slate-800 border-slate-700 text-white rounded-xl">
-                <SelectValue />
-              </SelectTrigger>
+              <SelectTrigger className="bg-slate-800 border-slate-700 text-white rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 {FREQUENCIES.map(opt => (
-                  <SelectItem key={opt.value} value={opt.value} className="focus:bg-slate-700">
-                    {opt.label}
-                  </SelectItem>
+                  <SelectItem key={opt.value} value={opt.value} className="focus:bg-slate-700">{opt.label}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
             {form.frequency === 'custom' && (
               <div className="flex items-center gap-2">
                 <span className="text-slate-400 text-sm">Every</span>
-                <Input
-                  type="number" min="1" max="30"
-                  value={form.custom_every_days}
+                <Input type="number" min="1" max="30" value={form.custom_every_days}
                   onChange={e => setForm(f => ({ ...f, custom_every_days: e.target.value }))}
-                  className="w-20 bg-slate-800 border-slate-700 text-white rounded-xl"
-                />
+                  className="w-20 bg-slate-800 border-slate-700 text-white rounded-xl" />
                 <span className="text-slate-400 text-sm">days</span>
               </div>
             )}
@@ -187,20 +217,14 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-slate-300 text-sm">Dosage</Label>
-              <Input
-                type="number" step="0.1" min="0"
-                value={form.dosage}
+              <Input type="number" step="0.1" min="0" value={form.dosage}
                 onChange={e => setForm(f => ({ ...f, dosage: e.target.value }))}
-                className="bg-slate-800 border-slate-700 text-white rounded-xl"
-                required
-              />
+                className="bg-slate-800 border-slate-700 text-white rounded-xl" required />
             </div>
             <div className="space-y-1.5">
               <Label className="text-slate-300 text-sm">Unit</Label>
               <Select value={form.unit} onValueChange={v => setForm(f => ({ ...f, unit: v }))}>
-                <SelectTrigger className="bg-slate-800 border-slate-700 text-white rounded-xl">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="bg-slate-800 border-slate-700 text-white rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent className="bg-slate-800 border-slate-700 text-white">
                   <SelectItem value="mcg" className="focus:bg-slate-700">mcg</SelectItem>
                   <SelectItem value="mg" className="focus:bg-slate-700">mg</SelectItem>
@@ -214,26 +238,18 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-slate-300 text-sm">Start Date</Label>
-              <Input
-                type="date"
-                value={form.start_date}
+              <Input type="date" value={form.start_date}
                 onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))}
-                className="bg-slate-800 border-slate-700 text-white rounded-xl"
-                required
-              />
+                className="bg-slate-800 border-slate-700 text-white rounded-xl" required />
             </div>
             <div className="space-y-1.5">
               <Label className="text-slate-300 text-sm">Dose Time</Label>
-              <Input
-                type="time"
-                value={form.time}
+              <Input type="time" value={form.time}
                 onChange={e => setForm(f => ({ ...f, time: e.target.value }))}
-                className="bg-slate-800 border-slate-700 text-white rounded-xl"
-              />
+                className="bg-slate-800 border-slate-700 text-white rounded-xl" />
             </div>
           </div>
 
-          {/* Auto-calculated end date */}
           {endDate && (
             <div className="bg-slate-800 rounded-xl px-4 py-3 flex items-center justify-between text-sm">
               <span className="text-slate-400">Auto-calculated end date</span>
@@ -244,22 +260,67 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
           {/* Notes */}
           <div className="space-y-1.5">
             <Label className="text-slate-300 text-sm">Notes (optional)</Label>
-            <Input
-              value={form.notes}
-              onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+            <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
               placeholder="Any notes about this cycle..."
-              className="bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500"
-            />
+              className="bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500" />
           </div>
 
-          <Button
-            type="submit"
-            disabled={isCreating || !form.peptide_name || !form.dosage || effectiveWeeks < 1}
-            className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 font-medium"
-          >
-            {isCreating ? 'Creating Cycle...' : 'Create Cycle'}
+          <Button type="submit" disabled={!isFormValid}
+            className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 font-medium">
+            Preview Cycle →
           </Button>
         </form>
+      )}
+
+      {/* PREVIEW STEP */}
+      {expanded && showPreview && (
+        <div className="px-5 pb-5 border-t border-slate-800 pt-4 space-y-4">
+          <div className="bg-violet-500/10 border border-violet-500/30 rounded-2xl p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <Zap className="w-4 h-4 text-violet-400" />
+              <p className="text-white font-semibold text-sm">Cycle Preview</p>
+            </div>
+            <p className="text-slate-300 text-sm leading-relaxed mb-4">
+              This cycle will generate{' '}
+              <span className="text-violet-300 font-bold">{doseDates.length} scheduled doses</span>{' '}
+              for <span className="text-white font-medium">{form.peptide_name}</span>{' '}
+              from{' '}
+              <span className="text-teal-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>
+              {' → '}
+              <span className="text-teal-300">{endDate && format(parseISO(endDate), 'MMM d, yyyy')}</span>{' '}
+              at <span className="text-amber-300">{form.time}</span>.
+            </p>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-slate-900/60 rounded-xl p-3">
+                <p className="text-slate-500 mb-0.5">Frequency</p>
+                <p className="text-slate-200 font-medium">{freqLabel}</p>
+              </div>
+              <div className="bg-slate-900/60 rounded-xl p-3">
+                <p className="text-slate-500 mb-0.5">Dosage</p>
+                <p className="text-slate-200 font-medium">{form.dosage} {form.unit}</p>
+              </div>
+              <div className="bg-slate-900/60 rounded-xl p-3">
+                <p className="text-slate-500 mb-0.5">Duration</p>
+                <p className="text-slate-200 font-medium">{effectiveWeeks} weeks</p>
+              </div>
+              <div className="bg-slate-900/60 rounded-xl p-3">
+                <p className="text-slate-500 mb-0.5">Total Doses</p>
+                <p className="text-violet-300 font-bold">{doseDates.length}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <Button type="button" variant="outline" onClick={() => setShowPreview(false)}
+              className="flex-1 rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800">
+              ← Back
+            </Button>
+            <Button type="button" onClick={handleConfirm} disabled={isCreating}
+              className="flex-1 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 font-medium">
+              {isCreating ? 'Creating...' : `Confirm & Create ${doseDates.length} Doses`}
+            </Button>
+          </div>
+        </div>
       )}
     </div>
   );

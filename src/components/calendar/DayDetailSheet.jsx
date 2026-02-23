@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { format } from 'date-fns';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Syringe, Clock, Trash2, Pencil } from 'lucide-react';
+import { Syringe, Clock, Trash2, CheckCircle2, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export default function DayDetailSheet({ date, logs, scheduledReminders, onClose, onDelete }) {
+export default function DayDetailSheet({ date, logs, scheduledReminders, onClose, onDelete, onMarkCompleted }) {
+  const [confirming, setConfirming] = useState(null);
+
   if (!date) return null;
 
   return (
@@ -24,27 +26,63 @@ export default function DayDetailSheet({ date, logs, scheduledReminders, onClose
               <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Logged Doses</p>
               <div className="space-y-2">
                 {logs.map((log, i) => (
-                  <div key={i} className="bg-slate-800 rounded-xl px-4 py-3 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-teal-500/20 flex items-center justify-center shrink-0">
-                      <Syringe className="w-4 h-4 text-teal-400" />
+                  <div key={i} className="bg-slate-800 rounded-xl px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
+                        log.completed ? "bg-emerald-500/20" : "bg-teal-500/20"
+                      )}>
+                        {log.completed
+                          ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          : <Syringe className="w-4 h-4 text-teal-400" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-white">{log.peptide_name}</p>
+                        <p className="text-xs text-slate-400">{log.dosage} {log.unit}</p>
+                        {log.time && (
+                          <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                            <Clock className="w-3 h-3" />{log.time}
+                          </p>
+                        )}
+                        {log.notes && <p className="text-xs text-slate-500 mt-0.5">{log.notes}</p>}
+                        {log.completed && (
+                          <p className="text-xs text-emerald-400 mt-0.5">✓ Completed</p>
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-1 shrink-0">
+                        {!log.completed && onMarkCompleted && (
+                          <Button
+                            variant="ghost" size="sm"
+                            onClick={() => onMarkCompleted(log.id)}
+                            className="h-7 px-2 text-xs text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Done
+                          </Button>
+                        )}
+                        {confirming === log.id ? (
+                          <div className="flex gap-1">
+                            <Button variant="ghost" size="sm"
+                              onClick={() => { onDelete && onDelete(log.id); setConfirming(null); }}
+                              className="h-7 px-2 text-xs text-red-400 hover:bg-red-500/10">
+                              Delete
+                            </Button>
+                            <Button variant="ghost" size="sm"
+                              onClick={() => setConfirming(null)}
+                              className="h-7 px-2 text-xs text-slate-400 hover:bg-slate-700">
+                              Cancel
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            variant="ghost" size="icon"
+                            onClick={() => setConfirming(log.id)}
+                            className="h-7 w-7 text-slate-600 hover:text-red-400"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-white">{log.peptide_name}</p>
-                      <p className="text-xs text-slate-400">{log.dosage} {log.unit}</p>
-                      {log.time && (
-                        <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                          <Clock className="w-3 h-3" />{log.time}
-                        </p>
-                      )}
-                      {log.notes && <p className="text-xs text-slate-500 mt-0.5">{log.notes}</p>}
-                    </div>
-                    <Button
-                      variant="ghost" size="icon"
-                      onClick={() => onDelete && onDelete(log.id)}
-                      className="h-8 w-8 text-slate-600 hover:text-red-400 shrink-0"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
                   </div>
                 ))}
               </div>
@@ -54,7 +92,7 @@ export default function DayDetailSheet({ date, logs, scheduledReminders, onClose
           {/* Scheduled reminders for this day */}
           {scheduledReminders.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Scheduled</p>
+              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Scheduled Reminders</p>
               <div className="space-y-2">
                 {scheduledReminders.map((r, i) => (
                   <div key={i} className="bg-slate-800/60 border border-slate-700/50 rounded-xl px-4 py-3 flex items-center gap-3">
@@ -76,11 +114,8 @@ export default function DayDetailSheet({ date, logs, scheduledReminders, onClose
           )}
         </div>
 
-        <Button
-          variant="outline"
-          onClick={onClose}
-          className="w-full rounded-xl border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800"
-        >
+        <Button variant="outline" onClick={onClose}
+          className="w-full rounded-xl border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800">
           Close
         </Button>
       </DialogContent>
