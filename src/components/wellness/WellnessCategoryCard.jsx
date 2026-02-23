@@ -129,29 +129,27 @@ export default function WellnessCategoryCard({
       )}
 
       {/* Premium suggestion section */}
-      <div className="mx-4 mb-4 relative rounded-xl border border-slate-100 overflow-hidden">
-        {/* Always-rendered content (blurred for non-premium) */}
-        <div className={cn('px-4 py-3 space-y-2', !isPremium && 'blur-sm select-none pointer-events-none')}>
-          <p className="text-xs font-semibold text-slate-800">Personalized Next Steps & Peptide Insights</p>
-          <p className="text-xs text-slate-500 leading-snug">Access premium insights that reveal patterns, next steps, and peptide categories aligned with your goals.</p>
-          <Link
-            to={`${createPageUrl('PeptideLibrary')}?category=${LIBRARY_CAT[category]}`}
-            className={cn('inline-flex items-center gap-1.5 text-xs font-medium text-white rounded-lg px-3 py-1.5 bg-gradient-to-r', cfg.gradient)}
-          >
-            Explore Personalized Recommendations
-          </Link>
-        </div>
-
-        {/* Lock overlay for non-premium */}
-        {!isPremium && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 backdrop-blur-sm px-4 text-center">
-            <Lock className="w-4 h-4 text-slate-400" />
-            <p className="text-xs font-semibold text-slate-800">Unlock personalized next steps & peptide insights</p>
-            <p className="text-xs text-slate-500 leading-snug max-w-[220px]">Upgrade to access tailored guidance and peptide categories aligned with your goals.</p>
-            <Link to={createPageUrl('Premium')}>
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-full">
-                <Crown className="w-3 h-3" /> Upgrade to Premium
-              </span>
+      <div className="mx-4 mb-4">
+        {isPremium ? (
+          <div className="rounded-xl border border-slate-100 px-4 py-3 space-y-2">
+            <p className="text-xs font-semibold text-slate-800">Personalized Next Steps & Peptide Insights</p>
+            <p className="text-xs text-slate-500 leading-snug">Access premium insights that reveal patterns, next steps, and peptide categories aligned with your goals.</p>
+            <Link
+              to={`${createPageUrl('PeptideLibrary')}?category=${LIBRARY_CAT[category]}`}
+              className={cn('inline-flex items-center gap-1.5 text-xs font-medium text-white rounded-lg px-3 py-1.5 bg-gradient-to-r', cfg.gradient)}
+            >
+              Explore Personalized Recommendations
+            </Link>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-amber-100 bg-gradient-to-r from-amber-50 to-orange-50 px-4 py-3 space-y-2">
+            <div className="flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <p className="text-xs font-semibold text-amber-900">Unlock personalized next steps & peptide insights</p>
+            </div>
+            <p className="text-xs text-amber-700 leading-snug">Upgrade to access tailored guidance and peptide categories aligned with your goals.</p>
+            <Link to={createPageUrl('Premium')} className="inline-flex items-center gap-1.5 text-xs font-medium bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-full">
+              <Crown className="w-3 h-3" /> Upgrade to Premium
             </Link>
           </div>
         )}
