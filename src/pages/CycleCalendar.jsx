@@ -39,6 +39,12 @@ export default function CycleCalendar() {
     refetchInterval: 5000,
   });
 
+  const { data: activeCycles } = useQuery({
+    queryKey: ['peptideCycles'],
+    queryFn: () => base44.entities.PeptideCycle.filter({ status: 'active' }),
+    initialData: [],
+  });
+
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.PeptideLog.delete(id),
     onSuccess: () => {
@@ -49,6 +55,19 @@ export default function CycleCalendar() {
 
   const markCompletedMutation = useMutation({
     mutationFn: (id) => base44.entities.PeptideLog.update(id, { completed: true }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['peptideLogs'] })
+  });
+
+  const quickLogMutation = useMutation({
+    mutationFn: (payload) => base44.entities.PeptideLog.create({ ...payload, completed: true }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+    }
+  });
+
+  const editLogMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.PeptideLog.update(id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['peptideLogs'] })
   });
 
