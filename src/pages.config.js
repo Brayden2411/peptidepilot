@@ -53,6 +53,11 @@ import Integrations from './pages/Integrations';
 import LogPeptide from './pages/LogPeptide';
 import Schedule from './pages/Schedule';
 import Settings from './pages/Settings';
+import Home from './pages/Home';
+import WellnessCheck from './pages/WellnessCheck';
+import Assessment from './pages/Assessment';
+import PeptideLibrary from './pages/PeptideLibrary';
+import Premium from './pages/Premium';
 import __Layout from './Layout.jsx';
 
 
@@ -63,6 +68,11 @@ export const PAGES = {
     "LogPeptide": LogPeptide,
     "Schedule": Schedule,
     "Settings": Settings,
+    "Home": Home,
+    "WellnessCheck": WellnessCheck,
+    "Assessment": Assessment,
+    "PeptideLibrary": PeptideLibrary,
+    "Premium": Premium,
 }
 
 export const pagesConfig = {
