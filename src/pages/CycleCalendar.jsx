@@ -163,9 +163,15 @@ export default function CycleCalendar() {
             date={selectedDay.date}
             logs={selectedDay.logs}
             scheduledReminders={selectedDay.scheduledReminders}
+            activeCycles={activeCycles}
+            isPremium={isPremium}
             onClose={() => setSelectedDay(null)}
             onDelete={(id) => deleteMutation.mutate(id)}
             onMarkCompleted={(id) => markCompletedMutation.mutate(id)}
+            onQuickLog={(payload) => quickLogMutation.mutateAsync(payload)}
+            onEditLog={(id, data) => editLogMutation.mutateAsync({ id, data })}
+            isLogging={quickLogMutation.isPending}
+            isSaving={editLogMutation.isPending}
           />
         )}
       </div>
