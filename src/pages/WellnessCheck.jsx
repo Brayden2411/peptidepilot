@@ -139,14 +139,17 @@ export default function WellnessCheck() {
           ))}
         </div>
 
-        {/* Weekly Summary */}
-        <WeeklyWellnessSummary
-          isPremium={isPremium}
-          wellnessLogs={wellnessLogs}
-          goals={goals}
-          peptideLogs={peptideLogs}
-          scores={scores}
-        />
+        {/* Bottom CTA */}
+        <div className="bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-100 rounded-2xl p-6 text-center">
+          <p className="text-sm font-semibold text-slate-800 mb-1">Want deeper insights?</p>
+          <p className="text-xs text-slate-500 mb-4">Get an AI-powered assessment of your full wellness picture.</p>
+          <Link to={createPageUrl('Assessment')}>
+            <Button className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 gap-2">
+              <Brain className="w-4 h-4" />
+              Take AI Assessment
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Check-in Dialog */}
