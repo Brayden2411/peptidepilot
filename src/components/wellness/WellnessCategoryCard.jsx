@@ -14,11 +14,11 @@ import { useDailyInsight } from './useDailyInsight';
 import { usePeptideCorrelation } from './usePeptideCorrelation';
 
 const CATEGORY_CONFIG = {
-  sleep:       { label: 'Sleep',       icon: '🌙', bg: 'bg-indigo-50',  border: 'border-indigo-100',  text: 'text-indigo-700',  gradient: 'from-indigo-500 to-blue-600' },
-  recovery:    { label: 'Recovery',    icon: '💪', bg: 'bg-emerald-50', border: 'border-emerald-100', text: 'text-emerald-700', gradient: 'from-emerald-500 to-teal-600' },
-  mood:        { label: 'Mood',        icon: '😊', bg: 'bg-rose-50',    border: 'border-rose-100',    text: 'text-rose-700',    gradient: 'from-rose-500 to-pink-600' },
-  energy:      { label: 'Energy',      icon: '⚡', bg: 'bg-amber-50',   border: 'border-amber-100',   text: 'text-amber-700',   gradient: 'from-amber-500 to-orange-500' },
-  performance: { label: 'Performance', icon: '🎯', bg: 'bg-violet-50',  border: 'border-violet-100',  text: 'text-violet-700',  gradient: 'from-violet-500 to-purple-600' },
+  sleep:       { label: 'Sleep',       icon: '🌙', color: '#818CF8', glow: 'rgba(129,140,248,0.12)' },
+  recovery:    { label: 'Recovery',    icon: '💪', color: '#4DE2C1', glow: 'rgba(77,226,193,0.12)'  },
+  mood:        { label: 'Mood',        icon: '😊', color: '#FB7185', glow: 'rgba(251,113,133,0.12)' },
+  energy:      { label: 'Energy',      icon: '⚡', color: '#F5C16C', glow: 'rgba(245,193,108,0.12)' },
+  performance: { label: 'Performance', icon: '🎯', color: '#A78BFA', glow: 'rgba(167,139,250,0.12)' },
 };
 
 const MOMENTUM_CONFIG = {
