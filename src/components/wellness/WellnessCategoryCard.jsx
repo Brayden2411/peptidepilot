@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, TrendingDown, Minus, Crown, Lock, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, Crown, Lock, Zap } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
