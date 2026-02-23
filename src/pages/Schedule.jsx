@@ -198,6 +198,14 @@ export default function Schedule() {
           <span>Back to Dashboard</span>
         </Link>
 
+        {/* Calendar link */}
+        <div className="mb-4">
+          <Link to={createPageUrl('CycleCalendar')} className="inline-flex items-center gap-2 text-teal-400 hover:text-teal-300 text-sm font-medium transition-colors">
+            <CalendarDays className="w-4 h-4" />
+            View Cycle Calendar
+          </Link>
+        </div>
+
         {/* Header */}
         <div className="flex items-start justify-between mb-6">
           <div>
