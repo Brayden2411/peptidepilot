@@ -1,25 +1,29 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { format, parseISO } from 'date-fns';
 
+const LINES = [
+  { key: 'Sleep',    color: '#818CF8' },
+  { key: 'Energy',   color: '#F5C16C' },
+  { key: 'Mood',     color: '#FB7185' },
+  { key: 'Recovery', color: '#4DE2C1' },
+  { key: 'Focus',    color: '#A78BFA' },
+];
+
 const CustomTooltip = ({ active, payload, label }) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-white rounded-xl shadow-lg border border-slate-100 p-4">
-        <p className="text-sm font-medium text-slate-900 mb-2">{label}</p>
-        {payload.map((entry, idx) => (
-          <div key={idx} className="flex items-center gap-2 text-sm">
-            <div 
-              className="w-2 h-2 rounded-full" 
-              style={{ backgroundColor: entry.color }}
-            />
-            <span className="text-slate-600">{entry.name}:</span>
-            <span className="font-medium">{entry.value}/10</span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  return null;
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-xl p-3 shadow-xl text-xs"
+      style={{ background: '#1A2030', border: '1px solid #1E2430' }}>
+      <p className="font-semibold text-white mb-2">{label}</p>
+      {payload.map((entry, idx) => (
+        <div key={idx} className="flex items-center gap-2 mb-0.5">
+          <div className="w-2 h-2 rounded-full" style={{ background: entry.color }} />
+          <span style={{ color: '#A7B0C0' }}>{entry.name}:</span>
+          <span className="font-semibold text-white">{entry.value}/10</span>
+        </div>
+      ))}
+    </div>
+  );
 };
 
 export default function WellnessTrend({ data }) {
@@ -27,64 +31,58 @@ export default function WellnessTrend({ data }) {
     .slice(0, 14)
     .reverse()
     .map(log => ({
-      date: format(parseISO(log.date), 'MMM d'),
-      Sleep: log.sleep_quality || 0,
-      Energy: log.energy_level || 0,
-      Mood: log.mood || 0,
-      Recovery: log.recovery || 0,
-      Focus: log.focus || 0
+      date:     format(parseISO(log.date), 'MMM d'),
+      Sleep:    log.sleep_quality || 0,
+      Energy:   log.energy_level  || 0,
+      Mood:     log.mood          || 0,
+      Recovery: log.recovery      || 0,
+      Focus:    log.focus         || 0,
     }));
 
   if (chartData.length < 2) {
     return (
-      <div className="bg-white rounded-2xl p-8 border border-slate-100 text-center h-80 flex items-center justify-center">
+      <div className="rounded-2xl p-8 text-center flex items-center justify-center h-72"
+        style={{ background: '#121722', border: '1px solid #1E2430' }}>
         <div>
-          <p className="text-slate-500 mb-2">Not enough data yet</p>
-          <p className="text-sm text-slate-400">Log at least 2 wellness checks to see trends</p>
+          <p className="text-white font-semibold mb-1">Not enough data yet</p>
+          <p className="text-sm" style={{ color: '#A7B0C0' }}>Log at least 2 wellness checks to see trends</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 p-6">
-      <h3 className="font-semibold text-slate-900 mb-6">Wellness Trends</h3>
-      <div className="h-72">
+    <div className="rounded-2xl p-6" style={{ background: '#121722', border: '1px solid #1E2430' }}>
+      <h3 className="font-bold text-white mb-6" style={{ fontSize: 16 }}>Wellness Trends</h3>
+      <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-            <XAxis 
-              dataKey="date" 
+            <CartesianGrid strokeDasharray="3 3" stroke="#1E2430" />
+            <XAxis
+              dataKey="date"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#94a3b8', fontSize: 12 }}
+              tick={{ fill: '#A7B0C0', fontSize: 11 }}
             />
-            <YAxis 
+            <YAxis
               domain={[0, 10]}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#94a3b8', fontSize: 12 }}
+              tick={{ fill: '#A7B0C0', fontSize: 11 }}
             />
             <Tooltip content={<CustomTooltip />} />
-            <Line type="monotone" dataKey="Sleep" stroke="#6366f1" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="Energy" stroke="#f59e0b" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="Mood" stroke="#ec4899" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="Recovery" stroke="#10b981" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="Focus" stroke="#8b5cf6" strokeWidth={2} dot={false} />
+            {LINES.map(l => (
+              <Line key={l.key} type="monotone" dataKey={l.key}
+                stroke={l.color} strokeWidth={2} dot={false} />
+            ))}
           </LineChart>
         </ResponsiveContainer>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-4 mt-4">
-        {[
-          { label: 'Sleep', color: '#6366f1' },
-          { label: 'Energy', color: '#f59e0b' },
-          { label: 'Mood', color: '#ec4899' },
-          { label: 'Recovery', color: '#10b981' },
-          { label: 'Focus', color: '#8b5cf6' }
-        ].map(item => (
-          <div key={item.label} className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-            <span className="text-sm text-slate-600">{item.label}</span>
+        {LINES.map(l => (
+          <div key={l.key} className="flex items-center gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full" style={{ background: l.color }} />
+            <span className="text-xs" style={{ color: '#A7B0C0' }}>{l.key}</span>
           </div>
         ))}
       </div>

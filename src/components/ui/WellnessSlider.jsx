@@ -1,44 +1,35 @@
 import { Slider } from "@/components/ui/slider";
-import { cn } from "@/lib/utils";
 
 const colorMap = {
-  sleep: "bg-indigo-500",
-  energy: "bg-amber-500",
-  mood: "bg-rose-500",
-  recovery: "bg-emerald-500",
-  focus: "bg-violet-500"
+  sleep:    '#818CF8',
+  energy:   '#F5C16C',
+  mood:     '#FB7185',
+  recovery: '#4DE2C1',
+  focus:    '#A78BFA',
 };
 
 const iconMap = {
-  sleep: "🌙",
-  energy: "⚡",
-  mood: "😊",
-  recovery: "💪",
-  focus: "🎯"
+  sleep:    '🌙',
+  energy:   '⚡',
+  mood:     '😊',
+  recovery: '💪',
+  focus:    '🎯',
 };
 
-export default function WellnessSlider({ 
-  type, 
-  value, 
-  onChange, 
-  label 
-}) {
-  const color = colorMap[type] || "bg-slate-500";
-  const icon = iconMap[type] || "📊";
-  
+export default function WellnessSlider({ type, value, onChange, label }) {
+  const color = colorMap[type] || '#00C2A8';
+  const icon  = iconMap[type]  || '📊';
+  const valueColor = value >= 7 ? '#4DE2C1' : value >= 4 ? '#F5C16C' : '#FF6B6B';
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-lg">{icon}</span>
-          <span className="text-sm font-medium text-slate-700">{label}</span>
+          <span className="text-base">{icon}</span>
+          <span className="text-sm font-medium" style={{ color: '#A7B0C0' }}>{label}</span>
         </div>
-        <span className={cn(
-          "text-sm font-semibold px-2 py-0.5 rounded-full",
-          value >= 7 ? "bg-emerald-50 text-emerald-600" :
-          value >= 4 ? "bg-amber-50 text-amber-600" :
-          "bg-rose-50 text-rose-600"
-        )}>
+        <span className="text-sm font-bold px-2.5 py-0.5 rounded-full"
+          style={{ background: `${valueColor}15`, color: valueColor }}>
           {value}/10
         </span>
       </div>
@@ -48,7 +39,7 @@ export default function WellnessSlider({
         max={10}
         min={1}
         step={1}
-        className="py-2"
+        className="py-1"
       />
     </div>
   );
