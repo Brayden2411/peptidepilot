@@ -67,7 +67,10 @@ export default function WellnessCheck() {
       sleep_hours: data.sleep_hours ? parseFloat(data.sleep_hours) : undefined
     }),
     onSuccess: () => {
+      // Invalidate all wellness-related queries so scores, correlations, and insights recalculate immediately
       queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
       setCheckInOpen(false);
       setShowSuccess(true);
       setFormData(emptyForm);
