@@ -58,6 +58,7 @@ import Premium from './pages/Premium';
 import Schedule from './pages/Schedule';
 import Settings from './pages/Settings';
 import WellnessCheck from './pages/WellnessCheck';
+import AICoach from './pages/AICoach';
 import __Layout from './Layout.jsx';
 
 
@@ -73,6 +74,7 @@ export const PAGES = {
     "Schedule": Schedule,
     "Settings": Settings,
     "WellnessCheck": WellnessCheck,
+    "AICoach": AICoach,
 }
 
 export const pagesConfig = {

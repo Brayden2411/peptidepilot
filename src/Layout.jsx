@@ -10,6 +10,7 @@ import {
   Target, 
   Book, 
   Brain,
+  Bot,
   Menu,
   X,
   LogOut,
