@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { format, addMonths, subMonths, addWeeks, subWeeks, startOfWeek, endOfWeek, addDays } from 'date-fns';
+import { format, addMonths, subMonths, addWeeks, subWeeks, startOfWeek, endOfWeek } from 'date-fns';
 import {
   ArrowLeft, ChevronLeft, ChevronRight, CalendarDays, List,
-  Maximize2, Minimize2, CalendarClock, Calendar
+  Maximize2, Minimize2, CalendarClock
 } from 'lucide-react';
 import { useSubscription } from '../components/premium/useSubscription';
 import CalendarMonthView from '../components/calendar/CalendarMonthView';
