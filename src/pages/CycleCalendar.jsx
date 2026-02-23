@@ -236,6 +236,7 @@ export default function CycleCalendar() {
             scheduledReminders={selectedDay.scheduledReminders}
             onClose={() => setSelectedDay(null)}
             onDelete={(id) => deleteMutation.mutate(id)}
+            onMarkCompleted={(id) => markCompletedMutation.mutate(id)}
           />
         )}
       </div>
