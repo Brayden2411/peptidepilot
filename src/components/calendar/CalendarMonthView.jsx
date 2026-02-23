@@ -7,12 +7,15 @@ const PEPTIDE_COLORS = [
   'bg-blue-500', 'bg-emerald-500', 'bg-orange-500', 'bg-pink-500',
 ];
 
-function getPeptideColor(name, colorMap) {
-  if (!colorMap[name]) {
-    const idx = Object.keys(colorMap).length % PEPTIDE_COLORS.length;
-    colorMap[name] = PEPTIDE_COLORS[idx];
+function getPeptideColorIdx(name, colorMap) {
+  if (colorMap[name] === undefined) {
+    colorMap[name] = Object.keys(colorMap).length % PEPTIDE_COLORS.length;
   }
   return colorMap[name];
+}
+
+function getPeptideColor(name, colorMap) {
+  return PEPTIDE_COLORS[getPeptideColorIdx(name, colorMap)];
 }
 
 export default function CalendarMonthView({ currentDate, peptideLogs, reminders, onDayClick }) {
