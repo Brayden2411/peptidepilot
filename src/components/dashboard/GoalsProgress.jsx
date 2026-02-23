@@ -1,25 +1,23 @@
 import { Target, TrendingUp } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
 
 const goalLabels = {
-  sleep: "Better Sleep",
-  recovery: "Faster Recovery",
-  energy: "More Energy",
-  mood: "Better Mood",
-  focus: "Sharper Focus",
-  performance: "Peak Performance",
-  body_composition: "Body Composition"
+  sleep:            'Better Sleep',
+  recovery:         'Faster Recovery',
+  energy:           'More Energy',
+  mood:             'Better Mood',
+  focus:            'Sharper Focus',
+  performance:      'Peak Performance',
+  body_composition: 'Body Composition',
 };
 
 const goalColors = {
-  sleep: "bg-indigo-500",
-  recovery: "bg-emerald-500",
-  energy: "bg-amber-500",
-  mood: "bg-rose-500",
-  focus: "bg-violet-500",
-  performance: "bg-cyan-500",
-  body_composition: "bg-orange-500"
+  sleep:            '#818CF8',
+  recovery:         '#4DE2C1',
+  energy:           '#F5C16C',
+  mood:             '#FB7185',
+  focus:            '#A78BFA',
+  performance:      '#00C2A8',
+  body_composition: '#F97316',
 };
 
 export default function GoalsProgress({ goals }) {
@@ -27,40 +25,41 @@ export default function GoalsProgress({ goals }) {
 
   if (activeGoals.length === 0) {
     return (
-      <div className="bg-white rounded-2xl p-8 border border-slate-100 text-center">
-        <Target className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-        <h3 className="font-medium text-slate-600 mb-2">No active goals</h3>
-        <p className="text-sm text-slate-400">Set your wellness goals to track your progress.</p>
+      <div className="rounded-2xl p-8 text-center h-full flex flex-col items-center justify-center"
+        style={{ background: '#121722', border: '1px solid #1E2430' }}>
+        <Target className="w-10 h-10 mx-auto mb-3" style={{ color: '#1E2430' }} />
+        <h3 className="font-semibold text-white mb-1">No active goals</h3>
+        <p className="text-sm" style={{ color: '#A7B0C0' }}>Set your wellness goals to track your progress.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
-      <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-        <h3 className="font-semibold text-slate-900">Your Goals</h3>
-        <TrendingUp className="w-5 h-5 text-slate-400" />
+    <div className="rounded-2xl overflow-hidden h-full" style={{ background: '#121722', border: '1px solid #1E2430' }}>
+      <div className="px-5 py-4 flex items-center justify-between" style={{ borderBottom: '1px solid #1E2430' }}>
+        <h3 className="font-bold text-white" style={{ fontSize: 16 }}>Your Goals</h3>
+        <TrendingUp className="w-4 h-4" style={{ color: '#A7B0C0' }} />
       </div>
-      <div className="p-5 space-y-5">
+      <div className="p-5 space-y-4">
         {activeGoals.map((goal) => {
-          const progress = goal.target_value > 0 
-            ? Math.min(100, (goal.current_value / goal.target_value) * 100) 
+          const progress = goal.target_value > 0
+            ? Math.min(100, (goal.current_value / goal.target_value) * 100)
             : 0;
-          
+          const color = goalColors[goal.goal_type] || '#00C2A8';
           return (
-            <div key={goal.id} className="space-y-2">
+            <div key={goal.id} className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-700">
+                <span className="text-sm font-medium text-white">
                   {goalLabels[goal.goal_type] || goal.goal_type}
                 </span>
-                <span className="text-sm text-slate-500">
+                <span className="text-xs" style={{ color: '#A7B0C0' }}>
                   {goal.current_value || 0}/{goal.target_value}
                 </span>
               </div>
-              <div className="relative h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div 
-                  className={cn("h-full rounded-full transition-all duration-500", goalColors[goal.goal_type] || "bg-slate-500")}
-                  style={{ width: `${progress}%` }}
+              <div className="h-1.5 rounded-full" style={{ background: '#1E2430' }}>
+                <div
+                  className="h-full rounded-full transition-all duration-700"
+                  style={{ width: `${progress}%`, background: color }}
                 />
               </div>
             </div>
