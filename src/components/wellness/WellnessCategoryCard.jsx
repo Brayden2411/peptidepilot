@@ -84,7 +84,7 @@ export default function WellnessCategoryCard({
   const trendColor = wkChange > 0.5 ? 'text-emerald-500' : wkChange < -0.5 ? 'text-rose-500' : 'text-slate-400';
 
   return (
-    <div className={cn('bg-white rounded-2xl border overflow-hidden', cfg.border)}>
+    <div className={cn('bg-white rounded-2xl border', cfg.border)}>
 
       {/* Header row */}
       <div className={cn('px-4 pt-4 pb-3 flex items-center gap-3', cfg.bg)}>
