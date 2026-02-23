@@ -10,11 +10,11 @@ import {
 } from 'lucide-react';
 import { useSubscription } from '../components/premium/useSubscription';
 import CalendarMonthView from '../components/calendar/CalendarMonthView';
-import CalendarWeekView from '../components/calendar/CalendarWeekView';
-import CalendarListView from '../components/calendar/CalendarListView';
-import ConsistencyHeatmap from '../components/calendar/ConsistencyHeatmap';
-import DayDetailSheet from '../components/calendar/DayDetailSheet';
-import CycleProgressBar from '../components/calendar/CycleProgressBar';
+import CalendarWeekView from '../components/calendar/CalendarWeekView.jsx';
+import CalendarListView from '../components/calendar/CalendarListView.jsx';
+import ConsistencyHeatmap from '../components/calendar/ConsistencyHeatmap.jsx';
+import DayDetailSheet from '../components/calendar/DayDetailSheet.jsx';
+import CycleProgressBar from '../components/calendar/CycleProgressBar.jsx';
 
 export default function CycleCalendar() {
   const queryClient = useQueryClient();
