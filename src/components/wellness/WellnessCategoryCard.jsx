@@ -6,6 +6,10 @@ import { createPageUrl } from '@/utils';
 import { cn } from '@/lib/utils';
 import { useDailyInsight } from './useDailyInsight';
 
+const LIBRARY_CAT = {
+  sleep: 'sleep', recovery: 'recovery', mood: 'cognition', energy: 'metabolism', performance: 'performance',
+};
+
 const CATEGORY_CONFIG = {
   sleep:       { label: 'Sleep',       icon: '🌙', gradient: 'from-indigo-500 to-blue-600',   border: 'border-indigo-100',  bg: 'bg-indigo-50',  text: 'text-indigo-700' },
   recovery:    { label: 'Recovery',    icon: '💪', gradient: 'from-emerald-500 to-teal-600',  border: 'border-emerald-100', bg: 'bg-emerald-50', text: 'text-emerald-700' },
