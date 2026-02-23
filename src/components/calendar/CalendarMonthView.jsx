@@ -87,7 +87,8 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                   key={di}
                   onClick={() => onDayClick(d, logs, scheduledReminders)}
                   className={cn(
-                    'relative rounded-xl p-1.5 min-h-[52px] flex flex-col items-center transition-all',
+                    'relative rounded-xl p-1.5 flex flex-col items-center transition-all',
+                    fullscreen ? 'min-h-[90px]' : 'min-h-[70px] md:min-h-[90px]',
                     inMonth ? 'bg-slate-900 hover:bg-slate-800' : 'opacity-30 bg-slate-950',
                     isToday(d) && 'ring-2 ring-teal-500',
                     isMissed && inMonth && 'bg-red-950/30 border border-red-900/40'
