@@ -263,7 +263,13 @@ Keep the response informative but accessible. Focus on education rather than med
                 </div>
 
                 <div className="flex gap-3">
-                  <Button variant="outline" onClick={() => setStep(1)} className="h-12 rounded-xl">Back</Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => setStep(1)}
+                    className="h-12 rounded-xl"
+                  >
+                    Back
+                  </Button>
                   <Button
                     onClick={() => setStep(3)}
                     disabled={!experience}
@@ -290,16 +296,28 @@ Keep the response informative but accessible. Focus on education rather than med
                 />
 
                 <div className="flex gap-3">
-                  <Button variant="outline" onClick={() => setStep(2)} className="h-12 rounded-xl">Back</Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => setStep(2)}
+                    className="h-12 rounded-xl"
+                  >
+                    Back
+                  </Button>
                   <Button
                     onClick={generateInsights}
                     disabled={loading}
                     className="flex-1 h-14 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-lg"
                   >
                     {loading ? (
-                      <><Loader2 className="mr-2 w-5 h-5 animate-spin" />Analyzing...</>
+                      <>
+                        <Loader2 className="mr-2 w-5 h-5 animate-spin" />
+                        Analyzing...
+                      </>
                     ) : (
-                      <><Sparkles className="mr-2 w-5 h-5" />Get Insights</>
+                      <>
+                        <Sparkles className="mr-2 w-5 h-5" />
+                        Get Insights
+                      </>
                     )}
                   </Button>
                 </div>
@@ -345,7 +363,13 @@ Keep the response informative but accessible. Focus on education rather than med
                     Always consult with a healthcare provider before starting any new supplement or peptide protocol.
                   </p>
                   <Button
-                    onClick={() => { setStep(1); setSelectedGoals([]); setExperience(''); setConcerns(''); setInsights(null); }}
+                    onClick={() => {
+                      setStep(1);
+                      setSelectedGoals([]);
+                      setExperience('');
+                      setConcerns('');
+                      setInsights(null);
+                    }}
                     variant="outline"
                     className="rounded-xl"
                   >

@@ -67,6 +67,7 @@ export default function WellnessCheck() {
       sleep_hours: data.sleep_hours ? parseFloat(data.sleep_hours) : undefined
     }),
     onSuccess: () => {
+      // Invalidate all wellness-related queries so scores, correlations, and insights recalculate immediately
       queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
       queryClient.invalidateQueries({ queryKey: ['goals'] });
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
@@ -171,20 +172,60 @@ export default function WellnessCheck() {
             </div>
 
             <div className="space-y-5">
-              <WellnessSlider type="sleep" label="Sleep Quality" value={formData.sleep_quality} onChange={(v) => setFormData({ ...formData, sleep_quality: v })} />
+              <WellnessSlider
+                type="sleep"
+                label="Sleep Quality"
+                value={formData.sleep_quality}
+                onChange={(v) => setFormData({ ...formData, sleep_quality: v })}
+              />
               <div className="space-y-2">
                 <Label className="text-slate-700 flex items-center gap-2">🕐 Hours of Sleep</Label>
-                <Input type="number" step="0.5" min="0" max="24" value={formData.sleep_hours} onChange={(e) => setFormData({ ...formData, sleep_hours: e.target.value })} className="h-11 rounded-xl max-w-xs" placeholder="e.g. 7.5" />
+                <Input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  max="24"
+                  value={formData.sleep_hours}
+                  onChange={(e) => setFormData({ ...formData, sleep_hours: e.target.value })}
+                  className="h-11 rounded-xl max-w-xs"
+                  placeholder="e.g. 7.5"
+                />
               </div>
-              <WellnessSlider type="energy" label="Energy Level" value={formData.energy_level} onChange={(v) => setFormData({ ...formData, energy_level: v })} />
-              <WellnessSlider type="mood" label="Mood" value={formData.mood} onChange={(v) => setFormData({ ...formData, mood: v })} />
-              <WellnessSlider type="recovery" label="Recovery (muscle soreness, fatigue)" value={formData.recovery} onChange={(v) => setFormData({ ...formData, recovery: v })} />
-              <WellnessSlider type="focus" label="Focus & Mental Clarity" value={formData.focus} onChange={(v) => setFormData({ ...formData, focus: v })} />
+              <WellnessSlider
+                type="energy"
+                label="Energy Level"
+                value={formData.energy_level}
+                onChange={(v) => setFormData({ ...formData, energy_level: v })}
+              />
+              <WellnessSlider
+                type="mood"
+                label="Mood"
+                value={formData.mood}
+                onChange={(v) => setFormData({ ...formData, mood: v })}
+              />
+              <WellnessSlider
+                type="recovery"
+                label="Recovery (muscle soreness, fatigue)"
+                value={formData.recovery}
+                onChange={(v) => setFormData({ ...formData, recovery: v })}
+              />
+              <WellnessSlider
+                type="focus"
+                label="Focus & Mental Clarity"
+                value={formData.focus}
+                onChange={(v) => setFormData({ ...formData, focus: v })}
+              />
             </div>
 
             <div className="space-y-1.5">
               <Label className="text-slate-700">Notes (optional)</Label>
-              <Textarea value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} className="rounded-xl resize-none" rows={3} placeholder="Any additional observations..." />
+              <Textarea
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                className="rounded-xl resize-none"
+                rows={3}
+                placeholder="Any additional observations..."
+              />
             </div>
 
             <Button

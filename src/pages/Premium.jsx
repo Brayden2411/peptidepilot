@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { 
@@ -49,6 +49,7 @@ export default function Premium() {
   const queryClient = useQueryClient();
   const { subscription, isPremium, isLoading, stripe_period_end, planLabel } = useSubscription();
 
+
   const subscribeMutation = useMutation({
     mutationFn: async () => {
       const isInIframe = window.self !== window.top;
@@ -72,10 +73,12 @@ export default function Premium() {
   const sessionId = urlParams.get('session_id');
   const justSubscribed = urlParams.get('success') === 'true' || !!sessionId;
 
+  // Verify session and activate subscription if coming back from Stripe
   React.useEffect(() => {
     if (!sessionId) return;
     base44.functions.invoke('stripeVerifySession', { session_id: sessionId })
       .then(() => {
+        // Force full refetch — don't rely on cache
         queryClient.invalidateQueries({ queryKey: ['subscription'] });
         queryClient.refetchQueries({ queryKey: ['subscription'] });
       })

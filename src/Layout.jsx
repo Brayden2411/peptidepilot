@@ -3,24 +3,37 @@ import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
-  Home, Pill, Activity, Calendar, Target, Book, Brain,
-  Menu, X, LogOut, User, Crown, Settings, BarChart3, Watch
+  Home, 
+  Pill, 
+  Activity, 
+  Calendar, 
+  Target, 
+  Book, 
+  Brain,
+  Menu,
+  X,
+  LogOut,
+  User,
+  Crown,
+  Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
+import { BarChart3, Watch } from 'lucide-react';
+
 const navItems = [
-  { name: 'Home',          icon: Home,     page: 'Home' },
-  { name: 'Log Peptide',   icon: Pill,     page: 'LogPeptide' },
-  { name: 'Wellness',      icon: Activity, page: 'WellnessCheck' },
-  { name: 'Cycle Schedule',icon: Calendar, page: 'Schedule' },
-  { name: 'Goals',         icon: Target,   page: 'Goals' },
-  { name: 'Library',       icon: Book,     page: 'PeptideLibrary' },
-  { name: 'AI Assessment', icon: Brain,    page: 'Assessment',   highlight: true },
-  { name: 'Analytics',     icon: BarChart3,page: 'Analytics',    highlight: true },
-  { name: 'Integrations',  icon: Watch,    page: 'Integrations', highlight: true },
-  { name: 'Premium',       icon: Crown,    page: 'Premium',      highlight: true },
-  { name: 'Settings',      icon: Settings, page: 'Settings' },
+  { name: 'Home', icon: Home, page: 'Home' },
+  { name: 'Log Peptide', icon: Pill, page: 'LogPeptide' },
+  { name: 'Wellness', icon: Activity, page: 'WellnessCheck' },
+  { name: 'Cycle Schedule', icon: Calendar, page: 'Schedule' },
+  { name: 'Goals', icon: Target, page: 'Goals' },
+  { name: 'Library', icon: Book, page: 'PeptideLibrary' },
+  { name: 'AI Assessment', icon: Brain, page: 'Assessment' },
+  { name: 'Analytics', icon: BarChart3, page: 'Analytics', highlight: true },
+  { name: 'Integrations', icon: Watch, page: 'Integrations', highlight: true },
+  { name: 'Premium', icon: Crown, page: 'Premium', highlight: true },
+  { name: 'Settings', icon: Settings, page: 'Settings' }
 ];
 
 export default function Layout({ children }) {

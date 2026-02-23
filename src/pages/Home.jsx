@@ -55,11 +55,36 @@ export default function Home() {
 
         {avgMetrics && (
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <MetricCard title="Sleep Quality" value={`${avgMetrics.sleep}/10`} subtitle="14-day avg" icon={Moon} />
-            <MetricCard title="Energy Level"  value={`${avgMetrics.energy}/10`} subtitle="14-day avg" icon={Zap} />
-            <MetricCard title="Mood"          value={`${avgMetrics.mood}/10`}   subtitle="14-day avg" icon={Heart} />
-            <MetricCard title="Recovery"      value={`${avgMetrics.recovery}/10`} subtitle="14-day avg" icon={Dumbbell} />
-            <MetricCard title="Focus"         value={`${avgMetrics.focus}/10`}  subtitle="14-day avg" icon={Brain} />
+            <MetricCard
+              title="Sleep Quality"
+              value={`${avgMetrics.sleep}/10`}
+              subtitle="14-day avg"
+              icon={Moon}
+            />
+            <MetricCard
+              title="Energy Level"
+              value={`${avgMetrics.energy}/10`}
+              subtitle="14-day avg"
+              icon={Zap}
+            />
+            <MetricCard
+              title="Mood"
+              value={`${avgMetrics.mood}/10`}
+              subtitle="14-day avg"
+              icon={Heart}
+            />
+            <MetricCard
+              title="Recovery"
+              value={`${avgMetrics.recovery}/10`}
+              subtitle="14-day avg"
+              icon={Dumbbell}
+            />
+            <MetricCard
+              title="Focus"
+              value={`${avgMetrics.focus}/10`}
+              subtitle="14-day avg"
+              icon={Brain}
+            />
           </div>
         )}
 

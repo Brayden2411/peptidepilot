@@ -48,35 +48,35 @@
  * The mainPage value must match a key in the PAGES object exactly.
  */
 import Analytics from './pages/Analytics';
+import Assessment from './pages/Assessment';
 import Goals from './pages/Goals';
+import Home from './pages/Home';
 import Integrations from './pages/Integrations';
 import LogPeptide from './pages/LogPeptide';
-import Schedule from './pages/Schedule';
-import Settings from './pages/Settings';
-import Home from './pages/Home';
-import WellnessCheck from './pages/WellnessCheck';
-import Assessment from './pages/Assessment';
 import PeptideLibrary from './pages/PeptideLibrary';
 import Premium from './pages/Premium';
+import Schedule from './pages/Schedule';
+import Settings from './pages/Settings';
+import WellnessCheck from './pages/WellnessCheck';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "Analytics": Analytics,
+    "Assessment": Assessment,
     "Goals": Goals,
+    "Home": Home,
     "Integrations": Integrations,
     "LogPeptide": LogPeptide,
-    "Schedule": Schedule,
-    "Settings": Settings,
-    "Home": Home,
-    "WellnessCheck": WellnessCheck,
-    "Assessment": Assessment,
     "PeptideLibrary": PeptideLibrary,
     "Premium": Premium,
+    "Schedule": Schedule,
+    "Settings": Settings,
+    "WellnessCheck": WellnessCheck,
 }
 
 export const pagesConfig = {
-    mainPage: "Analytics",
+    mainPage: "Home",
     Pages: PAGES,
     Layout: __Layout,
 };
