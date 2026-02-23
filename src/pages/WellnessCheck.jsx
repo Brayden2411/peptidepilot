@@ -14,7 +14,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import WellnessSlider from '../components/ui/WellnessSlider';
 import WellnessCategoryCard from '../components/wellness/WellnessCategoryCard';
 import WeeklyWellnessSummary from '../components/wellness/WeeklyWellnessSummary';
-import AICoachPanel from '../components/wellness/AICoachPanel';
 import { useCategoryScore } from '../components/wellness/useCategoryScore';
 import { useSubscription } from '../components/premium/useSubscription';
 
@@ -140,16 +139,6 @@ export default function WellnessCheck() {
             />
           ))}
         </div>
-
-        {/* AI Coach Panel */}
-        <AICoachPanel
-          isPremium={isPremium}
-          wellnessLogs={wellnessLogs}
-          peptideLogs={peptideLogs}
-          goals={goals}
-          cycles={[]}
-          scores={scores}
-        />
 
         {/* Weekly Summary */}
         <WeeklyWellnessSummary
