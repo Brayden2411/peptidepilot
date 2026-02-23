@@ -95,8 +95,8 @@ export default function WellnessCheck() {
           </Link>
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <h1 className="text-2xl font-semibold text-slate-900">Wellness</h1>
-              <p className="text-sm text-slate-500 mt-0.5">Scores update from your logs, goals &amp; cycles</p>
+              <h1 className="text-2xl font-semibold text-slate-900">Your Wellness Today</h1>
+              <p className="text-sm text-slate-500 mt-0.5">Updated daily based on your logs</p>
             </div>
             <Button
               onClick={() => setCheckInOpen(true)}
