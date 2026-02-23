@@ -219,10 +219,23 @@ export default function Schedule() {
 
   const markCompletedMutation = useMutation({
     mutationFn: (id) => base44.entities.PeptideLog.update(id, { completed: true }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['peptideLogs'] })
+  });
+
+  const quickLogMutation = useMutation({
+    mutationFn: (payload) => base44.entities.PeptideLog.create({ ...payload, completed: true }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
     }
   });
+
+  const editLogMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.PeptideLog.update(id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['peptideLogs'] })
+  });
+
+  const activeCycles = React.useMemo(() => cycles.filter(c => c.status === 'active'), [cycles]);
 
   const toggleDay = (day) => {
     setNewReminder(prev => ({
