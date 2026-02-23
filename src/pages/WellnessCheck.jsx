@@ -141,6 +141,16 @@ export default function WellnessCheck() {
           ))}
         </div>
 
+        {/* AI Coach Panel */}
+        <AICoachPanel
+          isPremium={isPremium}
+          wellnessLogs={wellnessLogs}
+          peptideLogs={peptideLogs}
+          goals={goals}
+          cycles={[]}
+          scores={scores}
+        />
+
         {/* Weekly Summary */}
         <WeeklyWellnessSummary
           isPremium={isPremium}
