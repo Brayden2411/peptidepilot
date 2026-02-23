@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import {
-  ArrowLeft, Calendar, Plus, Trash2, Bell, BellOff, BellRing, Crown, Search, CalendarDays
+  ArrowLeft, Calendar, Plus, Trash2, Bell, BellOff, BellRing, Crown, Search, Lock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,13 +15,22 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { cn } from '@/lib/utils';
 import { useSubscription } from '../components/premium/useSubscription';
 import {
-  scheduleReminder,
-  cancelReminder,
-  scheduleAllReminders,
-  requestNotificationPermission,
-  getNotificationPermission,
-  registerServiceWorker
+  scheduleReminder, cancelReminder, scheduleAllReminders,
+  requestNotificationPermission, getNotificationPermission, registerServiceWorker
 } from '../components/schedule/useNotificationScheduler';
+
+// New cycle components
+import CycleSummaryCard from '../components/schedule/CycleSummaryCard.jsx';
+import CycleBuilder from '../components/schedule/CycleBuilder.jsx';
+import CycleHistory from '../components/schedule/CycleHistory.jsx';
+import CycleProgressBar from '../components/calendar/CycleProgressBar.jsx';
+
+// Calendar components
+import CalendarMonthView from '../components/calendar/CalendarMonthView.jsx';
+import DayDetailSheet from '../components/calendar/DayDetailSheet.jsx';
+
+import { format, addMonths, subMonths, addDays } from 'date-fns';
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 
 const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -31,14 +40,27 @@ const fallbackPeptides = [
 ];
 
 const emptyReminder = {
-  peptide_name: '',
-  peptide_id: '',
-  time: '08:00',
-  days: [],
-  dosage: '',
-  unit: 'mcg',
-  is_active: true
+  peptide_name: '', peptide_id: '', time: '08:00', days: [], dosage: '', unit: 'mcg', is_active: true
 };
+
+// Premium-gated blurred section wrapper
+function PremiumGate({ isPremium, children }) {
+  if (isPremium) return children;
+  return (
+    <div className="relative">
+      <div className="pointer-events-none select-none blur-sm opacity-60">{children}</div>
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/50 rounded-2xl">
+        <Lock className="w-8 h-8 text-amber-400" />
+        <p className="text-white font-semibold text-sm">Premium Feature</p>
+        <Link to={createPageUrl('Premium')}>
+          <Button size="sm" className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl">
+            <Crown className="w-4 h-4 mr-1.5" /> Upgrade to Premium
+          </Button>
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 export default function Schedule() {
   const queryClient = useQueryClient();
@@ -47,11 +69,15 @@ export default function Schedule() {
   const [newReminder, setNewReminder] = useState(emptyReminder);
   const [peptideSearch, setPeptideSearch] = useState('');
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission());
+  const [calendarDate, setCalendarDate] = useState(new Date());
+  const [selectedDay, setSelectedDay] = useState(null);
+  const [showCycleBuilder, setShowCycleBuilder] = useState(false);
 
   const { data: reminders } = useQuery({
     queryKey: ['reminders'],
     queryFn: () => base44.entities.Reminder.list(),
-    initialData: []
+    initialData: [],
+    refetchInterval: 3000,
   });
 
   const { data: libraryPeptides } = useQuery({
@@ -60,7 +86,20 @@ export default function Schedule() {
     initialData: []
   });
 
-  // Merge library peptides with fallback list
+  const { data: peptideLogs } = useQuery({
+    queryKey: ['peptideLogs'],
+    queryFn: () => base44.entities.PeptideLog.list('-date', 200),
+    initialData: [],
+    refetchInterval: 3000,
+  });
+
+  const { data: cycles } = useQuery({
+    queryKey: ['peptideCycles'],
+    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 50),
+    initialData: [],
+    refetchInterval: 3000,
+  });
+
   const allPeptideNames = React.useMemo(() => {
     const fromLibrary = libraryPeptides.map(p => ({ id: p.id, name: p.name }));
     const fromFallback = fallbackPeptides
@@ -83,9 +122,7 @@ export default function Schedule() {
     const permission = await Notification.requestPermission();
     setNotifPermission(permission);
     if (permission === 'granted') {
-      if ('serviceWorker' in navigator) {
-        await navigator.serviceWorker.register('/sw.js');
-      }
+      if ('serviceWorker' in navigator) await navigator.serviceWorker.register('/sw.js');
       if (reminders.length > 0) scheduleAllReminders(reminders);
       alert('Notifications enabled');
     } else if (permission === 'denied') {
@@ -93,7 +130,7 @@ export default function Schedule() {
     }
   };
 
-  const createMutation = useMutation({
+  const createReminderMutation = useMutation({
     mutationFn: (data) => base44.entities.Reminder.create({
       ...data,
       dosage: parseFloat(data.dosage),
@@ -108,7 +145,7 @@ export default function Schedule() {
     }
   });
 
-  const updateMutation = useMutation({
+  const updateReminderMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Reminder.update(id, data),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['reminders'] });
@@ -117,11 +154,48 @@ export default function Schedule() {
     }
   });
 
-  const deleteMutation = useMutation({
+  const deleteReminderMutation = useMutation({
     mutationFn: (id) => base44.entities.Reminder.delete(id),
     onSuccess: (_, id) => {
       cancelReminder(id);
       queryClient.invalidateQueries({ queryKey: ['reminders'] });
+    }
+  });
+
+  const createCycleMutation = useMutation({
+    mutationFn: async (cycleData) => {
+      const cycle = await base44.entities.PeptideCycle.create({ ...cycleData, status: 'active' });
+      // Auto-create a reminder for this cycle
+      if (cycleData.time) {
+        const freqToDays = {
+          daily: [],
+          weekly: ['Mon'],
+          every_other_day: ['Mon', 'Wed', 'Fri', 'Sun'],
+          custom: [],
+        };
+        await base44.entities.Reminder.create({
+          peptide_name: cycleData.peptide_name,
+          time: cycleData.time,
+          days: freqToDays[cycleData.frequency] || [],
+          dosage: cycleData.dosage,
+          unit: cycleData.unit,
+          is_active: true,
+          notification_tag: `cycle-${cycleData.peptide_name}-${Date.now()}`
+        });
+      }
+      return cycle;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+      queryClient.invalidateQueries({ queryKey: ['reminders'] });
+    }
+  });
+
+  const deleteLogMutation = useMutation({
+    mutationFn: (id) => base44.entities.PeptideLog.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      setSelectedDay(null);
     }
   });
 
@@ -137,59 +211,6 @@ export default function Schedule() {
     setPeptideSearch(peptide.name);
   };
 
-  // ── Premium gate ──────────────────────────────────────────────────────────
-  if (!subLoading && !isPremium) {
-    return (
-      <div className="min-h-screen bg-slate-950">
-        <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-400 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-teal-500/30">
-            <Bell className="w-10 h-10 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-3">Cycle Schedule</h1>
-          <p className="text-slate-400 mb-2 text-lg">Stay consistent with your peptide routine.</p>
-          <p className="text-slate-500 mb-10 max-w-md mx-auto">
-            Cycle Schedule helps you stay on track with smart, peptide-specific reminders — timed precisely to your protocol.
-          </p>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-left">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
-                <Crown className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h2 className="text-white font-semibold">Unlock Your True Potential</h2>
-                <p className="text-slate-400 text-sm">$5.99/month · Cancel anytime</p>
-              </div>
-            </div>
-            <p className="text-slate-400 text-sm mb-6">
-              Get the edge with deeper insights, smarter analytics, and seamless health integrations.
-            </p>
-            <ul className="space-y-2 mb-6 text-sm text-slate-300">
-              {[
-                'Peptide-specific smart reminders (Cycle Schedule)',
-                'AI-powered performance insights',
-                'Advanced analytics & weekly reports',
-                'Apple Health, Samsung & Garmin sync',
-                'Expanded peptide research library',
-              ].map((f, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <Link to={createPageUrl('Premium')}>
-              <Button className="w-full h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl text-base font-medium">
-                <Crown className="w-5 h-5 mr-2" />
-                Get the edge. Upgrade for $5.99/month.
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ── Main page ─────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-slate-950">
       <div className="max-w-3xl mx-auto px-4 py-8">
@@ -198,16 +219,8 @@ export default function Schedule() {
           <span>Back to Dashboard</span>
         </Link>
 
-        {/* Calendar link */}
-        <div className="mb-4">
-          <Link to={createPageUrl('CycleCalendar')} className="inline-flex items-center gap-2 text-teal-400 hover:text-teal-300 text-sm font-medium transition-colors">
-            <CalendarDays className="w-4 h-4" />
-            View Cycle Calendar
-          </Link>
-        </div>
-
         {/* Header */}
-        <div className="flex items-start justify-between mb-6">
+        <div className="flex items-start justify-between mb-6 flex-wrap gap-3">
           <div>
             <div className="flex items-center gap-3 mb-1">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-teal-500/20">
@@ -216,7 +229,7 @@ export default function Schedule() {
               <h1 className="text-2xl font-bold text-white">Cycle Schedule</h1>
             </div>
             <p className="text-slate-400 text-sm ml-[52px]">
-              Stay consistent with your peptide routine. Smart, peptide-specific reminders — timed to your protocol.
+              Build, track, and manage your peptide cycles.
             </p>
           </div>
 
@@ -224,16 +237,14 @@ export default function Schedule() {
             <DialogTrigger asChild>
               <Button className="rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white shrink-0">
                 <Plus className="w-4 h-4 mr-2" />
-                Add to Cycle Schedule
+                Add Reminder
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md bg-slate-900 border-slate-800 text-white">
               <DialogHeader>
-                <DialogTitle className="text-white">New Cycle Schedule Reminder</DialogTitle>
+                <DialogTitle className="text-white">New Reminder</DialogTitle>
               </DialogHeader>
-              <form onSubmit={(e) => { e.preventDefault(); createMutation.mutate(newReminder); }} className="space-y-4 pt-4">
-
-                {/* Peptide search */}
+              <form onSubmit={(e) => { e.preventDefault(); createReminderMutation.mutate(newReminder); }} className="space-y-4 pt-4">
                 <div className="space-y-2">
                   <Label className="text-slate-300">Peptide</Label>
                   <div className="relative">
@@ -248,11 +259,8 @@ export default function Schedule() {
                   {peptideSearch && filteredPeptides.length > 0 && !newReminder.peptide_id && (
                     <div className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden max-h-40 overflow-y-auto">
                       {filteredPeptides.slice(0, 8).map(p => (
-                        <button
-                          key={p.name} type="button"
-                          onClick={() => selectPeptide(p)}
-                          className="w-full text-left px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 transition-colors"
-                        >
+                        <button key={p.name} type="button" onClick={() => selectPeptide(p)}
+                          className="w-full text-left px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 transition-colors">
                           {p.name}
                           {p.id && <span className="ml-2 text-xs text-teal-500">Library</span>}
                         </button>
@@ -260,24 +268,17 @@ export default function Schedule() {
                     </div>
                   )}
                 </div>
-
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="text-slate-300">Dosage</Label>
-                    <Input
-                      type="number" step="0.1"
-                      value={newReminder.dosage}
+                    <Input type="number" step="0.1" value={newReminder.dosage}
                       onChange={(e) => setNewReminder({ ...newReminder, dosage: e.target.value })}
-                      className="rounded-xl bg-slate-800 border-slate-700 text-white"
-                      required
-                    />
+                      className="rounded-xl bg-slate-800 border-slate-700 text-white" required />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-slate-300">Unit</Label>
                     <Select value={newReminder.unit} onValueChange={(v) => setNewReminder({ ...newReminder, unit: v })}>
-                      <SelectTrigger className="rounded-xl bg-slate-800 border-slate-700 text-white">
-                        <SelectValue />
-                      </SelectTrigger>
+                      <SelectTrigger className="rounded-xl bg-slate-800 border-slate-700 text-white"><SelectValue /></SelectTrigger>
                       <SelectContent className="bg-slate-800 border-slate-700 text-white">
                         <SelectItem value="mcg" className="focus:bg-slate-700">mcg</SelectItem>
                         <SelectItem value="mg" className="focus:bg-slate-700">mg</SelectItem>
@@ -286,50 +287,94 @@ export default function Schedule() {
                     </Select>
                   </div>
                 </div>
-
                 <div className="space-y-2">
                   <Label className="text-slate-300">Time</Label>
-                  <Input
-                    type="time"
-                    value={newReminder.time}
+                  <Input type="time" value={newReminder.time}
                     onChange={(e) => setNewReminder({ ...newReminder, time: e.target.value })}
-                    className="rounded-xl bg-slate-800 border-slate-700 text-white"
-                    required
-                  />
+                    className="rounded-xl bg-slate-800 border-slate-700 text-white" required />
                 </div>
-
                 <div className="space-y-2">
                   <Label className="text-slate-300">Days <span className="text-slate-500 font-normal">(empty = every day)</span></Label>
                   <div className="flex gap-2">
                     {daysOfWeek.map(day => (
-                      <button
-                        key={day} type="button" onClick={() => toggleDay(day)}
-                        className={cn(
-                          "w-9 h-9 rounded-lg text-xs font-medium transition-all",
+                      <button key={day} type="button" onClick={() => toggleDay(day)}
+                        className={cn("w-9 h-9 rounded-lg text-xs font-medium transition-all",
                           newReminder.days.includes(day)
                             ? "bg-teal-500 text-white shadow-md shadow-teal-500/30"
                             : "bg-slate-800 text-slate-400 hover:bg-slate-700"
-                        )}
-                      >
+                        )}>
                         {day.charAt(0)}
                       </button>
                     ))}
                   </div>
                 </div>
-
-                <Button
-                  type="submit"
+                <Button type="submit"
                   className="w-full rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600"
-                  disabled={createMutation.isPending || !newReminder.peptide_name}
-                >
-                  {createMutation.isPending ? 'Creating...' : 'Add to Cycle Schedule'}
+                  disabled={createReminderMutation.isPending || !newReminder.peptide_name}>
+                  {createReminderMutation.isPending ? 'Creating...' : 'Add Reminder'}
                 </Button>
               </form>
             </DialogContent>
           </Dialog>
         </div>
 
-        {/* Notification permission banner */}
+        {/* ── CYCLE CALENDAR (First for premium, blurred for non-premium) ── */}
+        <PremiumGate isPremium={isPremium}>
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-white font-semibold">Cycle Calendar</h2>
+              <div className="flex items-center gap-2">
+                <button onClick={() => setCalendarDate(c => subMonths(c, 1))}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="text-sm text-slate-300 font-medium min-w-[110px] text-center">
+                  {format(calendarDate, 'MMMM yyyy')}
+                </span>
+                <button onClick={() => setCalendarDate(c => addMonths(c, 1))}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <button onClick={() => setCalendarDate(new Date())}
+                  className="px-2.5 py-1 rounded-lg text-xs font-medium text-teal-400 border border-teal-500/30 hover:bg-teal-500/10 transition-all">
+                  Today
+                </button>
+                <Link to={createPageUrl('CycleCalendar')}>
+                  <button className="p-1.5 rounded-lg text-slate-400 hover:text-teal-400 border border-slate-700 hover:border-teal-500/50 transition-all">
+                    <Maximize2 className="w-4 h-4" />
+                  </button>
+                </Link>
+              </div>
+            </div>
+            <CycleProgressBar reminders={reminders} peptideLogs={peptideLogs} />
+            <CalendarMonthView
+              currentDate={calendarDate}
+              peptideLogs={peptideLogs}
+              reminders={reminders}
+              onDayClick={(date, logs, scheduledReminders) => setSelectedDay({ date, logs, scheduledReminders })}
+            />
+          </div>
+        </PremiumGate>
+
+        {/* ── CYCLE SUMMARY ── */}
+        <PremiumGate isPremium={isPremium}>
+          <CycleSummaryCard
+            cycles={cycles}
+            peptideLogs={peptideLogs}
+            onStartCycle={() => setShowCycleBuilder(true)}
+          />
+        </PremiumGate>
+
+        {/* ── CYCLE BUILDER ── */}
+        <PremiumGate isPremium={isPremium}>
+          <CycleBuilder
+            libraryPeptides={libraryPeptides}
+            onCreateCycle={(data) => createCycleMutation.mutate(data)}
+            isCreating={createCycleMutation.isPending}
+          />
+        </PremiumGate>
+
+        {/* ── NOTIFICATION BANNERS ── */}
         {notifPermission === 'denied' && (
           <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-red-950/40 border-red-800/50">
             <BellRing className="w-5 h-5 shrink-0 text-red-400" />
@@ -339,7 +384,6 @@ export default function Schedule() {
             </div>
           </div>
         )}
-
         {notifPermission !== 'granted' && notifPermission !== 'denied' && notifPermission !== 'unsupported' && (
           <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-teal-950/40 border-teal-700/50">
             <BellRing className="w-5 h-5 shrink-0 text-teal-400" />
@@ -349,61 +393,51 @@ export default function Schedule() {
             </div>
             <Button size="sm" onClick={handleEnableNotifications}
               className="rounded-xl bg-teal-600 hover:bg-teal-500 text-white shrink-0">
-              Enable Notifications
+              Enable
             </Button>
           </div>
         )}
 
-        {notifPermission === 'granted' && reminders.length > 0 && (
-          <div className="mb-5 bg-teal-950/40 border border-teal-700/40 rounded-2xl p-3 flex items-center gap-3">
-            <Bell className="w-4 h-4 text-teal-400 shrink-0" />
-            <p className="text-sm text-teal-300">Cycle Schedule notifications are active — you'll be alerted at each scheduled time.</p>
-          </div>
-        )}
+        {/* ── REMINDERS LIST ── */}
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-white font-semibold">Reminders</h2>
+          {notifPermission === 'granted' && reminders.length > 0 && (
+            <span className="text-xs text-teal-400 flex items-center gap-1">
+              <Bell className="w-3 h-3" /> Active
+            </span>
+          )}
+        </div>
 
-        {/* Reminder list */}
         {reminders.length === 0 ? (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center">
-            <Calendar className="w-12 h-12 text-slate-700 mx-auto mb-4" />
-            <h3 className="font-medium text-slate-400 mb-2">No reminders yet</h3>
-            <p className="text-sm text-slate-600">Add your first reminder to start your Cycle Schedule</p>
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center mb-6">
+            <Calendar className="w-10 h-10 text-slate-700 mx-auto mb-3" />
+            <h3 className="font-medium text-slate-400 mb-1">No reminders yet</h3>
+            <p className="text-sm text-slate-600">Use "Add Reminder" or "Build Your Cycle" to get started</p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-3 mb-6">
             {reminders.map(reminder => (
-              <div
-                key={reminder.id}
-                className={cn(
-                  "bg-slate-900 border border-slate-800 rounded-2xl p-5 transition-opacity",
-                  !reminder.is_active && "opacity-50"
-                )}
-              >
+              <div key={reminder.id}
+                className={cn("bg-slate-900 border border-slate-800 rounded-2xl p-5 transition-opacity", !reminder.is_active && "opacity-50")}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-4">
-                    <div className={cn(
-                      "w-11 h-11 rounded-xl flex items-center justify-center shrink-0",
-                      reminder.is_active ? "bg-teal-500/20" : "bg-slate-800"
-                    )}>
+                    <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center shrink-0",
+                      reminder.is_active ? "bg-teal-500/20" : "bg-slate-800")}>
                       {reminder.is_active
                         ? <Bell className="w-5 h-5 text-teal-400" />
                         : <BellOff className="w-5 h-5 text-slate-600" />}
                     </div>
                     <div>
                       <h3 className="font-semibold text-white">{reminder.peptide_name}</h3>
-                      <p className="text-sm text-slate-400">
-                        {reminder.dosage} {reminder.unit} · {reminder.time}
-                      </p>
+                      <p className="text-sm text-slate-400">{reminder.dosage} {reminder.unit} · {reminder.time}</p>
                       <div className="flex gap-1 mt-2 flex-wrap">
                         {daysOfWeek.map(day => (
-                          <span
-                            key={day}
-                            className={cn(
-                              "w-6 h-6 rounded text-xs flex items-center justify-center font-medium",
+                          <span key={day}
+                            className={cn("w-6 h-6 rounded text-xs flex items-center justify-center font-medium",
                               (reminder.days || []).includes(day)
                                 ? "bg-teal-500/20 text-teal-400"
                                 : "bg-slate-800 text-slate-600"
-                            )}
-                          >
+                            )}>
                             {day.charAt(0)}
                           </span>
                         ))}
@@ -414,21 +448,16 @@ export default function Schedule() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    {notifPermission !== 'granted' && (
-                      <span className="text-xs text-slate-500">Enable notifications first</span>
-                    )}
                     <Switch
                       checked={reminder.is_active}
                       disabled={notifPermission !== 'granted'}
                       onCheckedChange={(checked) =>
-                        updateMutation.mutate({ id: reminder.id, data: { is_active: checked } })
+                        updateReminderMutation.mutate({ id: reminder.id, data: { is_active: checked } })
                       }
                     />
-                    <Button
-                      variant="ghost" size="icon"
-                      onClick={() => deleteMutation.mutate(reminder.id)}
-                      className="text-slate-600 hover:text-red-400 h-8 w-8"
-                    >
+                    <Button variant="ghost" size="icon"
+                      onClick={() => deleteReminderMutation.mutate(reminder.id)}
+                      className="text-slate-600 hover:text-red-400 h-8 w-8">
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
@@ -437,7 +466,22 @@ export default function Schedule() {
             ))}
           </div>
         )}
+
+        {/* ── CYCLE HISTORY ── */}
+        <PremiumGate isPremium={isPremium}>
+          <CycleHistory cycles={cycles} peptideLogs={peptideLogs} />
+        </PremiumGate>
       </div>
+
+      {selectedDay && (
+        <DayDetailSheet
+          date={selectedDay.date}
+          logs={selectedDay.logs}
+          scheduledReminders={selectedDay.scheduledReminders}
+          onClose={() => setSelectedDay(null)}
+          onDelete={(id) => deleteLogMutation.mutate(id)}
+        />
+      )}
     </div>
   );
 }
