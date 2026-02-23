@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
-import { ArrowLeft, Check, Activity, Plus } from 'lucide-react';
+import { ArrowLeft, Check, Activity, Plus, Brain } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
