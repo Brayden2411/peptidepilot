@@ -37,54 +37,47 @@ export default function Home() {
     initialData: []
   });
 
-  const latestWellness = wellnessLogs[0];
   const avgMetrics = wellnessLogs.length > 0 ? {
-    sleep: (wellnessLogs.reduce((a, b) => a + (b.sleep_quality || 0), 0) / wellnessLogs.length).toFixed(1),
-    energy: (wellnessLogs.reduce((a, b) => a + (b.energy_level || 0), 0) / wellnessLogs.length).toFixed(1),
-    mood: (wellnessLogs.reduce((a, b) => a + (b.mood || 0), 0) / wellnessLogs.length).toFixed(1),
-    recovery: (wellnessLogs.reduce((a, b) => a + (b.recovery || 0), 0) / wellnessLogs.length).toFixed(1),
-    focus: (wellnessLogs.reduce((a, b) => a + (b.focus || 0), 0) / wellnessLogs.length).toFixed(1)
+    sleep:    (wellnessLogs.reduce((a, b) => a + (b.sleep_quality || 0), 0) / wellnessLogs.length).toFixed(1),
+    energy:   (wellnessLogs.reduce((a, b) => a + (b.energy_level  || 0), 0) / wellnessLogs.length).toFixed(1),
+    mood:     (wellnessLogs.reduce((a, b) => a + (b.mood          || 0), 0) / wellnessLogs.length).toFixed(1),
+    recovery: (wellnessLogs.reduce((a, b) => a + (b.recovery      || 0), 0) / wellnessLogs.length).toFixed(1),
+    focus:    (wellnessLogs.reduce((a, b) => a + (b.focus         || 0), 0) / wellnessLogs.length).toFixed(1),
   } : null;
 
+  const metricCards = avgMetrics ? [
+    { title: 'Sleep Quality', value: `${avgMetrics.sleep}/10`, icon: Moon,     color: '#818CF8' },
+    { title: 'Energy Level',  value: `${avgMetrics.energy}/10`,icon: Zap,      color: '#F5C16C' },
+    { title: 'Mood',          value: `${avgMetrics.mood}/10`,  icon: Heart,    color: '#FF6B6B' },
+    { title: 'Recovery',      value: `${avgMetrics.recovery}/10`,icon: Dumbbell,color: '#00C2A8' },
+    { title: 'Focus',         value: `${avgMetrics.focus}/10`, icon: Brain,    color: '#4DE2C1' },
+  ] : [];
+
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen" style={{ background: '#0B0F19' }}>
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
+
         <WelcomeHeader user={user} />
-        
+
         <QuickActions />
 
         {avgMetrics && (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <MetricCard
-              title="Sleep Quality"
-              value={`${avgMetrics.sleep}/10`}
-              subtitle="14-day avg"
-              icon={Moon}
-            />
-            <MetricCard
-              title="Energy Level"
-              value={`${avgMetrics.energy}/10`}
-              subtitle="14-day avg"
-              icon={Zap}
-            />
-            <MetricCard
-              title="Mood"
-              value={`${avgMetrics.mood}/10`}
-              subtitle="14-day avg"
-              icon={Heart}
-            />
-            <MetricCard
-              title="Recovery"
-              value={`${avgMetrics.recovery}/10`}
-              subtitle="14-day avg"
-              icon={Dumbbell}
-            />
-            <MetricCard
-              title="Focus"
-              value={`${avgMetrics.focus}/10`}
-              subtitle="14-day avg"
-              icon={Brain}
-            />
+          <div>
+            <p className="text-sm font-medium mb-4 uppercase tracking-wide" style={{ color: '#A7B0C0' }}>
+              14-Day Averages
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+              {metricCards.map((m, i) => (
+                <MetricCard
+                  key={i}
+                  title={m.title}
+                  value={m.value}
+                  subtitle="14-day avg"
+                  icon={m.icon}
+                  accentColor={m.color}
+                />
+              ))}
+            </div>
           </div>
         )}
 
@@ -99,9 +92,7 @@ export default function Home() {
 
         <RecentActivity peptideLogs={peptideLogs} wellnessLogs={wellnessLogs} />
 
-        {!isPremium && (
-          <UpgradeCard />
-        )}
+        {!isPremium && <UpgradeCard />}
       </div>
     </div>
   );
