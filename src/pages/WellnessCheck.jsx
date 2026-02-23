@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import WellnessSlider from '../components/ui/WellnessSlider';
 import WellnessCategoryCard from '../components/wellness/WellnessCategoryCard';
+import WellnessForecast from '../components/wellness/WellnessForecast';
 import { useCategoryScore } from '../components/wellness/useCategoryScore';
 import { useSubscription } from '../components/premium/useSubscription';
 
