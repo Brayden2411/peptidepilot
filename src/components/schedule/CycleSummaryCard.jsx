@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { format, differenceInDays, parseISO } from 'date-fns';
-import { Calendar, Zap, TrendingUp, Plus, Pause, Play, Square, RotateCcw, Edit2, AlertTriangle, Crown } from 'lucide-react';
+import { Calendar, Zap, TrendingUp, Plus, Pause, Play, Square, RotateCcw, Edit2, AlertTriangle, Crown, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export default function CycleSummaryCard({
   cycles, peptideLogs, onStartCycle,
-  onEditCycle, onEndCycle, onPauseCycle, onResumeCycle, onRestartCycle
+  onEditCycle, onEndCycle, onPauseCycle, onResumeCycle, onRestartCycle, onDeleteCycle
 }) {
   const today = new Date();
   const activeCycle = cycles.find(c => c.status === 'active');
