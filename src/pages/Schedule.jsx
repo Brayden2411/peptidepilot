@@ -563,8 +563,10 @@ export default function Schedule() {
         <PremiumGate isPremium={isPremium}>
           <CycleBuilder
             libraryPeptides={libraryPeptides}
-            onCreateCycle={(data) => createCycleMutation.mutate(data)}
+            onCreateCycle={(data) => createCycleMutation.mutateAsync(data)}
             isCreating={createCycleMutation.isPending}
+            createError={createCycleMutation.isError}
+            createSuccess={createCycleMutation.isSuccess}
           />
         </PremiumGate>
 
