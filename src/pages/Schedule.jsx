@@ -527,6 +527,11 @@ export default function Schedule() {
             cycles={cycles}
             peptideLogs={peptideLogs}
             onStartCycle={() => setShowCycleBuilder(true)}
+            onEditCycle={(cycle) => setEditingCycle(cycle)}
+            onEndCycle={(cycle) => endCycleMutation.mutate(cycle)}
+            onPauseCycle={(cycle) => pauseCycleMutation.mutate(cycle)}
+            onResumeCycle={(cycle) => resumeCycleMutation.mutate(cycle)}
+            onRestartCycle={(cycle) => setEditingCycle({ ...cycle, _restart: true })}
           />
         </PremiumGate>
 
