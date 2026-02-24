@@ -27,8 +27,9 @@ export default function CycleCalendar() {
 
   const { data: peptideLogs } = useQuery({
     queryKey: ['peptideLogs'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 200),
+    queryFn: () => base44.entities.PeptideLog.list('-date', 1000),
     initialData: [],
+    refetchOnMount: true,
     refetchInterval: 5000,
   });
 
