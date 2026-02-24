@@ -102,17 +102,17 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                     {format(d, 'd')}
                   </span>
 
-                  {/* Dose dots for logged */}
+                  {/* Dose dots — only for logged doses */}
                   <div className="flex flex-wrap justify-center gap-0.5 max-w-full">
-                    {logs.slice(0, 3).map((log, li) => (
+                    {loggedDoses.slice(0, 3).map((log, li) => (
                       <div
                         key={li}
                         className={cn('w-2 h-2 rounded-full', getPeptideColor(log.peptide_name, colorMap))}
                         title={log.peptide_name}
                       />
                     ))}
-                    {logs.length > 3 && (
-                      <span className="text-[9px] text-slate-400">+{logs.length - 3}</span>
+                    {loggedDoses.length > 3 && (
+                      <span className="text-[9px] text-slate-400">+{loggedDoses.length - 3}</span>
                     )}
                   </div>
 
@@ -122,13 +122,13 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                       {allLogged && (
                         <span className="mt-0.5 text-[8px] font-bold text-emerald-400 leading-none">✓ Logged</span>
                       )}
-                      {!allLogged && hasMissed && isPremium && (
+                      {hasMissed && isPremium && (
                         <span className="mt-0.5 text-[8px] font-bold text-red-400 leading-none">Missed</span>
                       )}
-                      {!allLogged && hasUnlogged && !isPast && isPremium && (
+                      {hasPending && isPremium && (
                         <span className="mt-0.5 text-[8px] font-bold text-amber-400 leading-none">Pending</span>
                       )}
-                      {!allLogged && hasUnlogged && !isPast && !isPremium && (
+                      {hasPending && !isPremium && (
                         <span className="mt-0.5 text-[8px] font-bold text-slate-600 leading-none blur-[2px]">Pending</span>
                       )}
                     </>
