@@ -68,14 +68,17 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
               const isPast = d < today;
               const isToday_ = isToday(d);
 
-              // Dose status — driven by PeptideLog.status field
-              const loggedDoses = logs.filter(l => l.status === 'logged');
-              const scheduledDoses = logs.filter(l => l.status === 'scheduled');
-              const missedDoses = logs.filter(l => l.status === 'missed' || (l.status === 'scheduled' && isPast));
+              // Dose status — driven by PeptideLog.status field (exclude canceled)
+              const visibleLogs = logs.filter(l => l.status !== 'canceled');
+              const loggedDoses = visibleLogs.filter(l => l.status === 'logged');
+              const scheduledDoses = visibleLogs.filter(l => l.status === 'scheduled');
+              const missedDoses = visibleLogs.filter(l => l.status === 'missed' || (l.status === 'scheduled' && isPast));
+              const pausedDoses = visibleLogs.filter(l => l.status === 'paused');
 
-              const allLogged = logs.length > 0 && scheduledDoses.length === 0 && missedDoses.length === 0;
+              const allLogged = visibleLogs.length > 0 && scheduledDoses.length === 0 && missedDoses.length === 0 && pausedDoses.length === 0;
               const hasMissed = missedDoses.length > 0;
               const hasPending = scheduledDoses.length > 0 && !isPast;
+              const hasPaused = pausedDoses.length > 0;
 
               return (
                 <button
