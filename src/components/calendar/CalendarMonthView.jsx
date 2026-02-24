@@ -47,8 +47,6 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
     logsByDate[d].push(log);
   });
 
-  const DOW_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-
   return (
     <div>
       {/* Day headers */}
