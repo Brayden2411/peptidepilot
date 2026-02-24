@@ -413,6 +413,29 @@ export default function DayDetailSheet({
                 </div>
               )}
 
+              {/* Paused doses */}
+              {logs.filter(l => l.status === 'paused').length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Paused Doses</p>
+                  <div className="space-y-2">
+                    {logs.filter(l => l.status === 'paused').map((log, i) => (
+                      <div key={i} className="rounded-xl px-4 py-3 flex items-center gap-3 border bg-slate-800/50 border-slate-600/40">
+                        <div className="w-8 h-8 rounded-lg bg-slate-600/30 flex items-center justify-center shrink-0">
+                          <Clock className="w-4 h-4 text-slate-400" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-slate-300">{log.peptide_name}</p>
+                          <p className="text-xs text-slate-500">{log.dosage} {log.unit}{log.time ? ` · ${log.time}` : ''}</p>
+                          <span className="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-600/30 text-slate-400">
+                            ⏸ Paused
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Scheduled / missed doses from PeptideLog records */}
               {logs.filter(l => l.status === 'scheduled' || l.status === 'missed').length > 0 && (
                 <div>
