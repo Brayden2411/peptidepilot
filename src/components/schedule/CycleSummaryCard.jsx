@@ -115,7 +115,7 @@ export default function CycleSummaryCard({
       )}
 
       {/* Action buttons */}
-      {!confirmEnd ? (
+      {!confirmEnd && !confirmDelete ? (
         <div className="flex flex-wrap gap-2">
           {!isPaused && (
             <Button variant="outline" size="sm" onClick={() => onEditCycle?.(cycle)}
@@ -138,8 +138,12 @@ export default function CycleSummaryCard({
             className="rounded-xl border-red-800/50 text-red-400 hover:bg-red-500/10 text-xs h-8">
             <Square className="w-3.5 h-3.5 mr-1.5" /> End Cycle
           </Button>
+          <Button variant="outline" size="sm" onClick={() => setConfirmDelete(true)}
+            className="rounded-xl border-red-900/50 text-red-500 hover:bg-red-500/10 text-xs h-8">
+            <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Delete
+          </Button>
         </div>
-      ) : (
+      ) : confirmEnd ? (
         <div className="bg-red-950/30 border border-red-800/40 rounded-xl p-3">
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
@@ -154,6 +158,24 @@ export default function CycleSummaryCard({
             <Button size="sm" onClick={() => { onEndCycle?.(cycle); setConfirmEnd(false); }}
               className="flex-1 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs h-8">
               Yes, End Cycle
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-red-950/50 border border-red-700/50 rounded-xl p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Trash2 className="w-4 h-4 text-red-400 shrink-0" />
+            <p className="text-sm text-red-300 font-medium">Delete this cycle?</p>
+          </div>
+          <p className="text-xs text-slate-400 mb-3">This will permanently delete the cycle and ALL associated doses (including logged history) from the calendar. This cannot be undone.</p>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => setConfirmDelete(false)}
+              className="flex-1 rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800 text-xs h-8">
+              Cancel
+            </Button>
+            <Button size="sm" onClick={() => { onDeleteCycle?.(cycle); setConfirmDelete(false); }}
+              className="flex-1 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs h-8">
+              Yes, Delete Everything
             </Button>
           </div>
         </div>
