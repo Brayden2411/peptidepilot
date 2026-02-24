@@ -555,6 +555,7 @@ export default function Schedule() {
             onPauseCycle={(cycle) => pauseCycleMutation.mutate(cycle)}
             onResumeCycle={(cycle) => resumeCycleMutation.mutate(cycle)}
             onRestartCycle={(cycle) => setEditingCycle({ ...cycle, _restart: true })}
+            onDeleteCycle={(cycle) => deleteCycleMutation.mutate(cycle)}
           />
         </PremiumGate>
 
