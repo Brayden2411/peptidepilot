@@ -106,15 +106,22 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
     custom: `Every ${form.custom_every_days} Days`,
   }[form.frequency];
 
-  const isFormValid = form.peptide_name && form.dosage && effectiveWeeks >= 1;
+  const isFormValid = form.peptide_name && form.dosage && effectiveWeeks >= 1 && form.start_date && form.time;
 
   const handlePreview = (e) => {
     e.preventDefault();
+    setValidationError('');
+    if (!form.peptide_name) { setValidationError('Please select a peptide.'); return; }
+    if (!form.dosage) { setValidationError('Please enter a dosage.'); return; }
+    if (effectiveWeeks < 1) { setValidationError('Please select a cycle duration.'); return; }
+    if (!form.start_date) { setValidationError('Please select a start date.'); return; }
+    if (!form.time) { setValidationError('Please select a dose time.'); return; }
     setShowPreview(true);
   };
 
-  const handleConfirm = () => {
-    onCreateCycle({
+  const handleConfirm = async () => {
+    setValidationError('');
+    await onCreateCycle({
       ...form,
       cycle_length_weeks: effectiveWeeks,
       end_date: endDate,
