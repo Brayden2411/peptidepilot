@@ -79,8 +79,18 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
               const logs = logsByDate[dateKey] || [];
               const dow = DOW_NAMES[d.getDay()];
               const scheduledReminders = remindersByDow[dow] || [];
-              const isPast = d < new Date(new Date().setHours(0,0,0,0));
-              const isMissed = isPast && scheduledReminders.length > 0 && logs.length === 0;
+              const today = new Date(new Date().setHours(0,0,0,0));
+              const isPast = d < today;
+              const isToday_ = isToday(d);
+
+              // Determine per-reminder status
+              const unloggedScheduled = scheduledReminders.filter(r =>
+                !logs.some(l => l.peptide_name === r.peptide_name)
+              );
+              const hasUnlogged = unloggedScheduled.length > 0;
+              const hasMissed = isPast && hasUnlogged;
+              const hasLogged = logs.length > 0;
+              const allLogged = scheduledReminders.length > 0 && unloggedScheduled.length === 0;
 
               return (
                 <button
@@ -90,32 +100,57 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                     'relative rounded-xl p-1.5 flex flex-col items-center transition-all',
                     fullscreen ? 'min-h-[90px]' : 'min-h-[70px] md:min-h-[90px]',
                     inMonth ? 'bg-slate-900 hover:bg-slate-800' : 'opacity-30 bg-slate-950',
-                    isToday(d) && 'ring-2 ring-teal-500',
-                    isMissed && inMonth && 'bg-red-950/30 border border-red-900/40'
+                    isToday_ && 'ring-2 ring-teal-500',
+                    hasMissed && inMonth && 'bg-red-950/30 border border-red-900/40',
+                    allLogged && !hasMissed && inMonth && 'bg-emerald-950/20 border border-emerald-900/30',
+                    !hasMissed && hasUnlogged && !isPast && inMonth && 'border border-amber-700/30'
                   )}
                 >
                   <span className={cn(
                     'text-xs font-medium mb-1',
-                    isToday(d) ? 'text-teal-400' : inMonth ? 'text-slate-300' : 'text-slate-600'
+                    isToday_ ? 'text-teal-400' : inMonth ? 'text-slate-300' : 'text-slate-600'
                   )}>
                     {format(d, 'd')}
                   </span>
-                  {/* Dose dots */}
+
+                  {/* Dose dots for logged */}
                   <div className="flex flex-wrap justify-center gap-0.5 max-w-full">
-                    {logs.slice(0, 4).map((log, li) => (
+                    {logs.slice(0, 3).map((log, li) => (
                       <div
                         key={li}
                         className={cn('w-2 h-2 rounded-full', getPeptideColor(log.peptide_name, colorMap))}
                         title={log.peptide_name}
                       />
                     ))}
-                    {logs.length > 4 && (
-                      <span className="text-[9px] text-slate-400">+{logs.length - 4}</span>
+                    {logs.length > 3 && (
+                      <span className="text-[9px] text-slate-400">+{logs.length - 3}</span>
                     )}
                   </div>
-                  {/* Missed indicator */}
-                  {isMissed && inMonth && (
+
+                  {/* Status badge */}
+                  {inMonth && (
+                    <>
+                      {allLogged && (
+                        <span className="mt-0.5 text-[8px] font-bold text-emerald-400 leading-none">✓ Logged</span>
+                      )}
+                      {!allLogged && hasMissed && isPremium && (
+                        <span className="mt-0.5 text-[8px] font-bold text-red-400 leading-none">Missed</span>
+                      )}
+                      {!allLogged && hasUnlogged && !isPast && isPremium && (
+                        <span className="mt-0.5 text-[8px] font-bold text-amber-400 leading-none">Pending</span>
+                      )}
+                      {!allLogged && hasUnlogged && !isPast && !isPremium && (
+                        <span className="mt-0.5 text-[8px] font-bold text-slate-600 leading-none blur-[2px]">Pending</span>
+                      )}
+                    </>
+                  )}
+
+                  {/* Corner dot indicators */}
+                  {inMonth && hasMissed && (
                     <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-red-500" />
+                  )}
+                  {inMonth && allLogged && (
+                    <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   )}
                 </button>
               );
