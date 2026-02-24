@@ -30,7 +30,7 @@ import EditCycleDialog from '../components/schedule/EditCycleDialog.jsx';
 import CalendarMonthView from '../components/calendar/CalendarMonthView.jsx';
 import DayDetailSheet from '../components/calendar/DayDetailSheet.jsx';
 
-import { format, addMonths, subMonths, addDays } from 'date-fns';
+import { format, addMonths, subMonths, addDays, parseISO } from 'date-fns';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 
 const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
