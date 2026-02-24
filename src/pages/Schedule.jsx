@@ -180,6 +180,7 @@ export default function Schedule() {
           time: cycleData.time || '08:00',
           notes: cycleData.notes || '',
           status: 'scheduled',
+          cycle_id: cycle.id,
         }));
         await base44.entities.PeptideLog.bulkCreate(logs);
       }
