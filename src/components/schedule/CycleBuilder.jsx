@@ -328,6 +328,16 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
             </div>
           </div>
 
+          {createSuccess && (
+            <div className="bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-4 py-3 text-sm text-emerald-300 flex items-center gap-2">
+              ✓ Your cycle has been created and added to your calendar.
+            </div>
+          )}
+          {createError && (
+            <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">
+              Unable to create cycle. Please try again.
+            </div>
+          )}
           <div className="flex gap-3">
             <Button type="button" variant="outline" onClick={() => setShowPreview(false)}
               className="flex-1 rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800">
@@ -335,7 +345,7 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
             </Button>
             <Button type="button" onClick={handleConfirm} disabled={isCreating}
               className="flex-1 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 font-medium">
-              {isCreating ? 'Creating...' : `Confirm & Create ${doseDates.length} Doses`}
+              {isCreating ? 'Creating your cycle…' : `Confirm & Create ${doseDates.length} Doses`}
             </Button>
           </div>
         </div>
