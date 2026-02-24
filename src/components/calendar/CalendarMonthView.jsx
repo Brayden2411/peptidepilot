@@ -66,7 +66,6 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
               const dateKey = format(d, 'yyyy-MM-dd');
               const inMonth = isSameMonth(d, currentDate);
               const logs = logsByDate[dateKey] || [];
-              const dow = DOW_NAMES[d.getDay()];
               const today = new Date(new Date().setHours(0,0,0,0));
               const isPast = d < today;
               const isToday_ = isToday(d);
