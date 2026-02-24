@@ -380,13 +380,6 @@ export default function DayDetailSheet({
                             <p className="text-xs text-emerald-400 mt-0.5">✓ Logged</p>
                           </div>
                           <div className="flex flex-col gap-1 shrink-0">
-                            {!log.completed && onMarkCompleted && (
-                              <Button variant="ghost" size="sm"
-                                onClick={() => onMarkCompleted(log.id)}
-                                className="h-7 px-2 text-xs text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10">
-                                <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Done
-                              </Button>
-                            )}
                             <Button variant="ghost" size="sm"
                               onClick={() => handleEdit(log)}
                               className="h-7 px-2 text-xs text-slate-400 hover:text-white hover:bg-slate-700">
