@@ -362,6 +362,28 @@ export default function Schedule() {
     }
   });
 
+  // ── CASCADE DELETE: removes cycle + ALL associated logs + linked reminders ──
+  const deleteCycleMutation = useMutation({
+    mutationFn: async (cycle) => {
+      // 1. Delete ALL logs tied to this cycle (any status)
+      const allCycleLogs = await base44.entities.PeptideLog.filter({ cycle_id: cycle.id });
+      await Promise.all(allCycleLogs.map(l => base44.entities.PeptideLog.delete(l.id)));
+
+      // 2. Delete any reminders associated with this peptide name that were auto-created
+      const cycleReminders = reminders.filter(r => r.peptide_name === cycle.peptide_name);
+      await Promise.all(cycleReminders.map(r => base44.entities.Reminder.delete(r.id)));
+
+      // 3. Delete the cycle itself
+      await base44.entities.PeptideCycle.delete(cycle.id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+      queryClient.invalidateQueries({ queryKey: ['reminders'] });
+      setSelectedDay(null);
+    }
+  });
+
   const activeCycles = React.useMemo(() => cycles.filter(c => c.status === 'active'), [cycles]);
 
   const toggleDay = (day) => {
