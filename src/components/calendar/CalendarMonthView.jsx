@@ -47,17 +47,6 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
     logsByDate[d].push(log);
   });
 
-  // Group reminders by day-of-week
-  const remindersByDow = {};
-  reminders.forEach(r => {
-    if (!r.is_active) return;
-    const days = r.days?.length ? r.days : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-    days.forEach(d => {
-      if (!remindersByDow[d]) remindersByDow[d] = [];
-      remindersByDow[d].push(r);
-    });
-  });
-
   const DOW_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
   return (
@@ -83,14 +72,14 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
               const isPast = d < today;
               const isToday_ = isToday(d);
 
-              // Determine per-reminder status
-              const unloggedScheduled = scheduledReminders.filter(r =>
-                !logs.some(l => l.peptide_name === r.peptide_name)
-              );
-              const hasUnlogged = unloggedScheduled.length > 0;
-              const hasMissed = isPast && hasUnlogged;
-              const hasLogged = logs.length > 0;
-              const allLogged = scheduledReminders.length > 0 && unloggedScheduled.length === 0;
+              // Dose status — driven by PeptideLog.status field
+              const loggedDoses = logs.filter(l => l.status === 'logged');
+              const scheduledDoses = logs.filter(l => l.status === 'scheduled');
+              const missedDoses = logs.filter(l => l.status === 'missed' || (l.status === 'scheduled' && isPast));
+
+              const allLogged = logs.length > 0 && scheduledDoses.length === 0 && missedDoses.length === 0;
+              const hasMissed = missedDoses.length > 0;
+              const hasPending = scheduledDoses.length > 0 && !isPast;
 
               return (
                 <button
