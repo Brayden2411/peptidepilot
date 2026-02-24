@@ -50,6 +50,7 @@ export default function CycleCalendar() {
     mutationFn: (id) => base44.entities.PeptideLog.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
       setSelectedDay(null);
     }
   });
