@@ -91,7 +91,8 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                     isToday_ && 'ring-2 ring-teal-500',
                     hasMissed && inMonth && 'bg-red-950/30 border border-red-900/40',
                     allLogged && inMonth && 'bg-emerald-950/20 border border-emerald-900/30',
-                    hasPending && inMonth && 'border border-amber-700/30'
+                    hasPending && inMonth && 'border border-amber-700/30',
+                    hasPaused && !hasMissed && inMonth && 'border border-slate-600/50'
                   )}
                 >
                   <span className={cn(
