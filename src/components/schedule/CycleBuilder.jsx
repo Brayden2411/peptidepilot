@@ -152,6 +152,16 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
 
       {expanded && !showPreview && (
         <form onSubmit={handlePreview} className="px-5 pb-5 space-y-4 border-t border-slate-800 pt-4">
+          {validationError && (
+            <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">
+              {validationError}
+            </div>
+          )}
+          {createError && (
+            <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">
+              Unable to create cycle. Please try again.
+            </div>
+          )}
           {/* Peptide */}
           <div className="space-y-1.5">
             <Label className="text-slate-300 text-sm">Peptide</Label>
