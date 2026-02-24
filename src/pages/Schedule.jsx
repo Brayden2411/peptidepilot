@@ -236,7 +236,10 @@ export default function Schedule() {
 
   const editLogMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.PeptideLog.update(id, data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['peptideLogs'] })
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+    }
   });
 
   const editCycleMutation = useMutation({
