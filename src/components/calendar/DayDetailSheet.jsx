@@ -377,7 +377,7 @@ export default function DayDetailSheet({
                               </p>
                             )}
                             {log.notes && <p className="text-xs text-slate-500 mt-0.5">{log.notes}</p>}
-                            {log.completed && <p className="text-xs text-emerald-400 mt-0.5">✓ Completed</p>}
+                            <p className="text-xs text-emerald-400 mt-0.5">✓ Logged</p>
                           </div>
                           <div className="flex flex-col gap-1 shrink-0">
                             {!log.completed && onMarkCompleted && (
