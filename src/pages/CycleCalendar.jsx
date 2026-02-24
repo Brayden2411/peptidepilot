@@ -54,12 +54,12 @@ export default function CycleCalendar() {
   });
 
   const markCompletedMutation = useMutation({
-    mutationFn: (id) => base44.entities.PeptideLog.update(id, { completed: true }),
+    mutationFn: (id) => base44.entities.PeptideLog.update(id, { status: 'logged' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['peptideLogs'] })
   });
 
   const quickLogMutation = useMutation({
-    mutationFn: (payload) => base44.entities.PeptideLog.create({ ...payload, completed: true }),
+    mutationFn: (payload) => base44.entities.PeptideLog.create({ ...payload, status: 'logged' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
       queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
