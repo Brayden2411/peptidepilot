@@ -498,7 +498,7 @@ export default function DayDetailSheet({
                 </div>
               )}
 
-              {logs.length === 0 && (
+              {logs.filter(l => l.status !== 'canceled').length === 0 && (
                 <p className="text-sm text-slate-500 text-center py-4">No doses logged or scheduled for this day.</p>
               )}
             </>
