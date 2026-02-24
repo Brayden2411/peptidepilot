@@ -418,75 +418,61 @@ export default function DayDetailSheet({
                 </div>
               )}
 
-              {/* Scheduled reminders with log status */}
-              {scheduledReminders?.length > 0 && (
+              {/* Scheduled / missed doses from PeptideLog records */}
+              {logs.filter(l => l.status === 'scheduled' || l.status === 'missed').length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Scheduled</p>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Scheduled Doses</p>
                   <div className="space-y-2">
-                    {scheduledReminders.map((r, i) => {
-                      const isLogged = logs.some(l => l.peptide_name === r.peptide_name);
+                    {logs.filter(l => l.status === 'scheduled' || l.status === 'missed').map((log, i) => {
                       const isPast = date < new Date(new Date().setHours(0, 0, 0, 0));
-                      const isMissed = isPast && !isLogged;
+                      const effectiveStatus = (log.status === 'scheduled' && isPast) ? 'missed' : log.status;
+                      const isMissed = effectiveStatus === 'missed';
                       return (
                         <div key={i} className={cn(
                           "rounded-xl px-4 py-3 flex items-center gap-3 border transition-all",
-                          isLogged
-                            ? "bg-emerald-500/10 border-emerald-500/25"
-                            : isMissed
-                              ? "bg-red-950/30 border-red-800/40"
-                              : "bg-slate-800/60 border-slate-700/50"
+                          isMissed ? "bg-red-950/30 border-red-800/40" : "bg-amber-950/20 border-amber-800/30"
                         )}>
                           <div className={cn(
                             "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                            isLogged ? "bg-emerald-500/20" : isMissed ? "bg-red-500/20" : "bg-slate-700"
+                            isMissed ? "bg-red-500/20" : "bg-amber-500/20"
                           )}>
-                            {isLogged
-                              ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                              : <Clock className={cn("w-4 h-4", isMissed ? "text-red-400" : "text-slate-400")} />
-                            }
+                            <Clock className={cn("w-4 h-4", isMissed ? "text-red-400" : "text-amber-400")} />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className={cn("text-sm font-medium", isLogged ? "text-emerald-300" : isMissed ? "text-red-300" : "text-slate-300")}>
-                              {r.peptide_name}
+                            <p className={cn("text-sm font-medium", isMissed ? "text-red-300" : "text-amber-300")}>
+                              {log.peptide_name}
                             </p>
-                            <p className="text-xs text-slate-500">{r.dosage} {r.unit} · {r.time}</p>
+                            <p className="text-xs text-slate-500">{log.dosage} {log.unit}{log.time ? ` · ${log.time}` : ''}</p>
                             <span className={cn(
                               "inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full",
-                              isLogged
-                                ? "bg-emerald-500/20 text-emerald-400"
-                                : isMissed
-                                  ? "bg-red-500/20 text-red-400"
-                                  : "bg-amber-500/20 text-amber-400"
+                              isMissed ? "bg-red-500/20 text-red-400" : "bg-amber-500/20 text-amber-400"
                             )}>
-                              {isLogged ? "✓ Logged" : isMissed ? "Missed Dose" : "Not Logged Yet"}
+                              {isMissed ? "Missed Dose" : "Not Logged Yet"}
                             </span>
                           </div>
-                          {/* Log Now button for unlogged doses */}
-                          {!isLogged && (
-                            <div className="shrink-0">
-                              {isPremium ? (
-                                <Button
-                                  size="sm"
-                                  disabled={isLogging}
-                                  onClick={() => handleLog({ peptide_name: r.peptide_name, dosage: r.dosage, unit: r.unit, time: r.time, notes: '' })}
-                                  className={cn(
-                                    "h-7 px-3 text-xs rounded-lg font-medium",
-                                    isMissed
-                                      ? "bg-red-500/20 text-red-300 hover:bg-red-500/30 border border-red-500/30"
-                                      : "bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 border border-teal-500/30"
-                                  )}
-                                >
-                                  {isLogging ? '...' : 'Log Now'}
-                                </Button>
-                              ) : (
-                                <Link to={createPageUrl('Premium')}>
-                                  <div className="flex items-center gap-1 h-7 px-2 text-[10px] rounded-lg border border-amber-500/30 text-amber-500 hover:bg-amber-500/10 transition-colors">
-                                    <Lock className="w-3 h-3" /> Upgrade
-                                  </div>
-                                </Link>
-                              )}
-                            </div>
-                          )}
+                          <div className="shrink-0">
+                            {isPremium ? (
+                              <Button
+                                size="sm"
+                                disabled={isLogging}
+                                onClick={() => handleLogExisting(log)}
+                                className={cn(
+                                  "h-7 px-3 text-xs rounded-lg font-medium",
+                                  isMissed
+                                    ? "bg-red-500/20 text-red-300 hover:bg-red-500/30 border border-red-500/30"
+                                    : "bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 border border-teal-500/30"
+                                )}
+                              >
+                                {isLogging ? '...' : 'Log Now'}
+                              </Button>
+                            ) : (
+                              <Link to={createPageUrl('Premium')}>
+                                <div className="flex items-center gap-1 h-7 px-2 text-[10px] rounded-lg border border-amber-500/30 text-amber-500 hover:bg-amber-500/10 transition-colors">
+                                  <Lock className="w-3 h-3" /> Upgrade
+                                </div>
+                              </Link>
+                            )}
+                          </div>
                         </div>
                       );
                     })}
