@@ -355,7 +355,7 @@ export default function DayDetailSheet({
               </div>
 
               {/* Logged doses */}
-              {logs.filter(l => l.status === 'logged' || (!l.status && l.completed !== false)).length > 0 && (
+              {logs.filter(l => l.status === 'logged').length > 0 && (
                 <div>
                   <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Logged Doses</p>
                   <div className="space-y-2">
