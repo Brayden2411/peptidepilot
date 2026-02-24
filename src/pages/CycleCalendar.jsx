@@ -148,7 +148,7 @@ export default function CycleCalendar() {
         {/* Fullscreen calendar */}
         <div className="flex-1 overflow-auto p-2">
           {view === 'month' && (
-            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} onDayClick={handleDayClick} fullscreen />
+            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} onDayClick={handleDayClick} fullscreen isPremium={isPremium} />
           )}
           {view === 'week' && (
             <CalendarWeekView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} onDayClick={handleDayClick} />
@@ -240,7 +240,7 @@ export default function CycleCalendar() {
         {/* Calendar — full width, no card */}
         <div className="min-h-[550px] lg:min-h-[750px]">
           {view === 'month' && (
-            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} onDayClick={handleDayClick} />
+            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} onDayClick={handleDayClick} isPremium={isPremium} />
           )}
           {view === 'week' && (
             <CalendarWeekView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} onDayClick={handleDayClick} />

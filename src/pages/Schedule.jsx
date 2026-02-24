@@ -390,6 +390,7 @@ export default function Schedule() {
               peptideLogs={peptideLogs}
               reminders={reminders}
               onDayClick={(date, logs, scheduledReminders) => setSelectedDay({ date, logs, scheduledReminders })}
+              isPremium={isPremium}
             />
           </div>
         </PremiumGate>
