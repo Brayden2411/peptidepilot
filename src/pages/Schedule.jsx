@@ -237,6 +237,130 @@ export default function Schedule() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['peptideLogs'] })
   });
 
+  const editCycleMutation = useMutation({
+    mutationFn: async ({ cycle, formData }) => {
+      const today = format(new Date(), 'yyyy-MM-dd');
+      // Cancel all future scheduled doses for this cycle
+      const futureLogs = await base44.entities.PeptideLog.filter({
+        cycle_id: cycle.id,
+        status: 'scheduled',
+      });
+      const cancelOps = futureLogs
+        .filter(l => l.date >= today)
+        .map(l => base44.entities.PeptideLog.update(l.id, { status: 'canceled' }));
+      await Promise.all(cancelOps);
+
+      // Update the cycle record
+      await base44.entities.PeptideCycle.update(cycle.id, {
+        peptide_name: formData.peptide_name,
+        start_date: formData.start_date,
+        end_date: formData.end_date,
+        cycle_length_weeks: Number(formData.cycle_length_weeks),
+        frequency: formData.frequency,
+        custom_every_days: Number(formData.custom_every_days),
+        dosage: formData.dosage,
+        unit: formData.unit,
+        time: formData.time,
+        notes: formData.notes,
+      });
+
+      // Recreate future scheduled doses
+      const newFutureDates = (formData.doseDates || []).filter(d => d >= today);
+      if (newFutureDates.length > 0) {
+        const newLogs = newFutureDates.map(date => ({
+          peptide_name: formData.peptide_name,
+          dosage: formData.dosage,
+          unit: formData.unit,
+          date,
+          time: formData.time || '08:00',
+          notes: formData.notes || '',
+          status: 'scheduled',
+          cycle_id: cycle.id,
+        }));
+        await base44.entities.PeptideLog.bulkCreate(newLogs);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+      setEditingCycle(null);
+    }
+  });
+
+  const endCycleMutation = useMutation({
+    mutationFn: async (cycle) => {
+      const today = format(new Date(), 'yyyy-MM-dd');
+      const futureLogs = await base44.entities.PeptideLog.filter({ cycle_id: cycle.id, status: 'scheduled' });
+      await Promise.all(
+        futureLogs.filter(l => l.date >= today).map(l => base44.entities.PeptideLog.update(l.id, { status: 'canceled' }))
+      );
+      await base44.entities.PeptideCycle.update(cycle.id, { status: 'ended', ended_at: today });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+    }
+  });
+
+  const pauseCycleMutation = useMutation({
+    mutationFn: async (cycle) => {
+      const today = format(new Date(), 'yyyy-MM-dd');
+      const futureLogs = await base44.entities.PeptideLog.filter({ cycle_id: cycle.id, status: 'scheduled' });
+      await Promise.all(
+        futureLogs.filter(l => l.date >= today).map(l => base44.entities.PeptideLog.update(l.id, { status: 'paused' }))
+      );
+      await base44.entities.PeptideCycle.update(cycle.id, { status: 'paused', paused_at: today });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+    }
+  });
+
+  const resumeCycleMutation = useMutation({
+    mutationFn: async (cycle) => {
+      const today = format(new Date(), 'yyyy-MM-dd');
+      // Re-activate paused doses from today onward
+      const pausedLogs = await base44.entities.PeptideLog.filter({ cycle_id: cycle.id, status: 'paused' });
+      await Promise.all(
+        pausedLogs.filter(l => l.date >= today).map(l => base44.entities.PeptideLog.update(l.id, { status: 'scheduled' }))
+      );
+      await base44.entities.PeptideCycle.update(cycle.id, { status: 'active', paused_at: null });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+    }
+  });
+
+  const restartCycleMutation = useMutation({
+    mutationFn: async ({ cycle, formData }) => {
+      const newCycle = await base44.entities.PeptideCycle.create({
+        ...formData,
+        status: 'active',
+        total_doses_logged: 0,
+      });
+      if (formData.doseDates?.length > 0) {
+        const logs = formData.doseDates.map(date => ({
+          peptide_name: formData.peptide_name,
+          dosage: formData.dosage,
+          unit: formData.unit,
+          date,
+          time: formData.time || '08:00',
+          notes: formData.notes || '',
+          status: 'scheduled',
+          cycle_id: newCycle.id,
+        }));
+        await base44.entities.PeptideLog.bulkCreate(logs);
+      }
+      return newCycle;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+    }
+  });
+
   const activeCycles = React.useMemo(() => cycles.filter(c => c.status === 'active'), [cycles]);
 
   const toggleDay = (day) => {
