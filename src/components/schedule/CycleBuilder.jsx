@@ -65,11 +65,12 @@ export function generateDoseDates({ start_date, end_date, frequency, custom_ever
   return dates;
 }
 
-export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCreating }) {
+export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCreating, createError, createSuccess }) {
   const [expanded, setExpanded] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [peptideSearch, setPeptideSearch] = useState('');
   const [showPreview, setShowPreview] = useState(false);
+  const [validationError, setValidationError] = useState('');
 
   const allPeptideNames = useMemo(() => {
     const fromLib = libraryPeptides.map(p => p.name);
