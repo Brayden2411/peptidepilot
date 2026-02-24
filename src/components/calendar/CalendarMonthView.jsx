@@ -102,12 +102,18 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                     {format(d, 'd')}
                   </span>
 
-                  {/* Dose dots — only for logged doses */}
+                  {/* Dose dots — all visible statuses */}
                   <div className="flex flex-wrap justify-center gap-0.5 max-w-full">
-                    {loggedDoses.slice(0, 3).map((log, li) => (
-                      <div key={li} className={cn('w-2 h-2 rounded-full', getPeptideColor(log.peptide_name, colorMap))} title={log.peptide_name} />
+                    {loggedDoses.slice(0, 2).map((log, li) => (
+                      <div key={`l${li}`} className={cn('w-2 h-2 rounded-full', getPeptideColor(log.peptide_name, colorMap))} title={`${log.peptide_name} (logged)`} />
                     ))}
-                    {loggedDoses.length > 3 && <span className="text-[9px] text-slate-400">+{loggedDoses.length - 3}</span>}
+                    {scheduledDoses.filter(l => !isPast).slice(0, 2).map((log, li) => (
+                      <div key={`s${li}`} className="w-2 h-2 rounded-full bg-amber-400 opacity-80" title={`${log.peptide_name} (scheduled)`} />
+                    ))}
+                    {missedDoses.slice(0, 1).map((log, li) => (
+                      <div key={`m${li}`} className="w-2 h-2 rounded-full bg-red-500" title={`${log.peptide_name} (missed)`} />
+                    ))}
+                    {visibleLogs.length > 3 && <span className="text-[9px] text-slate-400">+{visibleLogs.length - 3}</span>}
                   </div>
 
                   {/* Status badge */}
