@@ -355,11 +355,11 @@ export default function DayDetailSheet({
               </div>
 
               {/* Logged doses */}
-              {logs.length > 0 && (
+              {logs.filter(l => l.status === 'logged' || (!l.status && l.completed !== false)).length > 0 && (
                 <div>
                   <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Logged Doses</p>
                   <div className="space-y-2">
-                    {logs.map((log, i) => (
+                    {logs.filter(l => l.status === 'logged' || (!l.status && l.completed !== false)).map((log, i) => (
                       <div key={i} className={cn(
                         "bg-slate-800 rounded-xl px-4 py-3 transition-all duration-500",
                         justLogged === log.peptide_name && "ring-1 ring-emerald-500/40"
