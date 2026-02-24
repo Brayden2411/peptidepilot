@@ -1,14 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { format, differenceInDays, parseISO } from 'date-fns';
-import { Calendar, Zap, TrendingUp, Plus, Crown } from 'lucide-react';
+import { Calendar, Zap, TrendingUp, Plus, Pause, Play, Square, RotateCcw, Edit2, AlertTriangle, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-export default function CycleSummaryCard({ cycles, peptideLogs, onStartCycle }) {
+export default function CycleSummaryCard({
+  cycles, peptideLogs, onStartCycle,
+  onEditCycle, onEndCycle, onPauseCycle, onResumeCycle, onRestartCycle
+}) {
   const today = new Date();
   const activeCycle = cycles.find(c => c.status === 'active');
+  const pausedCycle = cycles.find(c => c.status === 'paused');
+  const recentEndedCycle = cycles.find(c => c.status === 'ended' || c.status === 'completed');
 
-  if (!activeCycle) {
+  const [confirmEnd, setConfirmEnd] = useState(false);
+
+  const cycle = activeCycle || pausedCycle;
+
+  // ─── No active/paused cycle ───────────────────────────────────────────────
+  if (!cycle) {
     return (
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center mb-6">
         <div className="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center mx-auto mb-3">
@@ -16,51 +26,65 @@ export default function CycleSummaryCard({ cycles, peptideLogs, onStartCycle }) 
         </div>
         <h3 className="text-white font-semibold mb-1">No Active Cycle</h3>
         <p className="text-slate-400 text-sm mb-4">Build your first peptide cycle to start tracking progress.</p>
-        <Button
-          onClick={onStartCycle}
-          className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 rounded-xl"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Start Your First Cycle
-        </Button>
+        <div className="flex flex-col gap-2 items-center">
+          <Button onClick={onStartCycle}
+            className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 rounded-xl">
+            <Plus className="w-4 h-4 mr-2" /> Start Your First Cycle
+          </Button>
+          {recentEndedCycle && onRestartCycle && (
+            <Button variant="outline" onClick={() => onRestartCycle(recentEndedCycle)}
+              className="rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800 mt-1">
+              <RotateCcw className="w-4 h-4 mr-2" /> Restart "{recentEndedCycle.peptide_name}" Cycle
+            </Button>
+          )}
+        </div>
       </div>
     );
   }
 
-  const startDate = parseISO(activeCycle.start_date);
-  const endDate = parseISO(activeCycle.end_date);
+  const isPaused = cycle.status === 'paused';
+  const startDate = parseISO(cycle.start_date);
+  const endDate = parseISO(cycle.end_date);
   const totalDays = differenceInDays(endDate, startDate) + 1;
   const daysElapsed = Math.min(totalDays, Math.max(0, differenceInDays(today, startDate) + 1));
   const pct = Math.round((daysElapsed / totalDays) * 100);
 
-  // Next dose calculation
   const freqLabel = {
     daily: 'Daily',
     weekly: 'Weekly',
     every_other_day: 'Every Other Day',
-    custom: `Every ${activeCycle.custom_every_days || 2} Days`
-  }[activeCycle.frequency] || activeCycle.frequency;
+    custom: `Every ${cycle.custom_every_days || 2} Days`
+  }[cycle.frequency] || cycle.frequency;
 
   const color = pct >= 80 ? 'bg-teal-500' : pct >= 50 ? 'bg-amber-500' : 'bg-violet-500';
 
   return (
-    <div className="bg-slate-900 border border-teal-500/30 rounded-2xl p-5 mb-6">
+    <div className={cn(
+      "border rounded-2xl p-5 mb-6",
+      isPaused ? "bg-slate-900 border-amber-500/30" : "bg-slate-900 border-teal-500/30"
+    )}>
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-8 h-8 rounded-lg bg-teal-500/20 flex items-center justify-center">
-          <TrendingUp className="w-4 h-4 text-teal-400" />
+        <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center",
+          isPaused ? "bg-amber-500/20" : "bg-teal-500/20")}>
+          {isPaused
+            ? <Pause className="w-4 h-4 text-amber-400" />
+            : <TrendingUp className="w-4 h-4 text-teal-400" />}
         </div>
         <h3 className="text-white font-semibold">Current Cycle</h3>
-        <span className="ml-auto text-xs bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded-full font-medium">Active</span>
+        <span className={cn("ml-auto text-xs px-2 py-0.5 rounded-full font-medium",
+          isPaused ? "bg-amber-500/20 text-amber-400" : "bg-teal-500/20 text-teal-400")}>
+          {isPaused ? 'Paused' : 'Active'}
+        </span>
       </div>
 
       <div className="grid grid-cols-2 gap-4 mb-4">
         <div>
           <p className="text-xs text-slate-500 mb-0.5">Peptide</p>
-          <p className="text-white font-medium text-sm">{activeCycle.peptide_name}</p>
+          <p className="text-white font-medium text-sm">{cycle.peptide_name}</p>
         </div>
         <div>
           <p className="text-xs text-slate-500 mb-0.5">Duration</p>
-          <p className="text-white font-medium text-sm">{activeCycle.cycle_length_weeks} weeks</p>
+          <p className="text-white font-medium text-sm">{cycle.cycle_length_weeks} weeks</p>
         </div>
         <div>
           <p className="text-xs text-slate-500 mb-0.5">Frequency</p>
@@ -68,11 +92,11 @@ export default function CycleSummaryCard({ cycles, peptideLogs, onStartCycle }) 
         </div>
         <div>
           <p className="text-xs text-slate-500 mb-0.5">Dose</p>
-          <p className="text-white font-medium text-sm">{activeCycle.dosage} {activeCycle.unit}</p>
+          <p className="text-white font-medium text-sm">{cycle.dosage} {cycle.unit}</p>
         </div>
       </div>
 
-      <div className="mb-3">
+      <div className="mb-4">
         <div className="flex items-center justify-between text-xs mb-1.5">
           <span className="text-slate-400">{format(startDate, 'MMM d')} → {format(endDate, 'MMM d, yyyy')}</span>
           <span className="text-white font-semibold">{pct}% Complete</span>
@@ -82,10 +106,55 @@ export default function CycleSummaryCard({ cycles, peptideLogs, onStartCycle }) 
         </div>
       </div>
 
-      {activeCycle.time && (
-        <div className="flex items-center gap-1.5 text-xs text-slate-400">
+      {cycle.time && (
+        <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-4">
           <Zap className="w-3.5 h-3.5 text-teal-400" />
-          Next dose at {activeCycle.time}
+          Next dose at {cycle.time}
+        </div>
+      )}
+
+      {/* Action buttons */}
+      {!confirmEnd ? (
+        <div className="flex flex-wrap gap-2">
+          {!isPaused && (
+            <Button variant="outline" size="sm" onClick={() => onEditCycle?.(cycle)}
+              className="rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800 text-xs h-8">
+              <Edit2 className="w-3.5 h-3.5 mr-1.5" /> Edit Cycle
+            </Button>
+          )}
+          {!isPaused ? (
+            <Button variant="outline" size="sm" onClick={() => onPauseCycle?.(cycle)}
+              className="rounded-xl border-amber-700/50 text-amber-400 hover:bg-amber-500/10 text-xs h-8">
+              <Pause className="w-3.5 h-3.5 mr-1.5" /> Pause
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => onResumeCycle?.(cycle)}
+              className="rounded-xl border-teal-700/50 text-teal-400 hover:bg-teal-500/10 text-xs h-8">
+              <Play className="w-3.5 h-3.5 mr-1.5" /> Resume
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={() => setConfirmEnd(true)}
+            className="rounded-xl border-red-800/50 text-red-400 hover:bg-red-500/10 text-xs h-8">
+            <Square className="w-3.5 h-3.5 mr-1.5" /> End Cycle
+          </Button>
+        </div>
+      ) : (
+        <div className="bg-red-950/30 border border-red-800/40 rounded-xl p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+            <p className="text-sm text-red-300 font-medium">End cycle early?</p>
+          </div>
+          <p className="text-xs text-slate-400 mb-3">All future scheduled doses will be canceled. Past doses will remain intact.</p>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => setConfirmEnd(false)}
+              className="flex-1 rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800 text-xs h-8">
+              Cancel
+            </Button>
+            <Button size="sm" onClick={() => { onEndCycle?.(cycle); setConfirmEnd(false); }}
+              className="flex-1 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs h-8">
+              Yes, End Cycle
+            </Button>
+          </div>
         </div>
       )}
     </div>
