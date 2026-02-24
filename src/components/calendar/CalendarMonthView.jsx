@@ -104,42 +104,26 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                   {/* Dose dots — only for logged doses */}
                   <div className="flex flex-wrap justify-center gap-0.5 max-w-full">
                     {loggedDoses.slice(0, 3).map((log, li) => (
-                      <div
-                        key={li}
-                        className={cn('w-2 h-2 rounded-full', getPeptideColor(log.peptide_name, colorMap))}
-                        title={log.peptide_name}
-                      />
+                      <div key={li} className={cn('w-2 h-2 rounded-full', getPeptideColor(log.peptide_name, colorMap))} title={log.peptide_name} />
                     ))}
-                    {loggedDoses.length > 3 && (
-                      <span className="text-[9px] text-slate-400">+{loggedDoses.length - 3}</span>
-                    )}
+                    {loggedDoses.length > 3 && <span className="text-[9px] text-slate-400">+{loggedDoses.length - 3}</span>}
                   </div>
 
                   {/* Status badge */}
                   {inMonth && (
                     <>
-                      {allLogged && (
-                        <span className="mt-0.5 text-[8px] font-bold text-emerald-400 leading-none">✓ Logged</span>
-                      )}
-                      {hasMissed && isPremium && (
-                        <span className="mt-0.5 text-[8px] font-bold text-red-400 leading-none">Missed</span>
-                      )}
-                      {hasPending && isPremium && (
-                        <span className="mt-0.5 text-[8px] font-bold text-amber-400 leading-none">Pending</span>
-                      )}
-                      {hasPending && !isPremium && (
-                        <span className="mt-0.5 text-[8px] font-bold text-slate-600 leading-none blur-[2px]">Pending</span>
-                      )}
+                      {allLogged && <span className="mt-0.5 text-[8px] font-bold text-emerald-400 leading-none">✓ Logged</span>}
+                      {hasMissed && isPremium && <span className="mt-0.5 text-[8px] font-bold text-red-400 leading-none">Missed</span>}
+                      {hasPending && isPremium && <span className="mt-0.5 text-[8px] font-bold text-amber-400 leading-none">Pending</span>}
+                      {hasPending && !isPremium && <span className="mt-0.5 text-[8px] font-bold text-slate-600 leading-none blur-[2px]">Pending</span>}
+                      {hasPaused && <span className="mt-0.5 text-[8px] font-bold text-slate-400 leading-none">⏸ Paused</span>}
                     </>
                   )}
 
                   {/* Corner dot indicators */}
-                  {inMonth && hasMissed && (
-                    <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-red-500" />
-                  )}
-                  {inMonth && allLogged && (
-                    <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  )}
+                  {inMonth && hasMissed && <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-red-500" />}
+                  {inMonth && allLogged && <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+                  {inMonth && hasPaused && !hasMissed && <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-slate-500" />}
                 </button>
               );
             })}
