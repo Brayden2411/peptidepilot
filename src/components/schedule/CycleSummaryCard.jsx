@@ -14,6 +14,7 @@ export default function CycleSummaryCard({
   const recentEndedCycle = cycles.find(c => c.status === 'ended' || c.status === 'completed');
 
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const cycle = activeCycle || pausedCycle;
 
