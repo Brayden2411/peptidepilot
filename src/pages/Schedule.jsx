@@ -646,7 +646,7 @@ export default function Schedule() {
       {selectedDay && (
         <DayDetailSheet
           date={selectedDay.date}
-          logs={selectedDay.logs}
+          logs={peptideLogs.filter(l => l.date?.slice(0,10) === format(selectedDay.date, 'yyyy-MM-dd'))}
           scheduledReminders={selectedDay.scheduledReminders}
           activeCycles={activeCycles}
           isPremium={isPremium}
@@ -657,6 +657,22 @@ export default function Schedule() {
           onEditLog={(id, data) => editLogMutation.mutateAsync({ id, data })}
           isLogging={quickLogMutation.isPending}
           isSaving={editLogMutation.isPending}
+        />
+      )}
+
+      {editingCycle && (
+        <EditCycleDialog
+          cycle={editingCycle}
+          open={!!editingCycle}
+          onClose={() => setEditingCycle(null)}
+          isSaving={editCycleMutation.isPending || restartCycleMutation.isPending}
+          onSave={(formData) => {
+            if (editingCycle._restart) {
+              restartCycleMutation.mutate({ cycle: editingCycle, formData });
+            } else {
+              editCycleMutation.mutate({ cycle: editingCycle, formData });
+            }
+          }}
         />
       )}
     </div>
