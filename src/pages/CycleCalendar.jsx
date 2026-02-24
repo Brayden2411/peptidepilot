@@ -161,7 +161,7 @@ export default function CycleCalendar() {
         {selectedDay && (
           <DayDetailSheet
             date={selectedDay.date}
-            logs={selectedDay.logs}
+            logs={peptideLogs.filter(l => l.date?.slice(0,10) === format(selectedDay.date, 'yyyy-MM-dd'))}
             scheduledReminders={selectedDay.scheduledReminders}
             activeCycles={activeCycles}
             isPremium={isPremium}
