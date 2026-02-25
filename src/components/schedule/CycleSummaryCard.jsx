@@ -46,9 +46,12 @@ export default function CycleSummaryCard({
   const isPaused = cycle.status === 'paused';
   const startDate = parseISO(cycle.start_date);
   const endDate = parseISO(cycle.end_date);
-  const totalDays = differenceInDays(endDate, startDate) + 1;
-  const daysElapsed = Math.min(totalDays, Math.max(0, differenceInDays(today, startDate) + 1));
-  const pct = Math.round((daysElapsed / totalDays) * 100);
+
+  // Real-time dose-based progress
+  const cycleLogs = (peptideLogs || []).filter(l => l.cycle_id === cycle.id);
+  const totalScheduledDoses = cycleLogs.filter(l => l.status !== 'canceled').length;
+  const loggedDoses = cycleLogs.filter(l => l.status === 'logged').length;
+  const pct = totalScheduledDoses > 0 ? Math.round((loggedDoses / totalScheduledDoses) * 100) : 0;
 
   const freqLabel = {
     daily: 'Daily',
