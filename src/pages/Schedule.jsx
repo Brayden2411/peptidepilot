@@ -123,6 +123,29 @@ export default function Schedule() {
     queryClient.invalidateQueries({ queryKey: ['reminders'] });
   };
 
+  // ── DEVELOPER-ONLY: Reset all cycle schedule data ──
+  const resetCycleScheduleData = async () => {
+    setIsResetting(true);
+    try {
+      // 1. Delete ALL peptide logs (all statuses)
+      const allLogs = await base44.entities.PeptideLog.list('-date', 9999);
+      await Promise.all(allLogs.map(l => base44.entities.PeptideLog.delete(l.id)));
+
+      // 2. Delete ALL cycles
+      const allCycles = await base44.entities.PeptideCycle.list('-start_date', 9999);
+      await Promise.all(allCycles.map(c => base44.entities.PeptideCycle.delete(c.id)));
+
+      // 3. Invalidate all queries to force full UI refresh
+      invalidateAll();
+      setSelectedDay(null);
+      setShowCycleBuilder(false);
+      setEditingCycle(null);
+      setResetConfirm(false);
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
   const allPeptideNames = React.useMemo(() => {
     const fromLibrary = libraryPeptides.map(p => ({ id: p.id, name: p.name }));
     const fromFallback = fallbackPeptides
