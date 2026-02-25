@@ -34,6 +34,7 @@ export default function EditCycleDialog({ cycle, open, onClose, onSave, isSaving
     unit: 'mcg',
     time: '08:00',
     notes: '',
+    notifications_enabled: true,
   });
 
   useEffect(() => {
@@ -48,6 +49,7 @@ export default function EditCycleDialog({ cycle, open, onClose, onSave, isSaving
         unit: cycle.unit || 'mcg',
         time: cycle.time || '08:00',
         notes: cycle.notes || '',
+        notifications_enabled: cycle.notifications_enabled !== false,
       });
     }
   }, [cycle]);
