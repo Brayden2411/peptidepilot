@@ -19,6 +19,9 @@ export default function CycleSummaryCard({
   const cycle = activeCycle || pausedCycle;
 
   // ─── No active/paused cycle ───────────────────────────────────────────────
+  const hasPastCycles = cycles.some(c => c.status === 'ended' || c.status === 'completed');
+  const startButtonLabel = hasPastCycles ? 'Start a Cycle' : 'Start Your First Cycle';
+
   if (!cycle) {
     return (
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center mb-6">
@@ -30,7 +33,7 @@ export default function CycleSummaryCard({
         <div className="flex flex-col gap-2 items-center">
           <Button onClick={onStartCycle}
             className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 rounded-xl">
-            <Plus className="w-4 h-4 mr-2" /> Start Your First Cycle
+            <Plus className="w-4 h-4 mr-2" /> {startButtonLabel}
           </Button>
           {recentEndedCycle && onRestartCycle && (
             <Button variant="outline" onClick={() => onRestartCycle(recentEndedCycle)}
