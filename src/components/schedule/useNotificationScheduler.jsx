@@ -112,11 +112,13 @@ export async function requestNotificationPermission() {
 }
 
 // ─── Fire a single notification ───────────────────────────────────────────────
-async function fireNotification({ peptide_name, dosage, unit, time, notif_id, cycle_id }) {
+async function fireNotification({ peptide_name, cycle_name, dosage, unit, time, notif_id, cycle_id }) {
   if (Notification.permission !== 'granted') return;
 
-  const title = 'Ascend Cycle';
-  const body = `Your ${peptide_name} dose (${dosage} ${unit}) is scheduled for ${formatTime12h(time)}.`;
+  const title = cycle_name
+    ? `${peptide_name} — ${cycle_name}`
+    : peptide_name;
+  const body = `Your scheduled dose is at ${formatTime12h(time)}.`;
   const tag = notif_id;
   const icon = '/favicon.ico';
 
