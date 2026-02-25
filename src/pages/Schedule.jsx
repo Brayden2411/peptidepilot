@@ -441,18 +441,6 @@ export default function Schedule() {
 
   const activeCycles = React.useMemo(() => cycles.filter(c => c.status === 'active' || c.status === 'paused'), [cycles]);
 
-  const toggleDay = (day) => {
-    setNewReminder(prev => ({
-      ...prev,
-      days: prev.days.includes(day) ? prev.days.filter(d => d !== day) : [...prev.days, day]
-    }));
-  };
-
-  const selectPeptide = (peptide) => {
-    setNewReminder(prev => ({ ...prev, peptide_name: peptide.name, peptide_id: peptide.id || '' }));
-    setPeptideSearch(peptide.name);
-  };
-
   return (
     <div className="min-h-screen bg-slate-950">
       <div className="max-w-3xl mx-auto px-4 py-8">
