@@ -76,7 +76,7 @@ export default function CalendarWeekView({ currentDate, peptideLogs, reminders, 
 
               {/* All doses with status badges */}
               <div className="space-y-1 flex-1">
-                {logs.filter(l => l.status !== 'canceled').slice(0, 4).map((log, li) => {
+                {visibleLogs.slice(0, 4).map((log, li) => {
                   const c = getColor(log.peptide_name, colorMap);
                   const effectiveStatus = (log.status === 'scheduled' && isPast) ? 'missed' : log.status;
                   const statusLabel = effectiveStatus === 'logged' ? 'Logged' : effectiveStatus === 'missed' ? 'Missed' : 'Pending';
@@ -87,12 +87,16 @@ export default function CalendarWeekView({ currentDate, peptideLogs, reminders, 
                         <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', c.dot)} />
                         <span className="text-[10px] text-slate-300 truncate leading-tight">{log.peptide_name}</span>
                       </div>
-                      <span className={cn('text-[9px] font-semibold ml-2.5 leading-none', statusColor)}>{statusLabel}</span>
+                      <div className="flex items-center gap-1 ml-2.5">
+                        <span className={cn('text-[9px] font-semibold leading-none', statusColor)}>{statusLabel}</span>
+                        {log.time && <span className="text-[8px] text-slate-500 leading-none">· {log.time}</span>}
+                      </div>
+                      {log.notes && <span className="text-[8px] text-slate-500 ml-2.5 truncate leading-none mt-0.5">{log.notes}</span>}
                     </div>
                   );
                 })}
-                {logs.filter(l => l.status !== 'canceled').length > 4 && (
-                  <span className="text-[9px] text-slate-500">+{logs.filter(l => l.status !== 'canceled').length - 4} more</span>
+                {visibleLogs.length > 4 && (
+                  <span className="text-[9px] text-slate-500">+{visibleLogs.length - 4} more</span>
                 )}
               </div>
             </button>
