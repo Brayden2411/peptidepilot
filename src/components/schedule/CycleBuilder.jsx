@@ -65,8 +65,15 @@ export function generateDoseDates({ start_date, end_date, frequency, custom_ever
   return dates;
 }
 
-export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCreating, createError, createSuccess }) {
+export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange }) {
   const [expanded, setExpanded] = useState(false);
+
+  React.useEffect(() => {
+    if (forceExpand) {
+      setExpanded(true);
+      onExpandChange?.(false);
+    }
+  }, [forceExpand]);
   const [form, setForm] = useState(emptyForm);
   const [peptideSearch, setPeptideSearch] = useState('');
   const [showPreview, setShowPreview] = useState(false);
