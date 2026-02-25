@@ -116,24 +116,29 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                   <div className="w-full space-y-0.5">
                     {visibleLogs.slice(0, 3).map((log, li) => {
                       const effectiveStatus = (log.status === 'scheduled' && isPast) ? 'missed' : log.status;
-                      const dotColor = effectiveStatus === 'logged' ? getPeptideColor(log.peptide_name, colorMap)
-                        : effectiveStatus === 'missed' ? 'bg-red-500'
-                        : effectiveStatus === 'paused' ? 'bg-slate-500'
+                      // Manual logs (no cycle_id) always show as logged
+                      const resolvedStatus = (!log.cycle_id && log.status === 'logged') ? 'logged' : effectiveStatus;
+                      const dotColor = resolvedStatus === 'logged' ? getPeptideColor(log.peptide_name, colorMap)
+                        : resolvedStatus === 'missed' ? 'bg-red-500'
+                        : resolvedStatus === 'paused' ? 'bg-slate-500'
                         : 'bg-amber-400';
-                      const statusColor = effectiveStatus === 'logged' ? 'text-emerald-400'
-                        : effectiveStatus === 'missed' ? 'text-red-400'
-                        : effectiveStatus === 'paused' ? 'text-slate-400'
+                      const statusColor = resolvedStatus === 'logged' ? 'text-emerald-400'
+                        : resolvedStatus === 'missed' ? 'text-red-400'
+                        : resolvedStatus === 'paused' ? 'text-slate-400'
                         : 'text-amber-400';
-                      const statusText = effectiveStatus === 'logged' ? 'Logged'
-                        : effectiveStatus === 'missed' ? 'Missed'
-                        : effectiveStatus === 'paused' ? 'Paused'
+                      const statusText = resolvedStatus === 'logged' ? 'Logged'
+                        : resolvedStatus === 'missed' ? 'Missed'
+                        : resolvedStatus === 'paused' ? 'Paused'
                         : 'Pending';
                       return (
                         <div key={li} className="flex items-center gap-0.5 w-full">
                           <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotColor)} />
                           <div className="flex flex-col min-w-0 flex-1">
                             <span className="text-[8px] text-slate-300 truncate leading-none">{log.peptide_name}</span>
-                            <span className={cn('text-[7px] font-bold leading-none', statusColor)}>{statusText}</span>
+                            <div className="flex items-center gap-0.5">
+                              <span className={cn('text-[7px] font-bold leading-none', statusColor)}>{statusText}</span>
+                              {log.time && <span className="text-[6px] text-slate-500 leading-none">· {log.time}</span>}
+                            </div>
                           </div>
                           {notifMap[log.peptide_name] && (
                             <Bell className="w-2 h-2 text-teal-400 shrink-0" />
