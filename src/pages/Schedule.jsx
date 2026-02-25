@@ -117,6 +117,7 @@ export default function Schedule() {
     queryClient.invalidateQueries({ queryKey: ['reminders'] });
     queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
     queryClient.invalidateQueries({ queryKey: ['userGoals'] });
+    queryClient.invalidateQueries({ queryKey: ['goals'] });
   };
 
   // ── DEVELOPER-ONLY: resetCycleScheduleData() ──
