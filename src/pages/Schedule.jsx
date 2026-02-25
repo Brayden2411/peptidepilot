@@ -571,6 +571,8 @@ export default function Schedule() {
             isCreating={createCycleMutation.isPending}
             createError={createCycleMutation.isError}
             createSuccess={createCycleMutation.isSuccess}
+            forceExpand={showCycleBuilder}
+            onExpandChange={(v) => setShowCycleBuilder(v)}
           />
         </PremiumGate>
 
