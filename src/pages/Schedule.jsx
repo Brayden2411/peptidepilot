@@ -259,7 +259,22 @@ export default function Schedule() {
       }
       return cycle;
     },
-    onSuccess: () => { invalidateAll(); }
+    onSuccess: async (cycle, variables) => {
+      invalidateAll();
+      // Schedule per-dose notifications if enabled
+      if (variables.notifications_enabled && variables.doseDates?.length > 0) {
+        const doses = variables.doseDates.map(date => ({
+          date,
+          time: variables.time || '08:00',
+          peptide_name: variables.peptide_name,
+          dosage: variables.dosage,
+          unit: variables.unit,
+          cycle_id: cycle.id,
+          status: 'scheduled',
+        }));
+        await scheduleCycleNotifications(cycle.id, doses);
+      }
+    }
   });
 
   const deleteLogMutation = useMutation({
