@@ -27,8 +27,9 @@ export default function CycleCalendar() {
 
   const { data: peptideLogs } = useQuery({
     queryKey: ['peptideLogs'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 1000),
+    queryFn: () => base44.entities.PeptideLog.list('-date', 2000),
     initialData: [],
+    staleTime: 0,
     refetchOnMount: true,
     refetchInterval: 5000,
   });
@@ -37,13 +38,17 @@ export default function CycleCalendar() {
     queryKey: ['reminders'],
     queryFn: () => base44.entities.Reminder.list(),
     initialData: [],
+    staleTime: 0,
+    refetchOnMount: true,
     refetchInterval: 5000,
   });
 
   const { data: cycles } = useQuery({
     queryKey: ['peptideCycles'],
-    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 50),
+    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 100),
     initialData: [],
+    staleTime: 0,
+    refetchOnMount: true,
     refetchInterval: 5000,
   });
 
