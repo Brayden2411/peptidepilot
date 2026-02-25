@@ -277,11 +277,11 @@ export default function CycleCalendar() {
             activeCycles={activeCycles}
             isPremium={isPremium}
             onClose={() => setSelectedDay(null)}
-            onDelete={(id) => deleteMutation.mutate(id)}
-            onMarkCompleted={(id) => markCompletedMutation.mutate(id)}
+            onDelete={(id) => deleteMutation.mutateAsync(id)}
+            onMarkCompleted={(id) => markCompletedMutation.mutateAsync(id)}
             onQuickLog={(payload) => quickLogMutation.mutateAsync(payload)}
             onEditLog={(id, data) => editLogMutation.mutateAsync({ id, data })}
-            isLogging={quickLogMutation.isPending}
+            isLogging={quickLogMutation.isPending || markCompletedMutation.isPending}
             isSaving={editLogMutation.isPending}
           />
         )}
