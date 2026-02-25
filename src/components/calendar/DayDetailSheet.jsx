@@ -404,7 +404,7 @@ export default function DayDetailSheet({
                             {confirming === log.id ? (
                               <div className="flex gap-1">
                                 <Button variant="ghost" size="sm"
-                                  onClick={() => { onDelete?.(log.id); setConfirming(null); }}
+                                  onClick={() => handleDelete(log.id)}
                                   className="h-7 px-2 text-xs text-red-400 hover:bg-red-500/10">
                                   Delete
                                 </Button>
