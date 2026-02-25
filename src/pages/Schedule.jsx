@@ -327,10 +327,7 @@ export default function Schedule() {
       );
       await base44.entities.PeptideCycle.update(cycle.id, { status: 'active', paused_at: null });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-    }
+    onSuccess: () => { invalidateAll(); }
   });
 
   const restartCycleMutation = useMutation({
