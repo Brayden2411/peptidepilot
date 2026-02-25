@@ -67,6 +67,14 @@ export default function Schedule() {
   const queryClient = useQueryClient();
   const { isPremium, isLoading: subLoading } = useSubscription();
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [showDevReset, setShowDevReset] = useState(false);
+  const [resetConfirm, setResetConfirm] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => {});
+  }, []);
   const [newReminder, setNewReminder] = useState(emptyReminder);
   const [peptideSearch, setPeptideSearch] = useState('');
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission());
