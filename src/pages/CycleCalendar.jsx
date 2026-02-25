@@ -61,11 +61,13 @@ export default function CycleCalendar() {
     queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
     queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
     queryClient.invalidateQueries({ queryKey: ['reminders'] });
+    queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
+    queryClient.invalidateQueries({ queryKey: ['userGoals'] });
   };
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.PeptideLog.delete(id),
-    onSuccess: () => { invalidateAll(); setSelectedDay(null); }
+    onSuccess: () => { invalidateAll(); }
   });
 
   const markCompletedMutation = useMutation({
