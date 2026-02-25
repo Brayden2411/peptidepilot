@@ -156,18 +156,6 @@ export default function Schedule() {
     }
   };
 
-  const allPeptideNames = React.useMemo(() => {
-    const fromLibrary = libraryPeptides.map(p => ({ id: p.id, name: p.name }));
-    const fromFallback = fallbackPeptides
-      .filter(name => !fromLibrary.some(p => p.name === name))
-      .map(name => ({ id: null, name }));
-    return [...fromLibrary, ...fromFallback];
-  }, [libraryPeptides]);
-
-  const filteredPeptides = allPeptideNames.filter(p =>
-    p.name.toLowerCase().includes(peptideSearch.toLowerCase())
-  );
-
   // On mount: restore any persisted notifications from IndexedDB
   useEffect(() => {
     restoreScheduledNotifications();
