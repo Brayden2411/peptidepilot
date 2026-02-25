@@ -75,6 +75,7 @@ export default function CycleCalendar() {
     queryClient.invalidateQueries({ queryKey: ['reminders'] });
     queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
     queryClient.invalidateQueries({ queryKey: ['userGoals'] });
+    queryClient.invalidateQueries({ queryKey: ['goals'] });
   };
 
   const deleteMutation = useMutation({
