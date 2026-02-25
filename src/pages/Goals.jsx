@@ -171,7 +171,7 @@ export default function Goals() {
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
             <h1 className="text-2xl font-semibold text-slate-900">My Goals</h1>
-            <p className="text-sm text-slate-500 mt-0.5">Smart progress tracking with auto-updates from logs</p>
+            <p className="text-sm text-slate-500 mt-0.5">Smart tracking · real-time updates · AI suggestions</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" className="rounded-xl gap-1.5 text-sm" onClick={() => setTemplatesOpen(true)}>
