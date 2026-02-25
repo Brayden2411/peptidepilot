@@ -279,6 +279,14 @@ export default function Goals() {
 
         <GoalStats goals={goals} peptideLogs={peptideLogs} />
 
+        <SmartGoalSuggestions
+          peptideLogs={peptideLogs}
+          cycles={cycles}
+          wellnessLogs={wellnessLogs}
+          goals={goals}
+          onGoalCreated={() => setTab('active')}
+        />
+
         <div className="mb-6">
           <GoalAIInsights isPremium={isPremium} goals={goals} peptideLogs={peptideLogs} wellnessLogs={wellnessLogs} />
         </div>
