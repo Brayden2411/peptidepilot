@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { format, addWeeks, addDays, parseISO, eachDayOfInterval } from 'date-fns';
-import { Plus, Search, ChevronDown, Calendar, Clock, Zap, Bell, BellOff } from 'lucide-react';
+import { Plus, Search, ChevronDown, Calendar, Clock, Zap, Bell, BellOff, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
