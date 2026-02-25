@@ -73,29 +73,27 @@ export default function CalendarWeekView({ currentDate, peptideLogs, reminders, 
                 </p>
               </div>
 
-              {/* Logged doses */}
+              {/* All doses with status badges */}
               <div className="space-y-1 flex-1">
-                {logs.slice(0, 4).map((log, li) => {
+                {logs.filter(l => l.status !== 'canceled').slice(0, 4).map((log, li) => {
                   const c = getColor(log.peptide_name, colorMap);
+                  const effectiveStatus = (log.status === 'scheduled' && isPast) ? 'missed' : log.status;
+                  const statusLabel = effectiveStatus === 'logged' ? 'Logged' : effectiveStatus === 'missed' ? 'Missed' : 'Pending';
+                  const statusColor = effectiveStatus === 'logged' ? 'text-emerald-400' : effectiveStatus === 'missed' ? 'text-red-400' : 'text-amber-400';
                   return (
-                    <div key={li} className={cn('flex items-center gap-1 rounded-lg px-1.5 py-1', c.bg + '/20')}>
-                      <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', c.dot)} />
-                      <span className="text-[10px] text-slate-300 truncate leading-tight">{log.peptide_name}</span>
+                    <div key={li} className={cn('flex flex-col rounded-lg px-1.5 py-1', c.bg + '/20')}>
+                      <div className="flex items-center gap-1">
+                        <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', c.dot)} />
+                        <span className="text-[10px] text-slate-300 truncate leading-tight">{log.peptide_name}</span>
+                      </div>
+                      <span className={cn('text-[9px] font-semibold ml-2.5 leading-none', statusColor)}>{statusLabel}</span>
                     </div>
                   );
                 })}
-                {logs.length > 4 && (
-                  <span className="text-[9px] text-slate-500">+{logs.length - 4} more</span>
+                {logs.filter(l => l.status !== 'canceled').length > 4 && (
+                  <span className="text-[9px] text-slate-500">+{logs.filter(l => l.status !== 'canceled').length - 4} more</span>
                 )}
               </div>
-
-              {/* Scheduled (no log yet, future) */}
-              {!isPast && scheduled.length > 0 && logs.length === 0 && (
-                <div className="mt-1 flex items-center gap-1">
-                  <Syringe className="w-2.5 h-2.5 text-slate-600" />
-                  <span className="text-[9px] text-slate-600">{scheduled.length} scheduled</span>
-                </div>
-              )}
             </button>
           );
         })}
