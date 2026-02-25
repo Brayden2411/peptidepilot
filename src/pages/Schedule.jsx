@@ -288,8 +288,7 @@ export default function Schedule() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+      invalidateAll();
       setEditingCycle(null);
     }
   });
