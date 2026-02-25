@@ -362,9 +362,28 @@ export default function Schedule() {
         await base44.entities.PeptideLog.bulkCreate(newLogs);
       }
     },
-    onSuccess: () => {
+    onSuccess: async (_, { cycle, formData }) => {
       invalidateAll();
       setEditingCycle(null);
+      // Re-schedule notifications for the updated cycle
+      const notifEnabled = formData.notifications_enabled !== undefined
+        ? formData.notifications_enabled
+        : cycle.notifications_enabled !== false;
+      if (notifEnabled && formData.doseDates?.length > 0) {
+        const today = format(new Date(), 'yyyy-MM-dd');
+        const doses = formData.doseDates.filter(d => d >= today).map(date => ({
+          date,
+          time: formData.time || '08:00',
+          peptide_name: formData.peptide_name,
+          dosage: formData.dosage,
+          unit: formData.unit,
+          cycle_id: cycle.id,
+          status: 'scheduled',
+        }));
+        await scheduleCycleNotifications(cycle.id, doses);
+      } else {
+        await cancelCycleNotifications(cycle.id);
+      }
     }
   });
 
