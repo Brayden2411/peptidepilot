@@ -1,7 +1,7 @@
 import React from 'react';
 import { format, startOfWeek, endOfWeek, addDays, isSameDay, isToday } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { Syringe } from 'lucide-react';
+
 
 const PEPTIDE_COLORS = [
   { bg: 'bg-teal-500',   text: 'text-teal-100',  dot: 'bg-teal-400' },
