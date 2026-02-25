@@ -84,12 +84,43 @@ export default function CycleCalendar() {
   });
 
   const markCompletedMutation = useMutation({
-    mutationFn: (id) => base44.entities.PeptideLog.update(id, { status: 'logged' }),
+    mutationFn: async (id) => {
+      const log = await base44.entities.PeptideLog.update(id, { status: 'logged' });
+      // Cancel its scheduled notification
+      if (log?.cycle_id && log?.date) {
+        const notif_id = `cycle-${log.cycle_id}-${log.date}-${(log.time || '08:00').replace(':', '')}`;
+        cancelDoseNotification(notif_id);
+      }
+      return log;
+    },
     onSuccess: () => invalidateAll()
   });
 
   const quickLogMutation = useMutation({
-    mutationFn: (payload) => base44.entities.PeptideLog.create({ ...payload, status: 'logged' }),
+    mutationFn: async (payload) => {
+      const newLog = await base44.entities.PeptideLog.create({ ...payload, status: 'logged' });
+      // If this peptide matches an active cycle, mark its scheduled dose on that date as logged
+      const matchingCycles = cycles.filter(c =>
+        (c.status === 'active' || c.status === 'paused') &&
+        c.peptide_name?.toLowerCase() === payload.peptide_name?.toLowerCase()
+      );
+      for (const cycle of matchingCycles) {
+        const scheduledLogs = await base44.entities.PeptideLog.filter({
+          cycle_id: cycle.id,
+          date: payload.date,
+          status: 'scheduled'
+        });
+        for (const sl of scheduledLogs) {
+          await base44.entities.PeptideLog.update(sl.id, { status: 'logged' });
+          const notif_id = `cycle-${cycle.id}-${sl.date}-${(sl.time || '08:00').replace(':', '')}`;
+          cancelDoseNotification(notif_id);
+        }
+        await base44.entities.PeptideCycle.update(cycle.id, {
+          total_doses_logged: (cycle.total_doses_logged || 0) + 1
+        });
+      }
+      return newLog;
+    },
     onSuccess: () => invalidateAll()
   });
 
