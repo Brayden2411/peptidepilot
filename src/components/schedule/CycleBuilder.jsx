@@ -137,6 +137,7 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
       dosage: parseFloat(form.dosage),
       custom_every_days: form.frequency === 'custom' ? parseInt(form.custom_every_days) : undefined,
       doseDates,
+      notifications_enabled: form.notifications_enabled,
     });
     setForm(emptyForm);
     setPeptideSearch('');
