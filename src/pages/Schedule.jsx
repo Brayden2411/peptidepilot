@@ -115,6 +115,8 @@ export default function Schedule() {
     queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
     queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
     queryClient.invalidateQueries({ queryKey: ['reminders'] });
+    queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
+    queryClient.invalidateQueries({ queryKey: ['userGoals'] });
   };
 
   // ── DEVELOPER-ONLY: resetCycleScheduleData() ──
