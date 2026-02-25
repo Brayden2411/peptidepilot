@@ -403,6 +403,7 @@ export default function Schedule() {
           date: l.date,
           time: l.time || cycle.time || '08:00',
           peptide_name: cycle.peptide_name,
+          cycle_name: cycle.cycle_name || cycle.peptide_name,
           dosage: cycle.dosage,
           unit: cycle.unit,
           cycle_id: cycle.id,
