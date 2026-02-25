@@ -123,6 +123,12 @@ export default function CycleSummaryCard({
       {/* Action buttons */}
       {!confirmEnd && !confirmDelete ? (
         <div className="flex flex-wrap gap-2">
+          {onStartCycle && (
+            <Button variant="outline" size="sm" onClick={onStartCycle}
+              className="rounded-xl border-teal-700/50 text-teal-400 hover:bg-teal-500/10 text-xs h-8">
+              <Plus className="w-3.5 h-3.5 mr-1.5" /> Add Another Cycle
+            </Button>
+          )}
           {!isPaused && (
             <Button variant="outline" size="sm" onClick={() => onEditCycle?.(cycle)}
               className="rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800 text-xs h-8">
