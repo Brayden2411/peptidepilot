@@ -226,9 +226,9 @@ export default function Schedule() {
 
   const createCycleMutation = useMutation({
     mutationFn: async (cycleData) => {
-      const { doseDates = [], ...rest } = cycleData;
+      const { doseDates = [], notifications_enabled = true, ...rest } = cycleData;
       // 1. Create the cycle record
-      const cycle = await base44.entities.PeptideCycle.create({ ...rest, status: 'active' });
+      const cycle = await base44.entities.PeptideCycle.create({ ...rest, notifications_enabled, status: 'active' });
 
       // 2. Bulk-create PeptideLogs for every scheduled dose date
       if (doseDates.length > 0) {
@@ -245,8 +245,8 @@ export default function Schedule() {
         await base44.entities.PeptideLog.bulkCreate(logs);
       }
 
-      // 3. Auto-create a reminder for the cycle
-      if (cycleData.time) {
+      // 3. Auto-create a reminder only if notifications are enabled
+      if (notifications_enabled && cycleData.time) {
         const freqToDays = {
           daily: [],
           weekly: ['Mon'],
