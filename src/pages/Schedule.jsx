@@ -299,6 +299,7 @@ export default function Schedule() {
 
       // Update the cycle record
       await base44.entities.PeptideCycle.update(cycle.id, {
+        cycle_name: formData.cycle_name || '',
         peptide_name: formData.peptide_name,
         start_date: formData.start_date,
         end_date: formData.end_date,
