@@ -1,13 +1,34 @@
 /**
- * Cycle Schedule Notification Scheduler — Web-only implementation
+ * Cycle Schedule Notification Scheduler
  *
  * Architecture:
  *  - Permission: requested via user gesture (toggle)
- *  - Scheduling: per-dose setTimeout for in-session delivery, IndexedDB for persistence
- *  - Background: Service Worker posts showNotification() via registration.showNotification()
- *  - Persistence: All scheduled notifications stored in IndexedDB (key: cycle_id + date)
- *  - Lifecycle: cancel/reschedule on every cycle mutation
+ *  - Service Worker: registered from an inline Blob URL (no /sw.js file needed)
+ *  - Scheduling: per-dose setTimeout for in-session delivery
+ *  - Persistence: IndexedDB stores all scheduled notifications (survives refresh)
+ *  - Lifecycle: cancel → reschedule on every cycle mutation
  */
+
+// ─── Service Worker code (inline blob) ───────────────────────────────────────
+const SW_CODE = `
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('push', (e) => {
+  if (!e.data) return;
+  const data = e.data.json();
+  e.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: data.icon, tag: data.tag, renotify: true }));
+});
+self.addEventListener('message', (e) => {
+  if (e.data?.type === 'SHOW_NOTIFICATION') {
+    const { title, body, icon, tag } = e.data;
+    self.registration.showNotification(title, { body, icon, tag, renotify: true });
+  }
+});
+`;
+
+// ─── Globals ──────────────────────────────────────────────────────────────────
+let _swRegistration = null;
+const activeTimeouts = new Map(); // notif_id → timeoutId
 
 // ─── IndexedDB helpers ────────────────────────────────────────────────────────
 const DB_NAME = 'peptide_notifications';
@@ -39,29 +60,35 @@ async function dbPut(record) {
   });
 }
 
+async function dbGetByCycleId(cycleId) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).index('cycle_id').getAll(cycleId);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
 async function dbDeleteByCycleId(cycleId) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
     const store = tx.objectStore(STORE);
-    const idx = store.index('cycle_id');
-    const req = idx.getAllKeys(cycleId);
-    req.onsuccess = () => {
-      req.result.forEach(key => store.delete(key));
-    };
+    const req = store.index('cycle_id').getAllKeys(cycleId);
+    req.onsuccess = () => req.result.forEach(key => store.delete(key));
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
 }
 
-async function dbGetByCycleId(cycleId) {
+async function dbGetAll() {
   const db = await openDB();
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const tx = db.transaction(STORE, 'readonly');
-    const idx = tx.objectStore(STORE).index('cycle_id');
-    const req = idx.getAll(cycleId);
+    const req = tx.objectStore(STORE).getAll();
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onerror = () => resolve([]);
   });
 }
 
@@ -75,16 +102,17 @@ async function dbClear() {
   });
 }
 
-// ─── In-memory timeout map (key: notif_id → timeoutId) ──────────────────────
-const activeTimeouts = new Map();
-
-// ─── Service Worker Registration ─────────────────────────────────────────────
+// ─── Service Worker ───────────────────────────────────────────────────────────
 export async function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return null;
+  if (_swRegistration) return _swRegistration;
   try {
-    // Try to register sw.js; if it 404s, we fall back to direct Notification API
-    const reg = await navigator.serviceWorker.register('/sw.js');
-    return reg;
+    // Register via blob URL — no /sw.js file required
+    const blob = new Blob([SW_CODE], { type: 'application/javascript' });
+    const blobUrl = URL.createObjectURL(blob);
+    _swRegistration = await navigator.serviceWorker.register(blobUrl, { scope: '/' });
+    await navigator.serviceWorker.ready;
+    return _swRegistration;
   } catch {
     return null;
   }
@@ -96,13 +124,12 @@ export function getNotificationPermission() {
   return Notification.permission;
 }
 
-/**
- * Request notification permission. Must be called from a user-gesture handler.
- * Returns: 'granted' | 'denied' | 'default' | 'unsupported'
- */
 export async function requestNotificationPermission() {
   if (!('Notification' in window)) return 'unsupported';
-  if (Notification.permission === 'granted') return 'granted';
+  if (Notification.permission === 'granted') {
+    await registerServiceWorker();
+    return 'granted';
+  }
   if (Notification.permission === 'denied') return 'denied';
   const result = await Notification.requestPermission();
   if (result === 'granted') {
@@ -111,33 +138,7 @@ export async function requestNotificationPermission() {
   return result;
 }
 
-// ─── Fire a single notification ───────────────────────────────────────────────
-async function fireNotification({ peptide_name, cycle_name, dosage, unit, time, notif_id, cycle_id }) {
-  if (Notification.permission !== 'granted') return;
-
-  const title = cycle_name
-    ? `${peptide_name} — ${cycle_name}`
-    : peptide_name;
-  const body = `Your scheduled dose is at ${formatTime12h(time)}.`;
-  const tag = notif_id;
-  const icon = '/favicon.ico';
-
-  // Prefer SW showNotification (works in background)
-  try {
-    const reg = await navigator.serviceWorker.ready;
-    await reg.showNotification(title, { body, tag, icon, renotify: true, data: { cycle_id } });
-    return;
-  } catch {
-    // SW not available — fall back to direct
-  }
-
-  try {
-    new Notification(title, { body, tag, icon });
-  } catch {
-    // Silently ignore if notifications are blocked post-grant
-  }
-}
-
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 function formatTime12h(timeStr) {
   if (!timeStr) return '';
   const [h, m] = timeStr.split(':').map(Number);
@@ -146,36 +147,59 @@ function formatTime12h(timeStr) {
   return `${hour}:${String(m).padStart(2, '0')} ${period}`;
 }
 
-// ─── Schedule a single dose notification ─────────────────────────────────────
-/**
- * dose: { notif_id, cycle_id, peptide_name, dosage, unit, date, time }
- * date: 'yyyy-MM-dd', time: 'HH:MM'
- */
-export function scheduleDoseNotification(dose) {
-  const { notif_id, date, time } = dose;
+function buildFireDate(dateStr, timeStr) {
+  const [y, mo, d] = dateStr.split('-').map(Number);
+  const [h, m] = (timeStr || '08:00').split(':').map(Number);
+  return new Date(y, mo - 1, d, h, m, 0, 0).getTime();
+}
 
-  // Cancel any existing timeout for this id
+function buildPayload(record) {
+  const { peptide_name, cycle_name, time, notif_id } = record;
+  return {
+    title: cycle_name ? `${peptide_name} — ${cycle_name}` : peptide_name,
+    body: `Your scheduled dose is at ${formatTime12h(time)}.`,
+    icon: '/favicon.ico',
+    tag: notif_id,
+  };
+}
+
+// ─── Fire a single notification ───────────────────────────────────────────────
+async function fireNotification(record) {
+  if (Notification.permission !== 'granted') return;
+  const payload = buildPayload(record);
+
+  // Try via Service Worker message (works in background)
+  try {
+    const reg = _swRegistration || await navigator.serviceWorker.ready;
+    if (reg?.active) {
+      reg.active.postMessage({ type: 'SHOW_NOTIFICATION', ...payload });
+      return;
+    }
+    await reg.showNotification(payload.title, { body: payload.body, icon: payload.icon, tag: payload.tag, renotify: true });
+    return;
+  } catch { /* fall through */ }
+
+  // Fallback: direct Notification API
+  try {
+    new Notification(payload.title, { body: payload.body, icon: payload.icon, tag: payload.tag });
+  } catch { /* silently ignore */ }
+}
+
+// ─── Schedule a single dose notification ─────────────────────────────────────
+export function scheduleDoseNotification(record) {
+  const { notif_id, date, time } = record;
   cancelDoseNotification(notif_id);
 
-  const fireAt = buildFireDate(date, time);
-  const now = Date.now();
-  const delay = fireAt - now;
-
-  // Only schedule future notifications
+  const fireAt = buildFireDate(date, time || '08:00');
+  const delay = fireAt - Date.now();
   if (delay <= 0) return;
 
   const timeoutId = setTimeout(() => {
-    fireNotification(dose);
+    fireNotification(record);
     activeTimeouts.delete(notif_id);
   }, delay);
 
   activeTimeouts.set(notif_id, timeoutId);
-}
-
-function buildFireDate(dateStr, timeStr) {
-  const [y, mo, d] = dateStr.split('-').map(Number);
-  const [h, m] = timeStr.split(':').map(Number);
-  return new Date(y, mo - 1, d, h, m, 0, 0).getTime();
 }
 
 // ─── Cancel a single dose notification ────────────────────────────────────────
@@ -189,22 +213,17 @@ export function cancelDoseNotification(notif_id) {
 
 // ─── Schedule ALL doses for a cycle ──────────────────────────────────────────
 /**
- * doses: Array<{ date, time, peptide_name, dosage, unit, cycle_id, status }>
- * Generates a notif_id per dose, persists to IndexedDB, schedules timeouts.
+ * doses: Array<{ date, time, peptide_name, cycle_name, dosage, unit, cycle_id, status }>
  */
 export async function scheduleCycleNotifications(cycleId, doses) {
   if (Notification.permission !== 'granted') return;
 
-  // First, cancel & remove any existing notifications for this cycle
+  // Cancel & remove any existing notifications for this cycle first
   await cancelCycleNotifications(cycleId);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
   const toSchedule = doses.filter(d => {
-    if (d.status === 'canceled' || d.status === 'paused' || d.status === 'logged') return false;
-    const fireAt = buildFireDate(d.date, d.time || '08:00');
-    return fireAt > Date.now();
+    if (['canceled', 'paused', 'logged'].includes(d.status)) return false;
+    return buildFireDate(d.date, d.time || '08:00') > Date.now();
   });
 
   for (const dose of toSchedule) {
@@ -219,7 +238,6 @@ export async function scheduleCycleNotifications(cycleId, doses) {
       date: dose.date,
       time: dose.time || '08:00',
     };
-
     await dbPut(record);
     scheduleDoseNotification(record);
   }
@@ -227,11 +245,8 @@ export async function scheduleCycleNotifications(cycleId, doses) {
 
 // ─── Cancel ALL notifications for a cycle ────────────────────────────────────
 export async function cancelCycleNotifications(cycleId) {
-  // Cancel in-memory timeouts
   const existing = await dbGetByCycleId(cycleId).catch(() => []);
   existing.forEach(r => cancelDoseNotification(r.notif_id));
-
-  // Remove from IndexedDB
   await dbDeleteByCycleId(cycleId).catch(() => {});
 }
 
@@ -243,30 +258,18 @@ export async function cancelAllNotifications() {
 }
 
 // ─── Restore notifications on app boot ────────────────────────────────────────
-/**
- * Called once on app load: reads IndexedDB, reschedules future doses.
- */
 export async function restoreScheduledNotifications() {
   if (Notification.permission !== 'granted') return;
-  const db = await openDB().catch(() => null);
-  if (!db) return;
-
-  const all = await new Promise((resolve) => {
-    const tx = db.transaction(STORE, 'readonly');
-    const req = tx.objectStore(STORE).getAll();
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => resolve([]);
-  });
-
+  await registerServiceWorker();
+  const all = await dbGetAll().catch(() => []);
   all.forEach(record => {
-    const fireAt = buildFireDate(record.date, record.time);
-    if (fireAt > Date.now()) {
+    if (buildFireDate(record.date, record.time) > Date.now()) {
       scheduleDoseNotification(record);
     }
   });
 }
 
-// ─── Legacy helpers (keep backwards-compat with existing reminder list) ───────
+// ─── Legacy stubs ─────────────────────────────────────────────────────────────
 export function scheduleReminder() {}
 export function cancelReminder() {}
 export function scheduleAllReminders() {}
