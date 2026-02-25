@@ -173,21 +173,16 @@ export default function Schedule() {
     p.name.toLowerCase().includes(peptideSearch.toLowerCase())
   );
 
+  // On mount: restore any persisted notifications from IndexedDB
   useEffect(() => {
-    if (reminders.length > 0 && notifPermission === 'granted') {
-      scheduleAllReminders(reminders);
-    }
-  }, [reminders, notifPermission]);
+    restoreScheduledNotifications();
+  }, []);
 
   const handleEnableNotifications = async () => {
-    const permission = await Notification.requestPermission();
+    const permission = await requestNotificationPermission();
     setNotifPermission(permission);
-    if (permission === 'granted') {
-      if ('serviceWorker' in navigator) await navigator.serviceWorker.register('/sw.js');
-      if (reminders.length > 0) scheduleAllReminders(reminders);
-      alert('Notifications enabled');
-    } else if (permission === 'denied') {
-      alert('Notifications are blocked. Please enable them in your browser settings.');
+    if (permission === 'denied') {
+      alert('Notifications are disabled. You can enable them in Settings.');
     }
   };
 
