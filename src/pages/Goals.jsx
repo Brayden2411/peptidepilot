@@ -17,8 +17,9 @@ import GoalStats from '@/components/goals/GoalStats';
 import GoalAIInsights from '@/components/goals/GoalAIInsights';
 import GoalTemplates from '@/components/goals/GoalTemplates';
 import AchievementModal from '@/components/goals/AchievementModal';
-import { GOAL_CATEGORIES } from '@/components/goals/goalConstants';
+import { GOAL_CATEGORIES, SMART_CATEGORIES } from '@/components/goals/goalConstants';
 import { useGoalAutoTracker } from '@/components/goals/useGoalAutoTracker';
+import SmartGoalSuggestions from '@/components/goals/SmartGoalSuggestions';
 
 const emptyGoal = {
   title: '',
