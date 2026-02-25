@@ -103,7 +103,7 @@ export default function CycleSummaryCard({
       <div className="mb-4">
         <div className="flex items-center justify-between text-xs mb-1.5">
           <span className="text-slate-400">{format(startDate, 'MMM d')} → {format(endDate, 'MMM d, yyyy')}</span>
-          <span className="text-white font-semibold">{pct}% Complete</span>
+          <span className="text-white font-semibold">{loggedDoses}/{totalScheduledDoses} doses · {pct}%</span>
         </div>
         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
           <div className={cn('h-full rounded-full transition-all duration-700', color)} style={{ width: `${pct}%` }} />
