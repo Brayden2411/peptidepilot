@@ -45,28 +45,51 @@ export default function GoalTemplates({ isPremium, onClose }) {
     );
   }
 
+  // Group templates by smart category
+  const groupedTemplates = {};
+  GOAL_TEMPLATES.forEach(t => {
+    const catInfo = GOAL_CATEGORIES.find(c => c.id === t.goal_type);
+    const smartCatKey = catInfo?.smartCategory || 'Recovery';
+    if (!groupedTemplates[smartCatKey]) groupedTemplates[smartCatKey] = [];
+    groupedTemplates[smartCatKey].push(t);
+  });
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p className="text-sm text-slate-500">Pick a pre-built goal and customize it.</p>
-      {GOAL_TEMPLATES.map((t, i) => (
-        <div key={i} className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100 hover:border-violet-200 hover:bg-violet-50/50 transition-all">
-          <span className="text-xl shrink-0">
-            {t.goal_type === 'recovery' ? '💪' : t.goal_type === 'sleep' ? '🌙' : t.goal_type === 'consistency' ? '📅' : t.goal_type === 'cycle_completion' ? '🔄' : '🏃'}
-          </span>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-slate-800">{t.title}</p>
-            <p className="text-xs text-slate-400 mt-0.5">
-              {t.target_value} {t.unit_label}
-              {t.linked_peptide && <span className="ml-2 text-violet-500"><Zap className="w-2.5 h-2.5 inline" /> Auto-tracks {t.linked_peptide}</span>}
-            </p>
+      {Object.entries(groupedTemplates).map(([catKey, templates]) => {
+        const smartCat = SMART_CATEGORIES[catKey];
+        if (!smartCat) return null;
+        return (
+          <div key={catKey}>
+            <div className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full mb-2 ${smartCat.bgColor} ${smartCat.textColor}`}>
+              <span>{smartCat.icon}</span> {smartCat.label}
+            </div>
+            <div className="space-y-2">
+              {templates.map((t, i) => {
+                const catInfo = GOAL_CATEGORIES.find(c => c.id === t.goal_type);
+                return (
+                  <div key={i} className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100 hover:border-violet-200 hover:bg-violet-50/50 transition-all">
+                    <span className="text-xl shrink-0">{catInfo?.icon || '🎯'}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-slate-800">{t.title}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {t.target_value} {t.unit_label}
+                        {t.linked_peptide && <span className="ml-2 text-violet-500"><Zap className="w-2.5 h-2.5 inline" /> Auto-tracks {t.linked_peptide}</span>}
+                      </p>
+                    </div>
+                    <Button size="sm" variant="outline" className="rounded-xl text-xs shrink-0"
+                      onClick={() => createMutation.mutate(t)}
+                      disabled={createMutation.isPending}>
+                      Use
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <Button size="sm" variant="outline" className="rounded-xl text-xs shrink-0"
-            onClick={() => createMutation.mutate(t)}
-            disabled={createMutation.isPending}>
-            Use
-          </Button>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
