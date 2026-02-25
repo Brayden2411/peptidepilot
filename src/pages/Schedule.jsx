@@ -395,8 +395,12 @@ export default function Schedule() {
         futureLogs.filter(l => l.date >= today).map(l => base44.entities.PeptideLog.update(l.id, { status: 'canceled' }))
       );
       await base44.entities.PeptideCycle.update(cycle.id, { status: 'ended', ended_at: today });
+      return cycle;
     },
-    onSuccess: () => { invalidateAll(); }
+    onSuccess: async (cycle) => {
+      invalidateAll();
+      await cancelCycleNotifications(cycle.id);
+    }
   });
 
   const pauseCycleMutation = useMutation({
@@ -407,21 +411,39 @@ export default function Schedule() {
         futureLogs.filter(l => l.date >= today).map(l => base44.entities.PeptideLog.update(l.id, { status: 'paused' }))
       );
       await base44.entities.PeptideCycle.update(cycle.id, { status: 'paused', paused_at: today });
+      return cycle;
     },
-    onSuccess: () => { invalidateAll(); }
+    onSuccess: async (cycle) => {
+      invalidateAll();
+      await cancelCycleNotifications(cycle.id);
+    }
   });
 
   const resumeCycleMutation = useMutation({
     mutationFn: async (cycle) => {
       const today = format(new Date(), 'yyyy-MM-dd');
-      // Re-activate paused doses from today onward
       const pausedLogs = await base44.entities.PeptideLog.filter({ cycle_id: cycle.id, status: 'paused' });
-      await Promise.all(
-        pausedLogs.filter(l => l.date >= today).map(l => base44.entities.PeptideLog.update(l.id, { status: 'scheduled' }))
-      );
+      const futurePaused = pausedLogs.filter(l => l.date >= today);
+      await Promise.all(futurePaused.map(l => base44.entities.PeptideLog.update(l.id, { status: 'scheduled' })));
       await base44.entities.PeptideCycle.update(cycle.id, { status: 'active', paused_at: null });
+      return { cycle, futurePaused };
     },
-    onSuccess: () => { invalidateAll(); }
+    onSuccess: async ({ cycle, futurePaused }) => {
+      invalidateAll();
+      // Re-schedule notifications if enabled
+      if (cycle.notifications_enabled !== false && futurePaused.length > 0) {
+        const doses = futurePaused.map(l => ({
+          date: l.date,
+          time: l.time || cycle.time || '08:00',
+          peptide_name: cycle.peptide_name,
+          dosage: cycle.dosage,
+          unit: cycle.unit,
+          cycle_id: cycle.id,
+          status: 'scheduled',
+        }));
+        await scheduleCycleNotifications(cycle.id, doses);
+      }
+    }
   });
 
   const restartCycleMutation = useMutation({
