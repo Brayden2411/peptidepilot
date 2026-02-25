@@ -231,13 +231,11 @@ export default function DayDetailSheet({
   const [editingLog, setEditingLog] = useState(null);
   const [justLogged, setJustLogged] = useState(null);
 
-  // When logs update externally (after a mutation), return to main panel
-  // so the user sees the updated calendar cells immediately
-  const prevLogsLen = React.useRef(logs?.length);
-  React.useEffect(() => {
+  // When logs update externally (after a mutation), clear stale confirm state
+  const prevLogsLen = useRef(logs?.length);
+  useEffect(() => {
     if (logs?.length !== prevLogsLen.current) {
       prevLogsLen.current = logs?.length;
-      if (panel !== 'main') return; // don't interrupt active forms
       setConfirming(null);
     }
   }, [logs]);
