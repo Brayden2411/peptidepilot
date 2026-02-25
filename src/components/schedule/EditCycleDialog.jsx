@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { addWeeks, format, parseISO, addDays } from 'date-fns';
-import { Save, Bell, BellOff } from 'lucide-react';
+import { Save, Bell, BellOff, AlertCircle } from 'lucide-react';
+import { requestNotificationPermission, getNotificationPermission } from './useNotificationScheduler';
 
 function generateDoseDates(startDate, endDate, frequency, customEveryDays = 2) {
   const dates = [];
