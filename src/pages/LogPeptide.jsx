@@ -114,17 +114,57 @@ export default function LogPeptide() {
   }, [recentLogs, templates, isPremium]);
 
   const mutation = useMutation({
-    mutationFn: (data) => base44.entities.PeptideLog.create({
-      ...data,
-      dosage: parseFloat(data.dosage)
-    }),
+    mutationFn: async (data) => {
+      const logData = { ...data, dosage: parseFloat(data.dosage), status: 'logged' };
+      const newLog = await base44.entities.PeptideLog.create(logData);
+
+      // 2. If peptide belongs to an active cycle → mark the matching scheduled dose as logged
+      const runningCycles = activeCycles.filter(c => c.status === 'active' || c.status === 'paused');
+      for (const cycle of runningCycles) {
+        if (cycle.peptide_name?.toLowerCase() === data.peptide_name?.toLowerCase()) {
+          // Find the scheduled PeptideLog for this date/cycle and mark it logged
+          const scheduledLogs = await base44.entities.PeptideLog.filter({
+            cycle_id: cycle.id,
+            date: data.date,
+            status: 'scheduled'
+          });
+          for (const sl of scheduledLogs) {
+            await base44.entities.PeptideLog.update(sl.id, { status: 'logged' });
+            // Cancel the notification for this dose
+            const notif_id = `cycle-${cycle.id}-${sl.date}-${(sl.time || '08:00').replace(':', '')}`;
+            cancelDoseNotification(notif_id);
+          }
+          // Update cycle total_doses_logged counter
+          await base44.entities.PeptideCycle.update(cycle.id, {
+            total_doses_logged: (cycle.total_doses_logged || 0) + 1
+          });
+        }
+      }
+
+      // 3. Update goal progress for linked goals
+      const linkedGoals = userGoals.filter(g =>
+        g.status === 'active' && g.linked_peptide?.toLowerCase() === data.peptide_name?.toLowerCase()
+      );
+      for (const goal of linkedGoals) {
+        const newProgress = (goal.current_value || 0) + 1;
+        const isAchieved = newProgress >= goal.target_value;
+        await base44.entities.UserGoal.update(goal.id, {
+          current_value: newProgress,
+          last_logged_date: data.date,
+          ...(isAchieved && goal.status !== 'achieved' ? { status: 'achieved', achieved_at: data.date } : {})
+        });
+      }
+
+      return newLog;
+    },
     onSuccess: () => {
-      // Invalidate everything that depends on peptide logs
+      // Force full UI refresh across all dependent data
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
       queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
       queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
       queryClient.invalidateQueries({ queryKey: ['userGoals'] });
       queryClient.invalidateQueries({ queryKey: ['goals'] });
+      queryClient.invalidateQueries({ queryKey: ['reminders'] });
       setShowSuccess(true);
       setTimeout(() => navigate(createPageUrl('Home')), 1500);
     }
