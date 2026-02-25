@@ -70,7 +70,9 @@ export default function WellnessCheck() {
       // Invalidate all wellness-related queries so scores, correlations, and insights recalculate immediately
       queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
       queryClient.invalidateQueries({ queryKey: ['goals'] });
+      queryClient.invalidateQueries({ queryKey: ['userGoals'] });
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
       setCheckInOpen(false);
       setShowSuccess(true);
       setFormData(emptyForm);
