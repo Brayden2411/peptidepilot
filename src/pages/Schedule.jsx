@@ -66,7 +66,6 @@ function PremiumGate({ isPremium, children }) {
 export default function Schedule() {
   const queryClient = useQueryClient();
   const { isPremium, isLoading: subLoading } = useSubscription();
-  const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [showDevReset, setShowDevReset] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
