@@ -152,7 +152,7 @@ export default function Schedule() {
       notification_tag: `cycle-schedule-${data.peptide_name}-${Date.now()}`
     }),
     onSuccess: (created) => {
-      queryClient.invalidateQueries({ queryKey: ['reminders'] });
+      invalidateAll();
       if (notifPermission === 'granted') scheduleReminder(created);
       setOpen(false);
       setNewReminder(emptyReminder);
