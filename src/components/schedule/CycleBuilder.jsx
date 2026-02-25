@@ -31,6 +31,7 @@ const fallbackPeptides = [
 const todayStr = format(new Date(), 'yyyy-MM-dd');
 
 const emptyForm = {
+  cycle_name: '',
   peptide_name: '',
   cycle_length_weeks: 6,
   custom_weeks: '',
