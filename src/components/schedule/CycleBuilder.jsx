@@ -223,6 +223,17 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
               Unable to create cycle. Please try again.
             </div>
           )}
+          {/* Cycle Name */}
+          <div className="space-y-1.5">
+            <Label className="text-slate-300 text-sm">Cycle Name (optional)</Label>
+            <Input
+              value={form.cycle_name}
+              onChange={e => setForm(f => ({ ...f, cycle_name: e.target.value }))}
+              placeholder="e.g. Summer Recovery Cycle"
+              className="bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500"
+            />
+          </div>
+
           {/* Peptide */}
           <div className="space-y-1.5">
             <Label className="text-slate-300 text-sm">Peptide</Label>
