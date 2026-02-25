@@ -249,7 +249,7 @@ export default function Schedule() {
     mutationFn: (id) => base44.entities.PeptideLog.delete(id),
     onSuccess: () => {
       invalidateAll();
-      setSelectedDay(null);
+      // Keep sheet open so calendar refreshes in background; user can close manually
     }
   });
 
