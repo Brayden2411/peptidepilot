@@ -195,8 +195,7 @@ export default function Schedule() {
 
   const deleteReminderMutation = useMutation({
     mutationFn: (id) => base44.entities.Reminder.delete(id),
-    onSuccess: (_, id) => {
-      cancelReminder(id);
+    onSuccess: () => {
       invalidateAll();
     }
   });
