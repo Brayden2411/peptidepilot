@@ -212,6 +212,7 @@ export async function scheduleCycleNotifications(cycleId, doses) {
     const record = {
       notif_id,
       cycle_id: cycleId,
+      cycle_name: dose.cycle_name || null,
       peptide_name: dose.peptide_name,
       dosage: dose.dosage,
       unit: dose.unit || 'mcg',
