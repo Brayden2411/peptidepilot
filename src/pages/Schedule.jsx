@@ -186,21 +186,6 @@ export default function Schedule() {
     }
   };
 
-  const createReminderMutation = useMutation({
-    mutationFn: (data) => base44.entities.Reminder.create({
-      ...data,
-      dosage: parseFloat(data.dosage),
-      notification_tag: `cycle-schedule-${data.peptide_name}-${Date.now()}`
-    }),
-    onSuccess: (created) => {
-      invalidateAll();
-      if (notifPermission === 'granted') scheduleReminder(created);
-      setOpen(false);
-      setNewReminder(emptyReminder);
-      setPeptideSearch('');
-    }
-  });
-
   const updateReminderMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Reminder.update(id, data),
     onSuccess: (updated) => {
