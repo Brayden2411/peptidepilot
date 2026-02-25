@@ -691,6 +691,54 @@ export default function Schedule() {
         <PremiumGate isPremium={isPremium}>
           <CycleHistory cycles={cycles} peptideLogs={peptideLogs} />
         </PremiumGate>
+
+        {/* ── DEVELOPER RESET PANEL (admin-only) ── */}
+        {user?.role === 'admin' && (
+          <div className="mt-10 border border-dashed border-red-800/50 rounded-2xl p-4 bg-red-950/10">
+            <button
+              onClick={() => setShowDevReset(v => !v)}
+              className="flex items-center gap-2 text-red-400 text-xs font-mono font-semibold w-full text-left"
+            >
+              <AlertTriangle className="w-3.5 h-3.5" />
+              [DEV] Cycle Schedule Reset
+            </button>
+
+            {showDevReset && (
+              <div className="mt-4 space-y-3">
+                <p className="text-xs text-red-300/70 font-mono">
+                  <strong>resetCycleScheduleData()</strong> — Deletes ALL cycles, doses, and statuses. Does NOT affect wellness, library, profile, or premium data.
+                </p>
+
+                {!resetConfirm ? (
+                  <button
+                    onClick={() => setResetConfirm(true)}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-900/40 border border-red-700/50 text-red-300 text-xs font-mono hover:bg-red-900/60 transition-all"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Run resetCycleScheduleData()
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-red-400 font-mono">Are you sure? This cannot be undone.</span>
+                    <button
+                      onClick={resetCycleScheduleData}
+                      disabled={isResetting}
+                      className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-mono font-bold hover:bg-red-500 disabled:opacity-50 transition-all"
+                    >
+                      {isResetting ? 'Resetting...' : 'Confirm Reset'}
+                    </button>
+                    <button
+                      onClick={() => setResetConfirm(false)}
+                      className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-400 text-xs font-mono hover:bg-slate-700 transition-all"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {selectedDay && (
