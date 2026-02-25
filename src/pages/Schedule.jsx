@@ -711,11 +711,11 @@ export default function Schedule() {
           activeCycles={activeCycles}
           isPremium={isPremium}
           onClose={() => setSelectedDay(null)}
-          onDelete={(id) => deleteLogMutation.mutate(id)}
-          onMarkCompleted={(id) => markCompletedMutation.mutate(id)}
+          onDelete={(id) => deleteLogMutation.mutateAsync(id)}
+          onMarkCompleted={(id) => markCompletedMutation.mutateAsync(id)}
           onQuickLog={(payload) => quickLogMutation.mutateAsync(payload)}
           onEditLog={(id, data) => editLogMutation.mutateAsync({ id, data })}
-          isLogging={quickLogMutation.isPending}
+          isLogging={quickLogMutation.isPending || markCompletedMutation.isPending}
           isSaving={editLogMutation.isPending}
         />
       )}
