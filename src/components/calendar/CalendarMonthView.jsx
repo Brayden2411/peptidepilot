@@ -20,7 +20,9 @@ function getPeptideColor(name, colorMap) {
 }
 
 export default function CalendarMonthView({ currentDate, peptideLogs, reminders, cycles = [], onDayClick, fullscreen = false, isPremium = true }) {
-  const colorMap = React.useRef({}).current;
+  // Use a stable ref but re-derive on each render so new peptides get colors
+  const colorMapRef = React.useRef({});
+  const colorMap = colorMapRef.current;
 
   // Build a map of peptide_name -> notifications_enabled from cycles
   const notifMap = React.useMemo(() => {
