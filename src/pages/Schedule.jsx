@@ -370,9 +370,7 @@ export default function Schedule() {
       await base44.entities.PeptideCycle.delete(cycle.id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-      queryClient.invalidateQueries({ queryKey: ['reminders'] });
+      invalidateAll();
       setSelectedDay(null);
     }
   });
