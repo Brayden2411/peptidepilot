@@ -123,24 +123,41 @@ export default function Schedule() {
     queryClient.invalidateQueries({ queryKey: ['reminders'] });
   };
 
-  // ── DEVELOPER-ONLY: Reset all cycle schedule data ──
+  // ── DEVELOPER-ONLY: resetCycleScheduleData() ──
+  // Deletes ALL cycles + ALL doses (every status). Does NOT touch wellness, library, profile, or premium.
   const resetCycleScheduleData = async () => {
     setIsResetting(true);
     try {
-      // 1. Delete ALL peptide logs (all statuses)
-      const allLogs = await base44.entities.PeptideLog.list('-date', 9999);
-      await Promise.all(allLogs.map(l => base44.entities.PeptideLog.delete(l.id)));
+      // Batch-delete all logs in pages of 500 until none remain
+      let deletedLogs = 0;
+      do {
+        const batch = await base44.entities.PeptideLog.list('-date', 500);
+        if (batch.length === 0) break;
+        await Promise.all(batch.map(l => base44.entities.PeptideLog.delete(l.id)));
+        deletedLogs = batch.length;
+      } while (deletedLogs === 500);
 
-      // 2. Delete ALL cycles
-      const allCycles = await base44.entities.PeptideCycle.list('-start_date', 9999);
-      await Promise.all(allCycles.map(c => base44.entities.PeptideCycle.delete(c.id)));
+      // Batch-delete all cycles in pages of 500 until none remain
+      let deletedCycles = 0;
+      do {
+        const batch = await base44.entities.PeptideCycle.list('-start_date', 500);
+        if (batch.length === 0) break;
+        await Promise.all(batch.map(c => base44.entities.PeptideCycle.delete(c.id)));
+        deletedCycles = batch.length;
+      } while (deletedCycles === 500);
 
-      // 3. Invalidate all queries to force full UI refresh
-      invalidateAll();
+      // Reset all local UI state
       setSelectedDay(null);
       setShowCycleBuilder(false);
       setEditingCycle(null);
       setResetConfirm(false);
+
+      // Force immediate re-fetch of all cycle-related queries (not just invalidate)
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: ['peptideCycles'] }),
+        queryClient.refetchQueries({ queryKey: ['peptideLogs'] }),
+        queryClient.refetchQueries({ queryKey: ['reminders'] }),
+      ]);
     } finally {
       setIsResetting(false);
     }
