@@ -152,21 +152,10 @@ export default function EditCycleDialog({ cycle, open, onClose, onSave, isSaving
           </div>
 
           {/* Notifications toggle */}
-          <div className="flex items-center justify-between bg-slate-800 rounded-xl px-4 py-3">
-            <div className="flex items-center gap-3">
-              {form.notifications_enabled
-                ? <Bell className="w-4 h-4 text-teal-400" />
-                : <BellOff className="w-4 h-4 text-slate-500" />}
-              <div>
-                <p className="text-sm font-medium text-slate-200">Notifications</p>
-                <p className="text-xs text-slate-500">Receive reminders for each scheduled dose.</p>
-              </div>
-            </div>
-            <Switch
-              checked={form.notifications_enabled}
-              onCheckedChange={v => setForm(f => ({ ...f, notifications_enabled: v }))}
-            />
-          </div>
+          <EditNotifToggle
+            enabled={form.notifications_enabled}
+            onChange={v => setForm(f => ({ ...f, notifications_enabled: v }))}
+          />
 
           <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 text-xs text-amber-300">
             Saving will cancel all future scheduled doses and recreate them based on the new settings.
