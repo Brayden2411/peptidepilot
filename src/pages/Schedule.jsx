@@ -74,7 +74,6 @@ export default function Schedule() {
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
   }, []);
-  const [newReminder, setNewReminder] = useState(emptyReminder);
   const [peptideSearch, setPeptideSearch] = useState('');
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission());
   const [calendarDate, setCalendarDate] = useState(new Date());
