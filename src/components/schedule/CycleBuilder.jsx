@@ -40,6 +40,7 @@ const emptyForm = {
   unit: 'mcg',
   time: '08:00',
   notes: '',
+  notifications_enabled: true,
 };
 
 // Pure function: generate all scheduled dose dates for a cycle
