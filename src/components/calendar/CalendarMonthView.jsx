@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays, isSameMonth, isToday } from 'date-fns';
+import { Bell } from 'lucide-react';
 
 const PEPTIDE_COLORS = [
   'bg-teal-500', 'bg-violet-500', 'bg-amber-500', 'bg-rose-500',
