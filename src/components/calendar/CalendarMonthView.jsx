@@ -22,6 +22,13 @@ function getPeptideColor(name, colorMap) {
 export default function CalendarMonthView({ currentDate, peptideLogs, reminders, cycles = [], onDayClick, fullscreen = false, isPremium = true }) {
   const colorMap = React.useRef({}).current;
 
+  // Build a map of peptide_name -> notifications_enabled from cycles
+  const notifMap = React.useMemo(() => {
+    const map = {};
+    (cycles || []).forEach(c => { map[c.peptide_name] = c.notifications_enabled !== false; });
+    return map;
+  }, [cycles]);
+
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(currentDate);
   const calStart = startOfWeek(monthStart, { weekStartsOn: 0 });
