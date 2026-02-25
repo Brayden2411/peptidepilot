@@ -64,6 +64,7 @@ function EditNotifToggle({ enabled, onChange }) {
 
 export default function EditCycleDialog({ cycle, open, onClose, onSave, isSaving }) {
   const [form, setForm] = useState({
+    cycle_name: '',
     peptide_name: '',
     start_date: '',
     cycle_length_weeks: 4,
@@ -79,6 +80,7 @@ export default function EditCycleDialog({ cycle, open, onClose, onSave, isSaving
   useEffect(() => {
     if (cycle) {
       setForm({
+        cycle_name: cycle.cycle_name || '',
         peptide_name: cycle.peptide_name || '',
         start_date: cycle.start_date || '',
         cycle_length_weeks: cycle.cycle_length_weeks || 4,
