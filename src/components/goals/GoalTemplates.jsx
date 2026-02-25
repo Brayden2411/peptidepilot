@@ -5,7 +5,7 @@ import { Crown, Lock, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { GOAL_TEMPLATES } from './goalConstants';
+import { GOAL_TEMPLATES, GOAL_CATEGORIES, SMART_CATEGORIES } from './goalConstants';
 
 export default function GoalTemplates({ isPremium, onClose }) {
   const queryClient = useQueryClient();
