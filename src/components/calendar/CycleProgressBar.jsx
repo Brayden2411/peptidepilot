@@ -1,51 +1,66 @@
 import React from 'react';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isToday } from 'date-fns';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
-export default function CycleProgressBar({ reminders, peptideLogs }) {
-  const today = new Date();
-  const monthStart = startOfMonth(today);
-  const daysElapsed = eachDayOfInterval({ start: monthStart, end: today });
-  const totalDaysInMonth = endOfMonth(today).getDate();
+export default function CycleProgressBar({ cycles = [], peptideLogs = [] }) {
+  const activeCycles = cycles.filter(c => c.status === 'active' || c.status === 'paused');
 
-  // Count how many scheduled doses occurred in elapsed days
-  const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const activeReminders = reminders.filter(r => r.is_active);
+  if (activeCycles.length === 0) return null;
 
-  let scheduledCount = 0;
-  daysElapsed.forEach(d => {
-    const dow = DOW[d.getDay()];
-    activeReminders.forEach(r => {
-      const days = r.days?.length ? r.days : DOW;
-      if (days.includes(dow)) scheduledCount++;
-    });
-  });
+  // Aggregate across all active cycles
+  const totalScheduled = activeCycles.reduce((sum, cycle) => {
+    const logs = peptideLogs.filter(l => l.cycle_id === cycle.id && l.status !== 'canceled');
+    return sum + logs.length;
+  }, 0);
 
-  // Count actual logs this month
-  const monthKey = format(today, 'yyyy-MM');
-  const loggedCount = peptideLogs.filter(l => l.date?.startsWith(monthKey)).length;
+  const totalLogged = activeCycles.reduce((sum, cycle) => {
+    const logs = peptideLogs.filter(l => l.cycle_id === cycle.id && l.status === 'logged');
+    return sum + logs.length;
+  }, 0);
 
-  const pct = scheduledCount === 0 ? 0 : Math.min(100, Math.round((loggedCount / scheduledCount) * 100));
+  const pct = totalScheduled === 0 ? 0 : Math.min(100, Math.round((totalLogged / totalScheduled) * 100));
   const color = pct >= 80 ? 'bg-teal-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
   const label = pct >= 80 ? 'Great consistency!' : pct >= 50 ? 'Keep it up' : 'Falling behind';
-
-  if (activeReminders.length === 0) return null;
 
   return (
     <div className="mb-5">
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-xs font-semibold text-slate-400">Cycle Progress — {format(today, 'MMMM')}</span>
+        <span className="text-xs font-semibold text-slate-400">
+          Overall Progress · {activeCycles.length} cycle{activeCycles.length > 1 ? 's' : ''}
+        </span>
         <span className="text-xs font-bold text-white">{pct}% <span className="text-slate-500 font-normal">· {label}</span></span>
       </div>
       <div className="h-2.5 bg-slate-800 rounded-full overflow-hidden">
-        <div
-          className={`h-full rounded-full transition-all duration-700 ${color}`}
-          style={{ width: `${pct}%` }}
-        />
+        <div className={cn('h-full rounded-full transition-all duration-700', color)} style={{ width: `${pct}%` }} />
       </div>
       <div className="flex justify-between mt-1">
-        <span className="text-[10px] text-slate-600">{loggedCount} doses logged</span>
-        <span className="text-[10px] text-slate-600">{scheduledCount} scheduled so far</span>
+        <span className="text-[10px] text-slate-600">{totalLogged} doses logged</span>
+        <span className="text-[10px] text-slate-600">{totalScheduled} total scheduled</span>
       </div>
+
+      {/* Per-cycle breakdown if multiple */}
+      {activeCycles.length > 1 && (
+        <div className="mt-2 space-y-1.5">
+          {activeCycles.map(cycle => {
+            const logs = peptideLogs.filter(l => l.cycle_id === cycle.id && l.status !== 'canceled');
+            const logged = peptideLogs.filter(l => l.cycle_id === cycle.id && l.status === 'logged').length;
+            const total = logs.length;
+            const p = total === 0 ? 0 : Math.round((logged / total) * 100);
+            const c = p >= 80 ? 'bg-teal-500' : p >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+            return (
+              <div key={cycle.id}>
+                <div className="flex items-center justify-between mb-0.5">
+                  <span className="text-[10px] text-slate-400">{cycle.peptide_name}</span>
+                  <span className="text-[10px] text-white">{logged}/{total} · {p}%</span>
+                </div>
+                <div className="h-1 bg-slate-800 rounded-full overflow-hidden">
+                  <div className={cn('h-full rounded-full transition-all', c)} style={{ width: `${p}%` }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
