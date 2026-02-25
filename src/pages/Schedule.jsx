@@ -124,27 +124,26 @@ export default function Schedule() {
   };
 
   // ── DEVELOPER-ONLY: resetCycleScheduleData() ──
-  // Deletes ALL cycles + ALL doses (every status). Does NOT touch wellness, library, profile, or premium.
+  // Deletes ALL cycles + ALL doses sequentially to avoid rate limits.
   const resetCycleScheduleData = async () => {
     setIsResetting(true);
     try {
-      // Batch-delete all logs in pages of 500 until none remain
-      let deletedLogs = 0;
-      do {
-        const batch = await base44.entities.PeptideLog.list('-date', 500);
-        if (batch.length === 0) break;
-        await Promise.all(batch.map(l => base44.entities.PeptideLog.delete(l.id)));
-        deletedLogs = batch.length;
-      } while (deletedLogs === 500);
+      // Delete logs one-at-a-time in small sequential chunks to stay under rate limit
+      const deleteSequentially = async (items, deleteFn, chunkSize = 5) => {
+        for (let i = 0; i < items.length; i += chunkSize) {
+          const chunk = items.slice(i, i + chunkSize);
+          await Promise.all(chunk.map(item => deleteFn(item.id)));
+          if (i + chunkSize < items.length) {
+            await new Promise(r => setTimeout(r, 300)); // small pause between chunks
+          }
+        }
+      };
 
-      // Batch-delete all cycles in pages of 500 until none remain
-      let deletedCycles = 0;
-      do {
-        const batch = await base44.entities.PeptideCycle.list('-start_date', 500);
-        if (batch.length === 0) break;
-        await Promise.all(batch.map(c => base44.entities.PeptideCycle.delete(c.id)));
-        deletedCycles = batch.length;
-      } while (deletedCycles === 500);
+      const allLogs = await base44.entities.PeptideLog.list('-date', 2000);
+      await deleteSequentially(allLogs, (id) => base44.entities.PeptideLog.delete(id));
+
+      const allCycles = await base44.entities.PeptideCycle.list('-start_date', 500);
+      await deleteSequentially(allCycles, (id) => base44.entities.PeptideCycle.delete(id));
 
       // Reset all local UI state
       setSelectedDay(null);
@@ -152,7 +151,7 @@ export default function Schedule() {
       setEditingCycle(null);
       setResetConfirm(false);
 
-      // Force immediate re-fetch of all cycle-related queries (not just invalidate)
+      // Force full re-fetch
       await Promise.all([
         queryClient.refetchQueries({ queryKey: ['peptideCycles'] }),
         queryClient.refetchQueries({ queryKey: ['peptideLogs'] }),
