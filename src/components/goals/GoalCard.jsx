@@ -2,15 +2,29 @@ import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { format } from 'date-fns';
-import { Pause, Play, Trash2, Check, Zap, Award, ChevronDown, ChevronUp, Lock, Crown, Plus } from 'lucide-react';
+import { Pause, Play, Trash2, Check, Zap, Award, ChevronDown, ChevronUp, Lock, Crown, Plus, Calendar, Pill, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { GOAL_CATEGORIES } from './goalConstants';
+import { GOAL_CATEGORIES, GOAL_PEPTIDE_MAP, SMART_CATEGORIES } from './goalConstants';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
+
+const SUGGESTED_ACTIONS = {
+  recovery: ['Log BPC-157 dose', 'Track recovery score', 'Note inflammation levels'],
+  performance: ['Log workout peptide', 'Track strength metrics', 'Note energy output'],
+  sleep: ['Log DSIP/Epithalon dose', 'Rate sleep quality', 'Track sleep hours'],
+  mood: ['Log Selank/Semax', 'Rate mood score', 'Track stress levels'],
+  energy: ['Log morning peptide', 'Track energy level', 'Note fatigue'],
+  focus: ['Log Semax dose', 'Rate focus score', 'Track cognitive clarity'],
+  body_composition: ['Log protocol dose', 'Track body metrics', 'Note composition changes'],
+  weight: ['Log semaglutide dose', 'Track weight', 'Note appetite changes'],
+  consistency: ['Log today\'s dose', 'Build your streak', 'Check cycle schedule'],
+  cycle_completion: ['Log next scheduled dose', 'Check cycle progress', 'Mark dose complete'],
+  education: ['Read peptide research', 'Log a new peptide', 'Browse peptide library']
+};
 
 export default function GoalCard({ goal, trackedData, onAchieve, isPremium = false, quickLogTemplates = [] }) {
   const queryClient = useQueryClient();
@@ -19,6 +33,9 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   const categoryInfo = GOAL_CATEGORIES.find(c => c.id === goal.goal_type) || GOAL_CATEGORIES[0];
+  const smartCat = categoryInfo?.smartCategory ? SMART_CATEGORIES[categoryInfo.smartCategory] : null;
+  const supportingPeptides = GOAL_PEPTIDE_MAP[goal.goal_type] || [];
+  const suggestedActions = SUGGESTED_ACTIONS[goal.goal_type] || [];
 
   const {
     displayProgress = goal.current_value || 0,
@@ -35,7 +52,6 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
   const completedMilestones = milestones.filter(m => m.completed).length;
   const nextMilestone = milestones.find(m => !m.completed);
 
-  // Milestone thresholds: auto 25/50/75/100 if none set
   const displayMilestones = milestones.length > 0 ? milestones : [25, 50, 75, 100].map(pct => ({
     label: `${pct}%`,
     value: Math.round(goal.target_value * pct / 100),
@@ -73,12 +89,10 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
     onAchieve && onAchieve(goal);
   };
 
-  // Find matching quick log template for this goal's linked peptide
   const linkedTemplate = goal.linked_peptide
     ? quickLogTemplates.find(t => t.peptide_name?.trim().toLowerCase() === goal.linked_peptide?.trim().toLowerCase())
     : null;
 
-  // Quick Log for linked peptide
   const handleQuickLog = async () => {
     if (!isPremium) { setUpgradeOpen(true); return; }
     if (!goal.linked_peptide) return;
@@ -94,15 +108,17 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
       time: format(now, 'HH:mm'),
       notes: `Quick log from goal: ${goal.title || categoryInfo.label}`
     });
+    // Also create a calendar entry (PeptideLog serves as calendar entry)
     queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
     queryClient.refetchQueries({ queryKey: ['peptideLogs'] });
     setQuickLogging(false);
 
-    // Smart progress toast
     const newProgress = displayProgress + 1;
     const pct = goal.target_value > 0 ? Math.round((newProgress / goal.target_value) * 100) : 0;
     if (pct >= 100) {
+      confetti({ particleCount: 150, spread: 80, origin: { y: 0.55 } });
       toast.success('🏆 Goal complete! Amazing work!');
+      handleMarkAchieved();
     } else if (streak >= 6) {
       toast.success(`🔥 ${streak + 1}-day streak! Keep going!`);
     } else if (pct >= 75) {
@@ -114,8 +130,16 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
     }
   };
 
+  // Progress bar color by smart category
+  const progressBarColor = isComplete
+    ? 'bg-emerald-500'
+    : smartCat?.id === 'Recovery' ? 'bg-emerald-500'
+    : smartCat?.id === 'Performance' ? 'bg-blue-500'
+    : smartCat?.id === 'Cognitive' ? 'bg-violet-500'
+    : smartCat?.id === 'Longevity' ? 'bg-amber-500'
+    : 'bg-slate-300';
+
   const priorityColor = { high: 'bg-red-100 text-red-600', medium: 'bg-amber-100 text-amber-600', low: 'bg-slate-100 text-slate-500' };
-  const progressColor = isComplete ? 'bg-emerald-500' : progress >= 75 ? 'bg-violet-500' : progress >= 50 ? 'bg-blue-500' : 'bg-slate-300';
 
   return (
     <div className={cn(
@@ -124,6 +148,13 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
       goal.status === 'paused' && 'opacity-60'
     )}>
       <div className="p-5 pb-3">
+        {/* Smart category badge */}
+        {smartCat && (
+          <div className={cn('inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full mb-2', smartCat.bgColor, smartCat.textColor)}>
+            <span>{smartCat.icon}</span> {smartCat.label}
+          </div>
+        )}
+
         {/* Title row */}
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -133,7 +164,6 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
                 {goal.title || categoryInfo.label}
               </h3>
               <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                <span className="text-xs text-slate-400">{goal.category || categoryInfo.category}</span>
                 <span className={cn("text-xs font-medium px-1.5 py-0.5 rounded-full", priorityColor[goal.priority] || priorityColor.medium)}>
                   {goal.priority}
                 </span>
@@ -174,7 +204,7 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
             <span className="font-semibold text-slate-800">{displayProgress} / {goal.target_value} {goal.unit_label || 'days'}</span>
           </div>
           <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div className={cn("h-full rounded-full transition-all duration-700", progressColor)} style={{ width: `${progress}%` }} />
+            <div className={cn("h-full rounded-full transition-all duration-700", progressBarColor)} style={{ width: `${progress}%` }} />
           </div>
           <div className="flex justify-between text-xs text-slate-400">
             <span>{Math.round(progress)}% complete</span>
@@ -213,11 +243,18 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
             </div>
           )}
         </div>
+
+        {/* Last logged */}
+        {goal.last_logged_date && (
+          <p className="text-[10px] text-slate-400 mt-2">
+            Last logged: {format(new Date(goal.last_logged_date + 'T00:00:00'), 'MMM d, yyyy')}
+          </p>
+        )}
       </div>
 
       {/* Action bar */}
       {goal.status === 'active' && (
-        <div className="px-5 pb-4">
+        <div className="px-5 pb-3">
           {goal.linked_peptide ? (
             <div className="flex gap-2">
               <div className="flex-1 bg-violet-50 rounded-xl px-3 py-2 text-xs text-violet-600 font-medium truncate">
@@ -238,7 +275,7 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
               ) : (
                 <Button
                   size="sm"
-                  className="rounded-xl bg-slate-100 text-slate-400 text-xs gap-1 shrink-0 relative overflow-hidden"
+                  className="rounded-xl bg-slate-100 text-slate-400 text-xs gap-1 shrink-0"
                   onClick={() => setUpgradeOpen(true)}
                 >
                   <Lock className="w-3 h-3" />
@@ -263,12 +300,86 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
 
       {/* Achieved badge */}
       {goal.status === 'achieved' && (
-        <div className="px-5 pb-4">
+        <div className="px-5 pb-3">
           <div className="flex items-center gap-2 bg-emerald-100 rounded-xl px-3 py-2">
             <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
             <span className="text-xs font-medium text-emerald-700">
-              Achieved! {goal.achieved_at && new Date(goal.achieved_at).toLocaleDateString()}
+              Achieved! {goal.achieved_at && format(new Date(goal.achieved_at + 'T00:00:00'), 'MMM d, yyyy')}
             </span>
+          </div>
+        </div>
+      )}
+
+      {/* Expand: Peptides + Actions + Calendar + Milestones */}
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="w-full flex items-center justify-center gap-1 py-2 text-xs text-slate-400 hover:text-slate-600 border-t border-slate-100 transition-colors"
+      >
+        {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+        {expanded ? 'Less' : `Details · ${displayMilestones.filter(m => m.completed).length}/${displayMilestones.length} milestones`}
+      </button>
+
+      {expanded && (
+        <div className="px-5 pb-4 space-y-4 border-t border-slate-50 pt-3">
+          {/* Supporting peptides */}
+          {supportingPeptides.length > 0 && (
+            <div>
+              <p className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1">
+                <Pill className="w-3 h-3" /> Supporting peptides (educational)
+              </p>
+              <div className="flex flex-wrap gap-1">
+                {supportingPeptides.slice(0, 4).map(p => (
+                  <span key={p} className={cn('text-[10px] px-2 py-0.5 rounded-full border font-medium',
+                    goal.linked_peptide?.toLowerCase() === p.toLowerCase()
+                      ? 'bg-violet-100 text-violet-700 border-violet-200'
+                      : 'bg-slate-50 text-slate-600 border-slate-200'
+                  )}>
+                    {p}
+                    {goal.linked_peptide?.toLowerCase() === p.toLowerCase() && ' ✓'}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Suggested actions */}
+          {suggestedActions.length > 0 && (
+            <div>
+              <p className="text-xs font-medium text-slate-600 mb-1.5 flex items-center gap-1">
+                <ArrowRight className="w-3 h-3" /> Suggested next actions
+              </p>
+              <div className="space-y-1">
+                {suggestedActions.slice(0, 3).map((action, i) => (
+                  <div key={i} className="flex items-center gap-2 text-xs text-slate-500">
+                    <div className="w-1 h-1 rounded-full bg-slate-300 shrink-0" />
+                    {action}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Calendar link */}
+          <Link to={createPageUrl('CycleCalendar')} className="flex items-center gap-2 text-xs text-violet-600 hover:text-violet-800 transition-colors">
+            <Calendar className="w-3 h-3" />
+            View in calendar
+          </Link>
+
+          {/* Milestones */}
+          <div>
+            <p className="text-xs font-medium text-slate-600 mb-1.5">Milestones</p>
+            <div className="space-y-1.5">
+              {displayMilestones.map((m, i) => (
+                <div key={i} className={cn("flex items-center gap-2 text-xs", m.completed ? 'text-emerald-600' : 'text-slate-400')}>
+                  <div className={cn("w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
+                    m.completed ? 'bg-emerald-500 border-emerald-500' : 'border-slate-300')}>
+                    {m.completed && <Check className="w-2.5 h-2.5 text-white" />}
+                  </div>
+                  <span className="flex-1">{m.label}</span>
+                  <span className="font-medium">{m.value} {goal.unit_label || 'days'}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -299,29 +410,6 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
           </div>
         </DialogContent>
       </Dialog>
-
-      {/* Milestones toggle */}
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-center gap-1 py-2 text-xs text-slate-400 hover:text-slate-600 border-t border-slate-100 transition-colors"
-      >
-        {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-        {displayMilestones.filter(m => m.completed).length}/{displayMilestones.length} milestones
-      </button>
-      {expanded && (
-        <div className="px-5 pb-4 space-y-2">
-          {displayMilestones.map((m, i) => (
-            <div key={i} className={cn("flex items-center gap-2 text-xs", m.completed ? 'text-emerald-600' : 'text-slate-400')}>
-              <div className={cn("w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
-                m.completed ? 'bg-emerald-500 border-emerald-500' : 'border-slate-300')}>
-                {m.completed && <Check className="w-2.5 h-2.5 text-white" />}
-              </div>
-              <span className="flex-1">{m.label}</span>
-              <span className="font-medium">{m.value} {goal.unit_label || 'days'}</span>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
