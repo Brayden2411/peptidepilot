@@ -513,6 +513,7 @@ export default function Schedule() {
               currentDate={calendarDate}
               peptideLogs={peptideLogs}
               reminders={reminders}
+              cycles={cycles}
               onDayClick={(date, logs, scheduledReminders) => setSelectedDay({ date, logs, scheduledReminders })}
               isPremium={isPremium}
             />
