@@ -40,11 +40,17 @@ export default function CycleCalendar() {
     refetchInterval: 5000,
   });
 
-  const { data: activeCycles } = useQuery({
+  const { data: cycles } = useQuery({
     queryKey: ['peptideCycles'],
-    queryFn: () => base44.entities.PeptideCycle.filter({ status: 'active' }),
+    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 50),
     initialData: [],
+    refetchInterval: 5000,
   });
+
+  const activeCycles = React.useMemo(
+    () => cycles.filter(c => c.status === 'active' || c.status === 'paused'),
+    [cycles]
+  );
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.PeptideLog.delete(id),
@@ -206,7 +212,7 @@ export default function CycleCalendar() {
         </div>
 
         {/* Cycle Progress */}
-        <CycleProgressBar reminders={reminders} peptideLogs={peptideLogs} />
+        <CycleProgressBar cycles={cycles} peptideLogs={peptideLogs} />
 
         {/* Controls row */}
         <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
