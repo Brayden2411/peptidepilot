@@ -129,10 +129,13 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                       return (
                         <div key={li} className="flex items-center gap-0.5 w-full">
                           <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotColor)} />
-                          <div className="flex flex-col min-w-0">
+                          <div className="flex flex-col min-w-0 flex-1">
                             <span className="text-[8px] text-slate-300 truncate leading-none">{log.peptide_name}</span>
                             <span className={cn('text-[7px] font-bold leading-none', statusColor)}>{statusText}</span>
                           </div>
+                          {notifMap[log.peptide_name] && (
+                            <Bell className="w-2 h-2 text-teal-400 shrink-0" />
+                          )}
                         </div>
                       );
                     })}
