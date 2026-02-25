@@ -106,10 +106,12 @@ export default function LogPeptide() {
       dosage: parseFloat(data.dosage)
     }),
     onSuccess: () => {
-      // Invalidate ALL peptideLog queries (covers Goals tracker, Home, etc.)
+      // Invalidate everything that depends on peptide logs
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.refetchQueries({ queryKey: ['peptideLogs'] });
-      console.log('[LogPeptide] PeptideLog created — invalidated peptideLogs cache');
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+      queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
+      queryClient.invalidateQueries({ queryKey: ['userGoals'] });
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
       setShowSuccess(true);
       setTimeout(() => navigate(createPageUrl('Home')), 1500);
     }
