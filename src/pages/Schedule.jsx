@@ -450,20 +450,16 @@ export default function Schedule() {
         </Link>
 
         {/* Header */}
-        <div className="flex items-start justify-between mb-6 flex-wrap gap-3">
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-teal-500/20">
-                <Bell className="w-5 h-5 text-white" />
-              </div>
-              <h1 className="text-2xl font-bold text-white">Cycle Schedule</h1>
+        <div className="mb-6">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-teal-500/20">
+              <Bell className="w-5 h-5 text-white" />
             </div>
-            <p className="text-slate-400 text-sm ml-[52px]">
-              Build, track, and manage your peptide cycles.
-            </p>
+            <h1 className="text-2xl font-bold text-white">Cycle Schedule</h1>
           </div>
-
-
+          <p className="text-slate-400 text-sm ml-[52px]">
+            Build, track, and manage your peptide cycles.
+          </p>
         </div>
 
         {/* ── CYCLE CALENDAR (First for premium, blurred for non-premium) ── */}
