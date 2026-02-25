@@ -341,6 +341,7 @@ export default function Schedule() {
           date,
           time: formData.time || '08:00',
           peptide_name: formData.peptide_name,
+          cycle_name: formData.cycle_name || formData.peptide_name,
           dosage: formData.dosage,
           unit: formData.unit,
           cycle_id: cycle.id,
