@@ -259,16 +259,16 @@ export default function Schedule() {
       }
       return cycle;
     },
-    onSuccess: async (cycle, variables) => {
+    onSuccess: async (cycle, cycleData) => {
       invalidateAll();
       // Schedule per-dose notifications if enabled
-      if (variables.notifications_enabled && variables.doseDates?.length > 0) {
-        const doses = variables.doseDates.map(date => ({
+      if (cycleData.notifications_enabled && cycleData.doseDates?.length > 0) {
+        const doses = cycleData.doseDates.map(date => ({
           date,
-          time: variables.time || '08:00',
-          peptide_name: variables.peptide_name,
-          dosage: variables.dosage,
-          unit: variables.unit,
+          time: cycleData.time || '08:00',
+          peptide_name: cycleData.peptide_name,
+          dosage: cycleData.dosage,
+          unit: cycleData.unit,
           cycle_id: cycle.id,
           status: 'scheduled',
         }));
