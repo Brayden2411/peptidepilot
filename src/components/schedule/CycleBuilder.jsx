@@ -295,21 +295,10 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
           </div>
 
           {/* Notifications toggle */}
-          <div className="flex items-center justify-between bg-slate-800 rounded-xl px-4 py-3">
-            <div className="flex items-center gap-3">
-              {form.notifications_enabled
-                ? <Bell className="w-4 h-4 text-teal-400" />
-                : <BellOff className="w-4 h-4 text-slate-500" />}
-              <div>
-                <p className="text-sm font-medium text-slate-200">Notifications</p>
-                <p className="text-xs text-slate-500">Receive reminders for each scheduled dose.</p>
-              </div>
-            </div>
-            <Switch
-              checked={form.notifications_enabled}
-              onCheckedChange={v => setForm(f => ({ ...f, notifications_enabled: v }))}
-            />
-          </div>
+          <NotificationToggle
+            enabled={form.notifications_enabled}
+            onChange={v => setForm(f => ({ ...f, notifications_enabled: v }))}
+          />
 
           <Button type="submit" disabled={!isFormValid}
             className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 font-medium">
