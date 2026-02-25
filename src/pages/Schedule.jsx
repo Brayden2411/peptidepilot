@@ -388,7 +388,7 @@ export default function Schedule() {
     }
   });
 
-  const activeCycles = React.useMemo(() => cycles.filter(c => c.status === 'active'), [cycles]);
+  const activeCycles = React.useMemo(() => cycles.filter(c => c.status === 'active' || c.status === 'paused'), [cycles]);
 
   const toggleDay = (day) => {
     setNewReminder(prev => ({
