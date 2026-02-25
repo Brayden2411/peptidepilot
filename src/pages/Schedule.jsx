@@ -173,7 +173,7 @@ export default function Schedule() {
     mutationFn: (id) => base44.entities.Reminder.delete(id),
     onSuccess: (_, id) => {
       cancelReminder(id);
-      queryClient.invalidateQueries({ queryKey: ['reminders'] });
+      invalidateAll();
     }
   });
 
