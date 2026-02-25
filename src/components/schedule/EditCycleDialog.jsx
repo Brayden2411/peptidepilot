@@ -114,6 +114,13 @@ export default function EditCycleDialog({ cycle, open, onClose, onSave, isSaving
         </DialogHeader>
         <div className="space-y-4 pt-2">
           <div className="space-y-1">
+            <Label className="text-slate-300 text-xs">Cycle Name (optional)</Label>
+            <Input value={form.cycle_name} onChange={e => setForm(f => ({ ...f, cycle_name: e.target.value }))}
+              placeholder="e.g. Summer Recovery Cycle"
+              className="bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-600" />
+          </div>
+
+          <div className="space-y-1">
             <Label className="text-slate-300 text-xs">Peptide</Label>
             <Input value={form.peptide_name} onChange={e => setForm(f => ({ ...f, peptide_name: e.target.value }))}
               className="bg-slate-800 border-slate-700 text-white rounded-xl" />
