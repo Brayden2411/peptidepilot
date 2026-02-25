@@ -56,10 +56,11 @@ export default function CalendarWeekView({ currentDate, peptideLogs, reminders, 
           const isPast = d < new Date(new Date().setHours(0,0,0,0));
           const isMissed = isPast && scheduled.length > 0 && logs.length === 0;
 
+          const visibleLogs = logs.filter(l => l.status !== 'canceled');
           return (
             <button
               key={i}
-              onClick={() => onDayClick(d, logs, scheduled)}
+              onClick={() => onDayClick(d, visibleLogs, scheduled)}
               className={cn(
                 'flex flex-col rounded-2xl p-2 transition-all text-left min-h-[140px] md:min-h-[180px]',
                 isToday(d) ? 'bg-teal-950/60 ring-2 ring-teal-500' : 'bg-slate-900 hover:bg-slate-800',
