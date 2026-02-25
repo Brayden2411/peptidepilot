@@ -537,7 +537,7 @@ export default function Schedule() {
                 </Link>
               </div>
             </div>
-            <CycleProgressBar reminders={reminders} peptideLogs={peptideLogs} />
+            <CycleProgressBar cycles={cycles} peptideLogs={peptideLogs} />
             <CalendarMonthView
               currentDate={calendarDate}
               peptideLogs={peptideLogs}

@@ -102,30 +102,36 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                     {format(d, 'd')}
                   </span>
 
-                  {/* Dose dots — all visible statuses */}
-                  <div className="flex flex-wrap justify-center gap-0.5 max-w-full">
-                    {loggedDoses.slice(0, 2).map((log, li) => (
-                      <div key={`l${li}`} className={cn('w-2 h-2 rounded-full', getPeptideColor(log.peptide_name, colorMap))} title={`${log.peptide_name} (logged)`} />
-                    ))}
-                    {scheduledDoses.filter(l => !isPast).slice(0, 2).map((log, li) => (
-                      <div key={`s${li}`} className="w-2 h-2 rounded-full bg-amber-400 opacity-80" title={`${log.peptide_name} (scheduled)`} />
-                    ))}
-                    {missedDoses.slice(0, 1).map((log, li) => (
-                      <div key={`m${li}`} className="w-2 h-2 rounded-full bg-red-500" title={`${log.peptide_name} (missed)`} />
-                    ))}
-                    {visibleLogs.length > 3 && <span className="text-[9px] text-slate-400">+{visibleLogs.length - 3}</span>}
+                  {/* Per-dose rows: name + status */}
+                  <div className="w-full space-y-0.5">
+                    {visibleLogs.slice(0, 3).map((log, li) => {
+                      const effectiveStatus = (log.status === 'scheduled' && isPast) ? 'missed' : log.status;
+                      const dotColor = effectiveStatus === 'logged' ? getPeptideColor(log.peptide_name, colorMap)
+                        : effectiveStatus === 'missed' ? 'bg-red-500'
+                        : effectiveStatus === 'paused' ? 'bg-slate-500'
+                        : 'bg-amber-400';
+                      const statusColor = effectiveStatus === 'logged' ? 'text-emerald-400'
+                        : effectiveStatus === 'missed' ? 'text-red-400'
+                        : effectiveStatus === 'paused' ? 'text-slate-400'
+                        : 'text-amber-400';
+                      const statusText = effectiveStatus === 'logged' ? 'Logged'
+                        : effectiveStatus === 'missed' ? 'Missed'
+                        : effectiveStatus === 'paused' ? 'Paused'
+                        : 'Pending';
+                      return (
+                        <div key={li} className="flex items-center gap-0.5 w-full">
+                          <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotColor)} />
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-[8px] text-slate-300 truncate leading-none">{log.peptide_name}</span>
+                            <span className={cn('text-[7px] font-bold leading-none', statusColor)}>{statusText}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {visibleLogs.length > 3 && (
+                      <span className="text-[8px] text-slate-500">+{visibleLogs.length - 3}</span>
+                    )}
                   </div>
-
-                  {/* Status badge */}
-                  {inMonth && (
-                    <>
-                      {allLogged && <span className="mt-0.5 text-[8px] font-bold text-emerald-400 leading-none">✓ Logged</span>}
-                      {hasMissed && isPremium && <span className="mt-0.5 text-[8px] font-bold text-red-400 leading-none">Missed</span>}
-                      {hasPending && isPremium && <span className="mt-0.5 text-[8px] font-bold text-amber-400 leading-none">Pending</span>}
-                      {hasPending && !isPremium && <span className="mt-0.5 text-[8px] font-bold text-slate-600 leading-none blur-[2px]">Pending</span>}
-                      {hasPaused && <span className="mt-0.5 text-[8px] font-bold text-slate-400 leading-none">⏸ Paused</span>}
-                    </>
-                  )}
 
                   {/* Corner dot indicators */}
                   {inMonth && hasMissed && <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-red-500" />}
