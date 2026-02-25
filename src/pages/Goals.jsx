@@ -75,6 +75,14 @@ export default function Goals() {
     initialData: []
   });
 
+  const { data: cycles } = useQuery({
+    queryKey: ['peptideCycles'],
+    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 100),
+    initialData: [],
+    staleTime: 0,
+    refetchOnMount: true
+  });
+
   const { data: quickLogTemplates } = useQuery({
     queryKey: ['quickLogTemplates'],
     queryFn: () => base44.entities.QuickLogTemplate.list(),
