@@ -74,6 +74,18 @@ export default function LogPeptide() {
     initialData: []
   });
 
+  const { data: activeCycles } = useQuery({
+    queryKey: ['peptideCycles'],
+    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 100),
+    initialData: []
+  });
+
+  const { data: userGoals } = useQuery({
+    queryKey: ['userGoals'],
+    queryFn: () => base44.entities.UserGoal.list(),
+    initialData: []
+  });
+
   const { data: templates } = useQuery({
     queryKey: ['quickLogTemplates'],
     queryFn: () => base44.entities.QuickLogTemplate.list(),
