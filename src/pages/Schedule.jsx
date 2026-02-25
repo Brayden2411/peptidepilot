@@ -108,6 +108,13 @@ export default function Schedule() {
     refetchInterval: 5000,
   });
 
+  // Single helper — every mutation that touches cycles or logs must call this
+  const invalidateAll = () => {
+    queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+    queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+    queryClient.invalidateQueries({ queryKey: ['reminders'] });
+  };
+
   const allPeptideNames = React.useMemo(() => {
     const fromLibrary = libraryPeptides.map(p => ({ id: p.id, name: p.name }));
     const fromFallback = fallbackPeptides
