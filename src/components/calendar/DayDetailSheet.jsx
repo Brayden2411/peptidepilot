@@ -264,9 +264,14 @@ export default function DayDetailSheet({
 
   // Mark an existing scheduled/missed log as logged (update status in place)
   const handleLogExisting = async (log) => {
-    await onEditLog?.(log.id, { status: 'logged' });
+    await onMarkCompleted?.(log.id);
     setJustLogged(log.peptide_name);
     setTimeout(() => setJustLogged(null), 3000);
+  };
+
+  const handleDelete = async (id) => {
+    await onDelete?.(id);
+    setConfirming(null);
   };
 
   const handleEdit = (log) => {
