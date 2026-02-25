@@ -36,8 +36,20 @@ export function useGoalAutoTracker({ goals, peptideLogs, reminders, wellnessLogs
 
       // ── Consistency goal: count any-peptide log days ────────────────────
       if (goal.goal_type === 'consistency' && !goal.linked_peptide && peptideLogs?.length) {
-        displayProgress = new Set(peptideLogs.map(l => l.date)).size;
-        console.log(`[GoalTracker] Consistency goal "${goal.title || goal.goal_type}" → ${displayProgress} unique log days`);
+        displayProgress = new Set(peptideLogs.filter(l => l.status === 'logged' || !l.cycle_id).map(l => l.date)).size;
+      }
+
+      // ── Sleep goal: count wellness log days with sleep_quality logged ────
+      if (goal.goal_type === 'sleep' && !goal.linked_peptide && wellnessLogs?.length) {
+        const sleepDays = wellnessLogs.filter(l => l.sleep_quality != null).map(l => l.date);
+        displayProgress = Math.max(displayProgress, new Set(sleepDays).size);
+      }
+
+      // ── Mood/energy/focus: count wellness log days with metric logged ────
+      if (['mood', 'energy', 'focus', 'recovery'].includes(goal.goal_type) && !goal.linked_peptide && wellnessLogs?.length) {
+        const metricKey = goal.goal_type === 'energy' ? 'energy_level' : goal.goal_type;
+        const days = wellnessLogs.filter(l => l[metricKey] != null).map(l => l.date);
+        displayProgress = Math.max(displayProgress, new Set(days).size);
       }
 
       // ── Streak calculation ──────────────────────────────────────────────
