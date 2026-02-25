@@ -41,10 +41,6 @@ const fallbackPeptides = [
   "Tesamorelin", "GHK-Cu", "Epithalon", "DSIP", "Selank"
 ];
 
-const emptyReminder = {
-  peptide_name: '', peptide_id: '', time: '08:00', days: [], dosage: '', unit: 'mcg', is_active: true
-};
-
 // Premium-gated blurred section wrapper
 function PremiumGate({ isPremium, children }) {
   if (isPremium) return children;
