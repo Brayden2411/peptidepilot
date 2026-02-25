@@ -17,7 +17,7 @@ import { useSubscription } from '../components/premium/useSubscription';
 import {
   requestNotificationPermission, getNotificationPermission, registerServiceWorker,
   scheduleCycleNotifications, cancelCycleNotifications, cancelAllNotifications,
-  restoreScheduledNotifications
+  restoreScheduledNotifications, cancelDoseNotification
 } from '../components/schedule/useNotificationScheduler';
 
 // New cycle components
