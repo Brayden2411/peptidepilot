@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import {
-  ArrowLeft, Calendar, Plus, Trash2, Bell, BellOff, BellRing, Crown, Search, Lock, AlertTriangle, RotateCcw
+  ArrowLeft, Calendar, Trash2, Bell, BellOff, BellRing, Crown, Lock, AlertTriangle, RotateCcw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
