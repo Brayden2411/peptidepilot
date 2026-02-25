@@ -352,10 +352,7 @@ export default function Schedule() {
       }
       return newCycle;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-    }
+    onSuccess: () => { invalidateAll(); }
   });
 
   // ── CASCADE DELETE: removes cycle + ALL associated logs + linked reminders ──
