@@ -188,10 +188,8 @@ export default function Schedule() {
 
   const updateReminderMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Reminder.update(id, data),
-    onSuccess: (updated) => {
+    onSuccess: () => {
       invalidateAll();
-      cancelReminder(updated.id);
-      if (updated.is_active && notifPermission === 'granted') scheduleReminder(updated);
     }
   });
 
