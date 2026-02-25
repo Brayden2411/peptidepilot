@@ -218,40 +218,30 @@ export default function Schedule() {
       }
       return cycle;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-      queryClient.invalidateQueries({ queryKey: ['reminders'] });
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-    }
+    onSuccess: () => { invalidateAll(); }
   });
 
   const deleteLogMutation = useMutation({
     mutationFn: (id) => base44.entities.PeptideLog.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+      invalidateAll();
       setSelectedDay(null);
     }
   });
 
   const markCompletedMutation = useMutation({
     mutationFn: (id) => base44.entities.PeptideLog.update(id, { status: 'logged' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['peptideLogs'] })
+    onSuccess: () => invalidateAll()
   });
 
   const quickLogMutation = useMutation({
     mutationFn: (payload) => base44.entities.PeptideLog.create({ ...payload, status: 'logged' }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-    }
+    onSuccess: () => invalidateAll()
   });
 
   const editLogMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.PeptideLog.update(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-    }
+    onSuccess: () => invalidateAll()
   });
 
   const editCycleMutation = useMutation({
