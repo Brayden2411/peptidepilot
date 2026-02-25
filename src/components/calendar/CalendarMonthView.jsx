@@ -93,7 +93,7 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
               return (
                 <button
                   key={di}
-                  onClick={() => onDayClick(d, logs, [])}
+                  onClick={() => onDayClick(d, visibleLogs, [])}
                   className={cn(
                     'relative rounded-xl p-1.5 flex flex-col items-center transition-all',
                     fullscreen ? 'min-h-[90px]' : 'min-h-[70px] md:min-h-[90px]',
