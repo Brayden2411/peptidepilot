@@ -294,15 +294,33 @@ export default function Schedule() {
   const editCycleMutation = useMutation({
     mutationFn: async ({ cycle, formData }) => {
       const today = format(new Date(), 'yyyy-MM-dd');
+      const notifEnabled = formData.notifications_enabled !== undefined ? formData.notifications_enabled : cycle.notifications_enabled !== false;
+
       // Cancel all future scheduled doses for this cycle
-      const futureLogs = await base44.entities.PeptideLog.filter({
-        cycle_id: cycle.id,
-        status: 'scheduled',
-      });
+      const futureLogs = await base44.entities.PeptideLog.filter({ cycle_id: cycle.id, status: 'scheduled' });
       const cancelOps = futureLogs
         .filter(l => l.date >= today)
         .map(l => base44.entities.PeptideLog.update(l.id, { status: 'canceled' }));
       await Promise.all(cancelOps);
+
+      // Handle notification toggle changes: delete or create reminders
+      const existingReminders = reminders.filter(r => r.peptide_name === cycle.peptide_name && r.notification_tag?.startsWith('cycle-'));
+      if (!notifEnabled) {
+        // Turning OFF: delete all reminders for this cycle's peptide
+        await Promise.all(existingReminders.map(r => base44.entities.Reminder.delete(r.id)));
+      } else if (notifEnabled && !cycle.notifications_enabled && existingReminders.length === 0) {
+        // Turning ON: create reminder
+        const freqToDays = { daily: [], weekly: ['Mon'], every_other_day: ['Mon', 'Wed', 'Fri', 'Sun'], custom: [] };
+        await base44.entities.Reminder.create({
+          peptide_name: formData.peptide_name,
+          time: formData.time || '08:00',
+          days: freqToDays[formData.frequency] || [],
+          dosage: formData.dosage,
+          unit: formData.unit,
+          is_active: true,
+          notification_tag: `cycle-${formData.peptide_name}-${Date.now()}`
+        });
+      }
 
       // Update the cycle record
       await base44.entities.PeptideCycle.update(cycle.id, {
@@ -316,6 +334,7 @@ export default function Schedule() {
         unit: formData.unit,
         time: formData.time,
         notes: formData.notes,
+        notifications_enabled: notifEnabled,
       });
 
       // Recreate future scheduled doses
