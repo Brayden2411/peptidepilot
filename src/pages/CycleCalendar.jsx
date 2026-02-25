@@ -57,6 +57,17 @@ export default function CycleCalendar() {
     [cycles]
   );
 
+  // Real-time subscriptions
+  React.useEffect(() => {
+    const unsubLog = base44.entities.PeptideLog.subscribe(() => {
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
+    });
+    const unsubCycle = base44.entities.PeptideCycle.subscribe(() => {
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
+    });
+    return () => { unsubLog(); unsubCycle(); };
+  }, [queryClient]);
+
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
     queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
