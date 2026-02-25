@@ -15,8 +15,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { cn } from '@/lib/utils';
 import { useSubscription } from '../components/premium/useSubscription';
 import {
-  scheduleReminder, cancelReminder, scheduleAllReminders,
-  requestNotificationPermission, getNotificationPermission, registerServiceWorker
+  requestNotificationPermission, getNotificationPermission, registerServiceWorker,
+  scheduleCycleNotifications, cancelCycleNotifications, cancelAllNotifications,
+  restoreScheduledNotifications
 } from '../components/schedule/useNotificationScheduler';
 
 // New cycle components
