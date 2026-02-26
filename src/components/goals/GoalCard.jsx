@@ -109,9 +109,8 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
       time: format(now, 'HH:mm'),
       notes: `Quick log from goal: ${goal.title || categoryInfo.label}`
     });
-    // Also create a calendar entry (PeptideLog serves as calendar entry)
-    queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-    queryClient.refetchQueries({ queryKey: ['peptideLogs'] });
+    // Emit event so all pages refresh
+    EventBus.emit(EventBus.events.LOG_GOAL);
     setQuickLogging(false);
 
     const newProgress = displayProgress + 1;
