@@ -248,10 +248,7 @@ export default function Schedule() {
 
   const deleteLogMutation = useMutation({
     mutationFn: (id) => base44.entities.PeptideLog.delete(id),
-    onSuccess: () => {
-      invalidateAll();
-      // Keep sheet open so calendar refreshes in background; user can close manually
-    }
+    onSuccess: () => { invalidateAll(EventBus.events.DELETE_LOG); }
   });
 
   const markCompletedMutation = useMutation({
