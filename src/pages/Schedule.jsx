@@ -399,7 +399,7 @@ export default function Schedule() {
       return cycle;
     },
     onSuccess: async (cycle) => {
-      invalidateAll();
+      invalidateAll(EventBus.events.CYCLE_UPDATED);
       await cancelCycleNotifications(cycle.id);
     }
   });
