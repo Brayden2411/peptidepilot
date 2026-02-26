@@ -69,7 +69,7 @@ export default function CycleCalendar() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.PeptideLog.delete(id),
-    onSuccess: () => { invalidateAll(); }
+    onSuccess: () => { invalidateAll(EventBus.events.DELETE_LOG); }
   });
 
   const markCompletedMutation = useMutation({
