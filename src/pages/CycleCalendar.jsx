@@ -110,12 +110,12 @@ export default function CycleCalendar() {
       }
       return newLog;
     },
-    onSuccess: () => invalidateAll()
+    onSuccess: () => invalidateAll(EventBus.events.LOG_DOSE)
   });
 
   const editLogMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.PeptideLog.update(id, data),
-    onSuccess: () => invalidateAll()
+    onSuccess: () => invalidateAll(EventBus.events.EDIT_LOG)
   });
 
   const handleDayClick = (date, logs, scheduledReminders) => {
