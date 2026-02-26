@@ -5,6 +5,7 @@ import { Sparkles, Zap, AlertCircle, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { GOAL_PEPTIDE_MAP, GOAL_CATEGORIES, BEHAVIOR_SUGGESTIONS, SMART_CATEGORIES } from './goalConstants';
+import { EventBus } from '@/components/core/eventBus';
 
 export default function SmartGoalSuggestions({ peptideLogs, cycles, wellnessLogs, goals, onGoalCreated }) {
   const queryClient = useQueryClient();

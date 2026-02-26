@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { GOAL_TEMPLATES, GOAL_CATEGORIES, SMART_CATEGORIES } from './goalConstants';
+import { EventBus } from '@/components/core/eventBus';
 
 export default function GoalTemplates({ isPremium, onClose }) {
   const queryClient = useQueryClient();
