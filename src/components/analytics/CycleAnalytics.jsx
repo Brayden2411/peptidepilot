@@ -33,7 +33,7 @@ export default function CycleAnalytics({ peptideLogs, reminders }) {
     let avgTimeBetween = null;
     if (peptideLogs.length >= 2) {
       const sorted = [...peptideLogs]
-        .filter(l => l.date && l.time)
+        .filter(l => l.date && l.time && l.status === 'logged')
         .sort((a, b) => new Date(`${a.date}T${a.time || '00:00'}`) - new Date(`${b.date}T${b.time || '00:00'}`));
       if (sorted.length >= 2) {
         let totalMins = 0;
