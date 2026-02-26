@@ -82,7 +82,7 @@ export default function CycleCalendar() {
       }
       return log;
     },
-    onSuccess: () => invalidateAll()
+    onSuccess: () => invalidateAll(EventBus.events.LOG_DOSE)
   });
 
   const quickLogMutation = useMutation({
