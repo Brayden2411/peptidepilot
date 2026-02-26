@@ -29,7 +29,7 @@ export default function UsageTrendChart({ peptideLogs, view = 'weekly' }) {
         const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
         const count = peptideLogs.filter(l => {
           const d = new Date(l.date);
-          return d >= weekStart && d <= weekEnd;
+          return d >= weekStart && d <= weekEnd && l.status === 'logged';
         }).length;
         return { label: format(weekStart, 'MMM d'), doses: count };
       });
