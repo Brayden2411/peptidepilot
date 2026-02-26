@@ -161,13 +161,7 @@ export default function LogPeptide() {
       return newLog;
     },
     onSuccess: () => {
-      // Force full UI refresh across all dependent data
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-      queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
-      queryClient.invalidateQueries({ queryKey: ['userGoals'] });
-      queryClient.invalidateQueries({ queryKey: ['goals'] });
-      queryClient.invalidateQueries({ queryKey: ['reminders'] });
+      EventBus.emit(EventBus.events.LOG_PEPTIDE);
       setShowSuccess(true);
       setTimeout(() => navigate(createPageUrl('Home')), 1500);
     }
