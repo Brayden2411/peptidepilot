@@ -21,7 +21,8 @@ export function useGoalAutoTracker({ goals, peptideLogs, reminders, wellnessLogs
       if (goal.linked_peptide && peptideLogs?.length) {
         const targetName = goal.linked_peptide.trim().toLowerCase();
         const matchingLogs = peptideLogs.filter(l =>
-          l.peptide_name?.trim().toLowerCase() === targetName
+          l.peptide_name?.trim().toLowerCase() === targetName &&
+          l.status === 'logged'
         );
         console.log(`[GoalTracker] Goal "${goal.title || goal.goal_type}" linked to "${goal.linked_peptide}" → ${matchingLogs.length} matching logs`);
 
