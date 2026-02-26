@@ -13,6 +13,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Link } from 'react-router-dom';
 import { useSubscription } from '@/components/premium/useSubscription';
+import { useAppSync } from '@/components/core/useAppSync';
+import { EventBus } from '@/components/core/eventBus';
 import QuickLogSection from '@/components/logpeptide/QuickLogSection';
 
 const commonPeptides = [
