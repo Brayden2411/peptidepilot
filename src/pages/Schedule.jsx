@@ -228,7 +228,7 @@ export default function Schedule() {
       return cycle;
     },
     onSuccess: async (cycle, cycleData) => {
-      invalidateAll();
+      invalidateAll(EventBus.events.CYCLE_CREATED);
       // Schedule per-dose notifications if enabled
       if (cycleData.notifications_enabled && cycleData.doseDates?.length > 0) {
         const doses = cycleData.doseDates.map(date => ({
