@@ -284,6 +284,11 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
                 {linkedTemplate && <span className="text-violet-400 ml-1">· {linkedTemplate.dosage}{linkedTemplate.unit}</span>}
               </div>
               {isPremium ? (
+                todayAlreadyLogged ? (
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 text-xs px-3 py-1.5 flex items-center gap-1 shrink-0 font-medium">
+                    ✓ Logged today
+                  </div>
+                ) : (
                 <Button
                   size="sm"
                   className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-xs gap-1 shrink-0"
@@ -293,6 +298,7 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
                   <Zap className="w-3 h-3" />
                   {quickLogging ? 'Logging...' : 'Quick Log'}
                 </Button>
+                )
               ) : (
                 <Button
                   size="sm"
