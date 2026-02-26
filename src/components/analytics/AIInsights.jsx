@@ -14,7 +14,7 @@ export default function AIInsights({ peptideLogs, reminders, wellnessLogs }) {
     setLoading(true);
 
     const thirtyDaysAgo = subDays(new Date(), 30);
-    const recentLogs = peptideLogs.filter(l => new Date(l.date) >= thirtyDaysAgo);
+    const recentLogs = peptideLogs.filter(l => new Date(l.date) >= thirtyDaysAgo && l.status === 'logged');
 
     // Freq map
     const freqMap = {};
