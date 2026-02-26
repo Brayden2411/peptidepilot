@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Sparkles, Zap, AlertCircle, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,6 @@ import { GOAL_PEPTIDE_MAP, GOAL_CATEGORIES, BEHAVIOR_SUGGESTIONS, SMART_CATEGORI
 import { EventBus } from '@/components/core/eventBus';
 
 export default function SmartGoalSuggestions({ peptideLogs, cycles, wellnessLogs, goals, onGoalCreated }) {
-  const queryClient = useQueryClient();
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.UserGoal.create({ ...data, current_value: 0, status: 'active' }),
