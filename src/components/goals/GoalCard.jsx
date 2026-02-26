@@ -61,12 +61,12 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.UserGoal.update(id, data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['goals'] })
+    onSuccess: () => EventBus.emit(EventBus.events.GOAL_UPDATED)
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.UserGoal.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['goals'] })
+    onSuccess: () => EventBus.emit(EventBus.events.GOAL_DELETED)
   });
 
   const handleManualLog = () => {
