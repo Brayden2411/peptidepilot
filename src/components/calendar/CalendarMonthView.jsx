@@ -57,6 +57,15 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
     logsByDate[d].push(log);
   });
 
+  // Group goal entries by date
+  const goalEntriesByDate = {};
+  (goalEntries || []).forEach(entry => {
+    const d = entry.date?.slice(0, 10);
+    if (!d) return;
+    if (!goalEntriesByDate[d]) goalEntriesByDate[d] = [];
+    goalEntriesByDate[d].push(entry);
+  });
+
   return (
     <div>
       {/* Day headers */}
