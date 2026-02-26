@@ -14,7 +14,7 @@ function calcScore(peptideLogs, reminders) {
   const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   const logsByDate = {};
-  peptideLogs.forEach(log => {
+  peptideLogs.filter(l => l.status === 'logged').forEach(log => {
     if (!logsByDate[log.date]) logsByDate[log.date] = [];
     logsByDate[log.date].push(log.peptide_name);
   });
