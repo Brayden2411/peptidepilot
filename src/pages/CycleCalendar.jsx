@@ -10,6 +10,8 @@ import {
   Maximize2, Minimize2, CalendarClock
 } from 'lucide-react';
 import { useSubscription } from '../components/premium/useSubscription';
+import { useAppSync } from '../components/core/useAppSync';
+import { EventBus } from '../components/core/eventBus';
 import CalendarMonthView from '../components/calendar/CalendarMonthView';
 import CalendarWeekView from '../components/calendar/CalendarWeekView.jsx';
 import CalendarListView from '../components/calendar/CalendarListView.jsx';

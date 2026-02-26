@@ -14,6 +14,8 @@ import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useSubscription } from '../components/premium/useSubscription';
+import { useAppSync } from '../components/core/useAppSync';
+import { EventBus } from '../components/core/eventBus';
 import {
   requestNotificationPermission, getNotificationPermission, registerServiceWorker,
   scheduleCycleNotifications, cancelCycleNotifications, cancelAllNotifications,
