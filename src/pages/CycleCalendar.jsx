@@ -204,7 +204,7 @@ export default function CycleCalendar() {
         {/* Fullscreen calendar */}
         <div className="flex-1 overflow-auto p-2">
           {view === 'month' && (
-            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} cycles={cycles} onDayClick={handleDayClick} fullscreen isPremium={isPremium} />
+            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} cycles={cycles} goalEntries={goalEntries} onDayClick={handleDayClick} fullscreen isPremium={isPremium} />
           )}
           {view === 'week' && (
             <CalendarWeekView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} onDayClick={handleDayClick} />
