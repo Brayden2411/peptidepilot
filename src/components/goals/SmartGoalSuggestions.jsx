@@ -13,7 +13,7 @@ export default function SmartGoalSuggestions({ peptideLogs, cycles, wellnessLogs
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.UserGoal.create({ ...data, current_value: 0, status: 'active' }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      EventBus.emit(EventBus.events.GOAL_CREATED);
       onGoalCreated?.();
     }
   });
