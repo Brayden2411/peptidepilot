@@ -28,7 +28,6 @@ const SUGGESTED_ACTIONS = {
 };
 
 export default function GoalCard({ goal, trackedData, onAchieve, isPremium = false, quickLogTemplates = [] }) {
-  const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const [quickLogging, setQuickLogging] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
