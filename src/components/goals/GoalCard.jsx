@@ -125,8 +125,11 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
       unit,
       date: format(now, 'yyyy-MM-dd'),
       time: format(now, 'HH:mm'),
+      status: 'logged',
       notes: `Quick log from goal: ${goal.title || categoryInfo.label}`
     });
+    // Mark today's goal entry as logged
+    await logGoalEntry(goal.id);
     // Emit event so all pages refresh
     EventBus.emit(EventBus.events.LOG_GOAL);
     setQuickLogging(false);
