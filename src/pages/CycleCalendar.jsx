@@ -56,6 +56,15 @@ export default function CycleCalendar() {
     refetchInterval: 5000,
   });
 
+  const { data: goalEntries } = useQuery({
+    queryKey: ['goalDailyEntries'],
+    queryFn: () => base44.entities.GoalDailyEntry.list('-date', 2000),
+    initialData: [],
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchInterval: 10000,
+  });
+
   const activeCycles = React.useMemo(
     () => cycles.filter(c => c.status === 'active' || c.status === 'paused'),
     [cycles]
