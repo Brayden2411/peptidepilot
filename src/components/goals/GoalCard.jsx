@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
+import { EventBus } from '@/components/core/eventBus';
 
 const SUGGESTED_ACTIONS = {
   recovery: ['Log BPC-157 dose', 'Track recovery score', 'Note inflammation levels'],
