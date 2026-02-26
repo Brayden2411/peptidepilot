@@ -310,10 +310,16 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
                 onClick={() => updateMutation.mutate({ id: goal.id, data: { current_value: Math.max(0, (goal.current_value || 0) - 1) } })}>
                 −1
               </Button>
-              <Button size="sm" className="flex-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs h-8"
-                onClick={handleManualLog} disabled={updateMutation.isPending}>
-                +1 Day
-              </Button>
+              {todayAlreadyLogged ? (
+                <div className="flex-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 text-xs h-8 flex items-center justify-center font-medium">
+                  ✓ Logged today
+                </div>
+              ) : (
+                <Button size="sm" className="flex-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs h-8"
+                  onClick={handleManualLog} disabled={updateMutation.isPending}>
+                  +1 Day
+                </Button>
+              )}
             </div>
           )}
         </div>
