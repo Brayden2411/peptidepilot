@@ -117,12 +117,20 @@ export default function Goals() {
   const trackerMap = useGoalAutoTracker({ goals, peptideLogs, reminders, wellnessLogs });
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.UserGoal.create({
-      ...data,
-      target_value: parseFloat(data.target_value),
-      current_value: 0,
-      status: 'active'
-    }),
+    mutationFn: async (data) => {
+      const goal = await base44.entities.UserGoal.create({
+        ...data,
+        target_value: parseFloat(data.target_value),
+        current_value: 0,
+        status: 'active'
+      });
+      // Generate daily entries for the goal duration (only for day-based goals)
+      if (['days', 'sessions', 'weeks', 'logs'].includes(data.unit_label)) {
+        await createGoalEntries(goal);
+        queryClient.invalidateQueries({ queryKey: ['goalDailyEntries'] });
+      }
+      return goal;
+    },
     onSuccess: () => {
       EventBus.emit(EventBus.events.GOAL_CREATED);
       setOpen(false);
