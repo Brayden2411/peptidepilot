@@ -66,7 +66,11 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.UserGoal.delete(id),
+    mutationFn: async (id) => {
+      // Remove future pending calendar entries before deleting goal
+      await deleteFuturePendingEntries(id);
+      return base44.entities.UserGoal.delete(id);
+    },
     onSuccess: () => EventBus.emit(EventBus.events.GOAL_DELETED)
   });
 
