@@ -12,7 +12,7 @@ export default function TopPeptides({ peptideLogs }) {
   const top = React.useMemo(() => {
     const map = {};
     peptideLogs
-      .filter(l => new Date(l.date) >= thirtyDaysAgo)
+      .filter(l => new Date(l.date) >= thirtyDaysAgo && l.status === 'logged')
       .forEach(log => {
         if (!map[log.peptide_name]) map[log.peptide_name] = { name: log.peptide_name, count: 0, totalDosage: 0, unit: log.unit || 'mcg' };
         map[log.peptide_name].count++;
