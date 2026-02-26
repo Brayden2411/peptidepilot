@@ -111,6 +111,10 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
   const handleQuickLog = async () => {
     if (!isPremium) { setUpgradeOpen(true); return; }
     if (!goal.linked_peptide) return;
+    if (todayAlreadyLogged) {
+      toast.info("You've already logged this goal today.");
+      return;
+    }
     setQuickLogging(true);
     const now = new Date();
     const dosage = linkedTemplate ? parseFloat(linkedTemplate.dosage) : 1;
