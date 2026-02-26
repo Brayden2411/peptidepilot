@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSubscription } from '@/components/premium/useSubscription';
+import { useAppSync } from '@/components/core/useAppSync';
+import { EventBus } from '@/components/core/eventBus';
 import GoalCard from '@/components/goals/GoalCard';
 import GoalStats from '@/components/goals/GoalStats';
 import GoalAIInsights from '@/components/goals/GoalAIInsights';
