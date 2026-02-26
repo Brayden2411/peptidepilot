@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export default function RecentActivity({ peptideLogs, wellnessLogs }) {
   const allActivity = [
-    ...(peptideLogs || []).slice(0, 5).map(log => ({
+    ...(peptideLogs || []).filter(l => l.status === 'logged').slice(0, 5).map(log => ({
       type: 'peptide',
       title: log.peptide_name,
       subtitle: `${log.dosage} ${log.unit}`,
