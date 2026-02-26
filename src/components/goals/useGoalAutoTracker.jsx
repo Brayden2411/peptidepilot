@@ -56,8 +56,8 @@ export function useGoalAutoTracker({ goals, peptideLogs, reminders, wellnessLogs
       // ── Streak calculation ──────────────────────────────────────────────
       const logDates = new Set(
         (goal.linked_peptide
-          ? peptideLogs.filter(l => l.peptide_name?.toLowerCase() === goal.linked_peptide?.toLowerCase())
-          : peptideLogs
+          ? peptideLogs.filter(l => l.peptide_name?.toLowerCase() === goal.linked_peptide?.toLowerCase() && l.status === 'logged')
+          : peptideLogs.filter(l => l.status === 'logged')
         ).map(l => l.date)
       );
 
