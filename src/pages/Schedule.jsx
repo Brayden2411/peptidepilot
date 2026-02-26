@@ -162,16 +162,7 @@ export default function Schedule() {
     restoreScheduledNotifications();
   }, []);
 
-  // Real-time subscriptions — instantly reflect any log or cycle change
-  useEffect(() => {
-    const unsubLog = base44.entities.PeptideLog.subscribe(() => {
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-    });
-    const unsubCycle = base44.entities.PeptideCycle.subscribe(() => {
-      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-    });
-    return () => { unsubLog(); unsubCycle(); };
-  }, [queryClient]);
+  // Real-time subscriptions handled globally by useAppSync()
 
   const handleEnableNotifications = async () => {
     const permission = await requestNotificationPermission();
