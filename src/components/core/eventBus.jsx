@@ -86,16 +86,20 @@ export const EVENT_INVALIDATION_MAP = {
   GOAL_CREATED: [
     ['userGoals'], ['goals'],
     ['peptideLogs'], ['wellnessLogs'], ['wellnessLogs', 'all'],
+    ['goalDailyEntries'],
   ],
   GOAL_UPDATED: [
     ['userGoals'], ['goals'],
     ['peptideLogs'], ['wellnessLogs'], ['wellnessLogs', 'all'],
+    ['goalDailyEntries'],
   ],
   GOAL_DELETED: [
     ['userGoals'], ['goals'],
+    ['goalDailyEntries'],
   ],
   LOG_GOAL: [
     ['userGoals'], ['goals'],
     ['peptideLogs'], ['peptideLogs', 'all'],
+    ['goalDailyEntries'],
   ],
 };
