@@ -39,7 +39,7 @@ export default function UsageTrendChart({ peptideLogs, view = 'weekly' }) {
         const monthEnd = endOfMonth(monthStart);
         const count = peptideLogs.filter(l => {
           const d = new Date(l.date);
-          return d >= monthStart && d <= monthEnd;
+          return d >= monthStart && d <= monthEnd && l.status === 'logged';
         }).length;
         return { label: format(monthStart, 'MMM yyyy'), doses: count };
       });
