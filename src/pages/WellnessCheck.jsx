@@ -35,6 +35,7 @@ const emptyForm = {
 export default function WellnessCheck() {
   const queryClient = useQueryClient();
   const { isPremium } = useSubscription();
+  useAppSync();
 
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [formData, setFormData] = useState(emptyForm);
