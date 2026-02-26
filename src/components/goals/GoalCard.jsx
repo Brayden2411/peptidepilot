@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { format } from 'date-fns';
 import { Pause, Play, Trash2, Check, Zap, Award, ChevronDown, ChevronUp, Lock, Crown, Plus, Calendar, Pill, ArrowRight } from 'lucide-react';
