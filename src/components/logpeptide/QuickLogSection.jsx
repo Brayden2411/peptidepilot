@@ -67,11 +67,7 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
       return template.id;
     },
     onSuccess: (id) => {
-      // Invalidate AND refetch so Goals tracker picks it up immediately
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-      queryClient.refetchQueries({ queryKey: ['peptideLogs'] });
-      queryClient.invalidateQueries({ queryKey: ['quickLogTemplates'] });
-      console.log('[QuickLog] Logged — invalidated peptideLogs cache');
+      EventBus.emit(EventBus.events.LOG_PEPTIDE);
       setLoggedId(id);
       setTimeout(() => setLoggedId(null), 2000);
     }
