@@ -14,7 +14,7 @@ export default function GoalTemplates({ isPremium, onClose }) {
   const createMutation = useMutation({
     mutationFn: (template) => base44.entities.UserGoal.create({ ...template, current_value: 0, status: 'active' }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      EventBus.emit(EventBus.events.GOAL_CREATED);
       onClose();
     }
   });
