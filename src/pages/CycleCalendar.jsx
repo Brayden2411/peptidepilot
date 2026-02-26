@@ -22,6 +22,7 @@ import CycleProgressBar from '../components/calendar/CycleProgressBar.jsx';
 export default function CycleCalendar() {
   const queryClient = useQueryClient();
   const { isPremium } = useSubscription();
+  useAppSync();
 
   const [view, setView] = useState('month'); // 'month' | 'week' | 'list'
   const [currentDate, setCurrentDate] = useState(new Date());
