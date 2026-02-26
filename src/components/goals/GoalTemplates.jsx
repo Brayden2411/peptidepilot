@@ -9,8 +9,6 @@ import { GOAL_TEMPLATES, GOAL_CATEGORIES, SMART_CATEGORIES } from './goalConstan
 import { EventBus } from '@/components/core/eventBus';
 
 export default function GoalTemplates({ isPremium, onClose }) {
-  const queryClient = useQueryClient();
-
   const createMutation = useMutation({
     mutationFn: (template) => base44.entities.UserGoal.create({ ...template, current_value: 0, status: 'active' }),
     onSuccess: () => {
