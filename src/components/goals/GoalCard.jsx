@@ -12,6 +12,8 @@ import { createPageUrl } from '@/utils';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import { EventBus } from '@/components/core/eventBus';
+import { logGoalEntry, deleteFuturePendingEntries } from '@/components/goals/useGoalDailyEntries';
+import { base44 } from '@/api/base44Client';
 
 const SUGGESTED_ACTIONS = {
   recovery: ['Log BPC-157 dose', 'Track recovery score', 'Note inflammation levels'],
