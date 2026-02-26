@@ -74,7 +74,16 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
     onSuccess: () => EventBus.emit(EventBus.events.GOAL_DELETED)
   });
 
-  const handleManualLog = () => {
+  const handleManualLog = async () => {
+    if (todayAlreadyLogged) {
+      toast.info("You've already logged this goal today.");
+      return;
+    }
+    const result = await logGoalEntry(goal.id);
+    if (result.alreadyLogged) {
+      toast.info("You've already logged this goal today.");
+      return;
+    }
     const newVal = (goal.current_value || 0) + 1;
     const today = format(new Date(), 'yyyy-MM-dd');
     const nowAchieved = newVal >= goal.target_value;
