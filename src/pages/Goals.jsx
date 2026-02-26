@@ -114,7 +114,7 @@ export default function Goals() {
       status: 'active'
     }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      EventBus.emit(EventBus.events.GOAL_CREATED);
       setOpen(false);
       setForm(emptyGoal);
     }
