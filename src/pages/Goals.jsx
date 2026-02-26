@@ -168,6 +168,8 @@ export default function Goals() {
               onAchieve={setAchievedGoal}
               isPremium={isPremium}
               quickLogTemplates={quickLogTemplates}
+              todayAlreadyLogged={isTodayLogged(g.id, goalEntries)}
+              goalEntries={goalEntries.filter(e => e.goal_id === g.id)}
             />
           ))}
         </div>
