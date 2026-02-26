@@ -15,6 +15,7 @@ import { useAppSync } from '../components/core/useAppSync';
 export default function Home() {
   const [user, setUser] = useState(null);
   const { isPremium } = useSubscription();
+  useAppSync();
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});

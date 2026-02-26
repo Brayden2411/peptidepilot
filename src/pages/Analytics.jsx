@@ -53,6 +53,7 @@ const TrendIndicator = ({ current, previous }) => {
 
 export default function Analytics() {
   const { isPremium, isLoading: subLoading } = useSubscription();
+  useAppSync();
   const [timeRange, setTimeRange] = useState('30');
   const [trendView, setTrendView] = useState('weekly');
   const [exportLoading, setExportLoading] = useState(false);
