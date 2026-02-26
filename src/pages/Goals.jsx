@@ -92,6 +92,15 @@ export default function Goals() {
     initialData: []
   });
 
+  const { data: goalEntries } = useQuery({
+    queryKey: ['goalDailyEntries'],
+    queryFn: () => base44.entities.GoalDailyEntry.list('-date', 2000),
+    initialData: [],
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+  });
+
   useAppSync();
 
   // Collect all peptide names from every source
