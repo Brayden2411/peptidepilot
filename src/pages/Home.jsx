@@ -10,6 +10,7 @@ import WellnessTrend from '../components/charts/WellnessTrend';
 import MetricCard from '../components/ui/MetricCard';
 import UpgradeCard from '../components/premium/UpgradeCard';
 import { useSubscription } from '../components/premium/useSubscription';
+import { useAppSync } from '../components/core/useAppSync';
 
 export default function Home() {
   const [user, setUser] = useState(null);

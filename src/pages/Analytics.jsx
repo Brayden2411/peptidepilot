@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { format, subDays, parseISO, differenceInDays } from 'date-fns';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
 import { useSubscription } from '@/components/premium/useSubscription';
+import { useAppSync } from '@/components/core/useAppSync';
 import PremiumBadge from '@/components/premium/PremiumBadge';
 import PeptideUsageTable from '@/components/analytics/PeptideUsageTable';
 import ConsistencyScore from '@/components/analytics/ConsistencyScore';

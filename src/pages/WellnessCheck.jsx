@@ -16,6 +16,8 @@ import WellnessCategoryCard from '../components/wellness/WellnessCategoryCard';
 import WellnessForecast from '../components/wellness/WellnessForecast';
 import { useCategoryScore } from '../components/wellness/useCategoryScore';
 import { useSubscription } from '../components/premium/useSubscription';
+import { useAppSync } from '../components/core/useAppSync';
+import { EventBus } from '../components/core/eventBus';
 
 const CATEGORIES = ['sleep', 'recovery', 'mood', 'energy', 'performance'];
 
