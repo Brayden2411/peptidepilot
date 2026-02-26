@@ -72,13 +72,8 @@ export default function CycleCalendar() {
     return () => { unsubLog(); unsubCycle(); };
   }, [queryClient]);
 
-  const invalidateAll = () => {
-    queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-    queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-    queryClient.invalidateQueries({ queryKey: ['reminders'] });
-    queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
-    queryClient.invalidateQueries({ queryKey: ['userGoals'] });
-    queryClient.invalidateQueries({ queryKey: ['goals'] });
+  const invalidateAll = (event = EventBus.events.CYCLE_UPDATED) => {
+    EventBus.emit(event);
   };
 
   const deleteMutation = useMutation({

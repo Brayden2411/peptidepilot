@@ -113,14 +113,9 @@ export default function Schedule() {
     refetchInterval: 5000,
   });
 
-  // Single helper — every mutation that touches cycles or logs must call this
-  const invalidateAll = () => {
-    queryClient.invalidateQueries({ queryKey: ['peptideCycles'] });
-    queryClient.invalidateQueries({ queryKey: ['peptideLogs'] });
-    queryClient.invalidateQueries({ queryKey: ['reminders'] });
-    queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] });
-    queryClient.invalidateQueries({ queryKey: ['userGoals'] });
-    queryClient.invalidateQueries({ queryKey: ['goals'] });
+  // Single helper — emits an event so the bus invalidates all dependent queries
+  const invalidateAll = (event = EventBus.events.CYCLE_UPDATED) => {
+    EventBus.emit(event);
   };
 
   // ── DEVELOPER-ONLY: resetCycleScheduleData() ──
