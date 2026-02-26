@@ -51,6 +51,7 @@ const commonPeptides = [
 export default function LogPeptide() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  useAppSync();
   const [showSuccess, setShowSuccess] = useState(false);
   const { isPremium } = useSubscription();
 
