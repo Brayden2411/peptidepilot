@@ -22,7 +22,7 @@ export default function PeptideUsageTable({ peptideLogs, reminders }) {
 
   const peptideStats = React.useMemo(() => {
     const map = {};
-    peptideLogs.forEach(log => {
+    peptideLogs.filter(l => l.status === 'logged').forEach(log => {
       if (!map[log.peptide_name]) {
         map[log.peptide_name] = { name: log.peptide_name, doses: [], totalDosage: 0, dates: [] };
       }
