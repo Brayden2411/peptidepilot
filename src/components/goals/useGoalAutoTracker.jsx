@@ -37,7 +37,7 @@ export function useGoalAutoTracker({ goals, peptideLogs, reminders, wellnessLogs
 
       // ── Consistency goal: count any-peptide log days ────────────────────
       if (goal.goal_type === 'consistency' && !goal.linked_peptide && peptideLogs?.length) {
-        displayProgress = new Set(peptideLogs.filter(l => l.status === 'logged' || !l.cycle_id).map(l => l.date)).size;
+        displayProgress = new Set(peptideLogs.filter(l => l.status === 'logged').map(l => l.date)).size;
       }
 
       // ── Sleep goal: count wellness log days with sleep_quality logged ────
