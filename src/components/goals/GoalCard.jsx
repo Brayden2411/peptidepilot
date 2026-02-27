@@ -12,7 +12,7 @@ import { createPageUrl } from '@/utils';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 import { EventBus } from '@/components/core/eventBus';
-import { logGoalEntry, deleteFuturePendingEntries } from '@/components/goals/useGoalDailyEntries';
+import { logGoalEntry } from '@/components/goals/useGoalDailyEntries';
 
 const SUGGESTED_ACTIONS = {
   recovery: ['Log BPC-157 dose', 'Track recovery score', 'Note inflammation levels'],
@@ -65,11 +65,7 @@ export default function GoalCard({ goal, trackedData, onAchieve, isPremium = fal
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id) => {
-      // Remove future pending calendar entries before deleting goal
-      await deleteFuturePendingEntries(id);
-      return base44.entities.UserGoal.delete(id);
-    },
+    mutationFn: (id) => base44.entities.UserGoal.delete(id),
     onSuccess: () => EventBus.emit(EventBus.events.GOAL_DELETED)
   });
 
