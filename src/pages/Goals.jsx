@@ -22,7 +22,7 @@ import AchievementModal from '@/components/goals/AchievementModal';
 import { GOAL_CATEGORIES, SMART_CATEGORIES } from '@/components/goals/goalConstants';
 import { useGoalAutoTracker } from '@/components/goals/useGoalAutoTracker';
 import SmartGoalSuggestions from '@/components/goals/SmartGoalSuggestions';
-import { createGoalEntries, isTodayLogged } from '@/components/goals/useGoalDailyEntries';
+import { isTodayLogged } from '@/components/goals/useGoalDailyEntries';
 
 const emptyGoal = {
   title: '',
