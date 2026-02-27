@@ -9,6 +9,7 @@ import GoalsProgress from '../components/dashboard/GoalsProgress';
 import WellnessTrend from '../components/charts/WellnessTrend';
 import MetricCard from '../components/ui/MetricCard';
 import UpgradeCard from '../components/premium/UpgradeCard';
+import TodayAtAGlance from '../components/dashboard/TodayAtAGlance';
 import { useSubscription } from '../components/premium/useSubscription';
 import { useAppSync } from '../components/core/useAppSync';
 
