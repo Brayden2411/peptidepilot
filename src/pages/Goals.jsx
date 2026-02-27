@@ -22,7 +22,7 @@ import AchievementModal from '@/components/goals/AchievementModal';
 import { GOAL_CATEGORIES, SMART_CATEGORIES } from '@/components/goals/goalConstants';
 import { useGoalAutoTracker } from '@/components/goals/useGoalAutoTracker';
 import SmartGoalSuggestions from '@/components/goals/SmartGoalSuggestions';
-import { isTodayLogged } from '@/components/goals/useGoalDailyEntries';
+import { format } from 'date-fns';
 
 const emptyGoal = {
   title: '',
@@ -90,15 +90,6 @@ export default function Goals() {
     queryKey: ['quickLogTemplates'],
     queryFn: () => base44.entities.QuickLogTemplate.list(),
     initialData: []
-  });
-
-  const { data: goalEntries } = useQuery({
-    queryKey: ['goalDailyEntries'],
-    queryFn: () => base44.entities.GoalDailyEntry.list('-date', 2000),
-    initialData: [],
-    staleTime: 0,
-    refetchOnMount: true,
-    refetchOnWindowFocus: true,
   });
 
   useAppSync();
