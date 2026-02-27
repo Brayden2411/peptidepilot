@@ -123,14 +123,11 @@ export default function Schedule() {
   const resetCycleScheduleData = async () => {
     setIsResetting(true);
     try {
-      // Delete logs one-at-a-time in small sequential chunks to stay under rate limit
-      const deleteSequentially = async (items, deleteFn, chunkSize = 5) => {
-        for (let i = 0; i < items.length; i += chunkSize) {
-          const chunk = items.slice(i, i + chunkSize);
-          await Promise.all(chunk.map(item => deleteFn(item.id)));
-          if (i + chunkSize < items.length) {
-            await new Promise(r => setTimeout(r, 300)); // small pause between chunks
-          }
+      // Delete one-at-a-time with a pause between each to avoid rate limits
+      const deleteSequentially = async (items, deleteFn) => {
+        for (const item of items) {
+          await deleteFn(item.id);
+          await new Promise(r => setTimeout(r, 150));
         }
       };
 
