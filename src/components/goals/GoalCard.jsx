@@ -28,7 +28,7 @@ const SUGGESTED_ACTIONS = {
   education: ['Read peptide research', 'Log a new peptide', 'Browse peptide library']
 };
 
-export default function GoalCard({ goal, trackedData, onAchieve, isPremium = false, quickLogTemplates = [], todayAlreadyLogged = false, goalEntries = [] }) {
+export default function GoalCard({ goal, trackedData, onAchieve, isPremium = false, quickLogTemplates = [], todayAlreadyLogged = false }) {
   const [expanded, setExpanded] = useState(false);
   const [quickLogging, setQuickLogging] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
