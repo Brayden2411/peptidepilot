@@ -296,7 +296,7 @@ export default function CycleCalendar() {
         {/* Calendar — full width, no card */}
         <div className="min-h-[550px] lg:min-h-[750px]">
           {view === 'month' && (
-            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} cycles={cycles} goalEntries={goalEntries} onDayClick={handleDayClick} isPremium={isPremium} />
+            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} cycles={cycles} onDayClick={handleDayClick} isPremium={isPremium} />
           )}
           {view === 'week' && (
             <CalendarWeekView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} onDayClick={handleDayClick} />
