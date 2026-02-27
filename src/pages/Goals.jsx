@@ -142,22 +142,37 @@ export default function Goals() {
   const achievedGoals = goals.filter(g => g.status === 'achieved');
   const pausedGoals = goals.filter(g => g.status === 'paused');
 
+  const today = format(new Date(), 'yyyy-MM-dd');
+
   const renderGoals = (list) => (
     list.length === 0
       ? <p className="text-sm text-slate-400 text-center py-8">No goals here</p>
       : <div className="grid sm:grid-cols-2 gap-4">
-          {list.map(g => (
-            <GoalCard
-              key={g.id}
-              goal={g}
-              trackedData={trackerMap.get(g.id)}
-              onAchieve={setAchievedGoal}
-              isPremium={isPremium}
-              quickLogTemplates={quickLogTemplates}
-              todayAlreadyLogged={isTodayLogged(g.id, goalEntries)}
-              goalEntries={goalEntries.filter(e => e.goal_id === g.id)}
-            />
-          ))}
+          {list.map(g => {
+            // todayAlreadyLogged: for linked-peptide goals check peptide logs; for manual goals check last_logged_date
+            let todayAlreadyLogged = false;
+            if (g.linked_peptide) {
+              todayAlreadyLogged = peptideLogs.some(l =>
+                l.status === 'logged' &&
+                l.date?.slice(0, 10) === today &&
+                l.peptide_name?.toLowerCase() === g.linked_peptide?.toLowerCase()
+              );
+            } else {
+              todayAlreadyLogged = g.last_logged_date === today;
+            }
+            return (
+              <GoalCard
+                key={g.id}
+                goal={g}
+                trackedData={trackerMap.get(g.id)}
+                onAchieve={setAchievedGoal}
+                isPremium={isPremium}
+                quickLogTemplates={quickLogTemplates}
+                todayAlreadyLogged={todayAlreadyLogged}
+                goalEntries={[]}
+              />
+            );
+          })}
         </div>
   );
 
