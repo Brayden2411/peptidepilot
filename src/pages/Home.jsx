@@ -24,7 +24,13 @@ export default function Home() {
 
   const { data: peptideLogs } = useQuery({
     queryKey: ['peptideLogs'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 10),
+    queryFn: () => base44.entities.PeptideLog.list('-date', 200),
+    initialData: []
+  });
+
+  const { data: cycles } = useQuery({
+    queryKey: ['peptideCycles'],
+    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 50),
     initialData: []
   });
 
