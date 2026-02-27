@@ -56,15 +56,6 @@ export default function CycleCalendar() {
     refetchInterval: 5000,
   });
 
-  const { data: goalEntries } = useQuery({
-    queryKey: ['goalDailyEntries'],
-    queryFn: () => base44.entities.GoalDailyEntry.list('-date', 2000),
-    initialData: [],
-    staleTime: 0,
-    refetchOnMount: true,
-    refetchInterval: 10000,
-  });
-
   const activeCycles = React.useMemo(
     () => cycles.filter(c => c.status === 'active' || c.status === 'paused'),
     [cycles]
@@ -204,7 +195,7 @@ export default function CycleCalendar() {
         {/* Fullscreen calendar */}
         <div className="flex-1 overflow-auto p-2">
           {view === 'month' && (
-            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} cycles={cycles} goalEntries={goalEntries} onDayClick={handleDayClick} fullscreen isPremium={isPremium} />
+            <CalendarMonthView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} cycles={cycles} onDayClick={handleDayClick} fullscreen isPremium={isPremium} />
           )}
           {view === 'week' && (
             <CalendarWeekView currentDate={currentDate} peptideLogs={peptideLogs} reminders={reminders} onDayClick={handleDayClick} />
