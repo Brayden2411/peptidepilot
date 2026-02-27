@@ -62,6 +62,8 @@ export default function Home() {
         
         <QuickActions />
 
+        <TodayAtAGlance peptideLogs={peptideLogs} cycles={cycles} />
+
         {avgMetrics && (
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <MetricCard
