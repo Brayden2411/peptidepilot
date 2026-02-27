@@ -19,7 +19,7 @@ function getPeptideColor(name, colorMap) {
   return PEPTIDE_COLORS[getPeptideColorIdx(name, colorMap)];
 }
 
-export default function CalendarMonthView({ currentDate, peptideLogs, reminders, cycles = [], goalEntries = [], onDayClick, fullscreen = false, isPremium = true }) {
+export default function CalendarMonthView({ currentDate, peptideLogs, reminders, cycles = [], onDayClick, fullscreen = false, isPremium = true }) {
   // Use a stable ref but re-derive on each render so new peptides get colors
   const colorMapRef = React.useRef({});
   const colorMap = colorMapRef.current;

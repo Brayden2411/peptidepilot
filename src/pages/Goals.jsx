@@ -124,11 +124,6 @@ export default function Goals() {
         current_value: 0,
         status: 'active'
       });
-      // Generate daily entries for the goal duration (only for day-based goals)
-      if (['days', 'sessions', 'weeks', 'logs'].includes(data.unit_label)) {
-        await createGoalEntries(goal);
-        queryClient.invalidateQueries({ queryKey: ['goalDailyEntries'] });
-      }
       return goal;
     },
     onSuccess: () => {
