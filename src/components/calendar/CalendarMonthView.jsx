@@ -114,23 +114,6 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                     {format(d, 'd')}
                   </span>
 
-                  {/* Goal entries for this day */}
-                  {dayGoalEntries.slice(0, 2).map((entry, gi) => {
-                    const entryStatus = entry.status === 'pending' && isPast ? 'missed' : entry.status;
-                    const dotColor = entryStatus === 'logged' ? 'bg-emerald-500' : entryStatus === 'missed' ? 'bg-red-400' : 'bg-amber-400';
-                    const statusColor = entryStatus === 'logged' ? 'text-emerald-400' : entryStatus === 'missed' ? 'text-red-400' : 'text-amber-400';
-                    const statusText = entryStatus === 'logged' ? '✓' : entryStatus === 'missed' ? '✗' : '○';
-                    return (
-                      <div key={`g-${gi}`} className="flex items-center gap-0.5 w-full">
-                        <div className={cn('w-1.5 h-1.5 rounded-sm shrink-0', dotColor)} />
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="text-[8px] text-violet-300 truncate leading-none">{entry.goal_name || 'Goal'}</span>
-                          <span className={cn('text-[7px] font-bold leading-none', statusColor)}>{statusText} Goal</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-
                   {/* Per-dose rows: name + status */}
                   <div className="w-full space-y-0.5">
                     {visibleLogs.slice(0, 3).map((log, li) => {
