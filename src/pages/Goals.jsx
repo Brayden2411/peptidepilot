@@ -137,16 +137,6 @@ export default function Goals() {
     updateMutation.mutate({ id: protocol.id, data: { status: protocol.status === 'paused' ? 'active' : 'paused' } });
   };
 
-  const handleEdit = (protocol) => {
-    setEditingProtocol(protocol);
-    setBuilderOpen(true);
-  };
-
-  const handleBuilderClose = () => {
-    setBuilderOpen(false);
-    setEditingProtocol(null);
-  };
-
   const activeProtocols = protocols.filter(p => p.status !== 'completed');
 
   return (
