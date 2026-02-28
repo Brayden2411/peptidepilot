@@ -118,8 +118,8 @@ function NotificationToggle({ enabled, onChange }) {
   );
 }
 
-export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange }) {
-  const [expanded, setExpanded] = useState(false);
+export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange, inlineMode = false }) {
+  const [expanded, setExpanded] = useState(inlineMode);
 
   React.useEffect(() => {
     if (forceExpand) {
