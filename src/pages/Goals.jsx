@@ -186,7 +186,7 @@ export default function Goals() {
                 peptideLogs={peptideLogs}
                 wellnessLogs={wellnessLogs}
                 isPremium={isPremium}
-                onEdit={handleEdit}
+                onEdit={() => {}}
                 onDelete={deleteMutation.mutate}
                 onToggle={handleToggle}
               />
