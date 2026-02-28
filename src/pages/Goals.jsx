@@ -101,8 +101,6 @@ function ProtocolCard({ protocol, peptideLogs, wellnessLogs, isPremium, onEdit, 
 export default function Goals() {
   const queryClient = useQueryClient();
   const { isPremium } = useSubscription();
-  const [builderOpen, setBuilderOpen] = useState(false);
-  const [editingProtocol, setEditingProtocol] = useState(null);
   useAppSync();
 
   const { data: protocols, isLoading } = useQuery({
