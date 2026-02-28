@@ -196,6 +196,166 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
     setExpanded(false);
   };
 
+  if (inlineMode) {
+    // When embedded in the unified builder, skip the outer card + toggle button
+    return (
+      <div>
+        {!showPreview && (
+          <form onSubmit={handlePreview} className="px-5 pb-5 space-y-4 pt-4">
+            {validationError && (
+              <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">
+                {validationError}
+              </div>
+            )}
+            {createError && (
+              <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">
+                Unable to create cycle. Please try again.
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <Label className="text-slate-300 text-sm">Cycle Name (optional)</Label>
+              <Input value={form.cycle_name} onChange={e => setForm(f => ({ ...f, cycle_name: e.target.value }))}
+                placeholder="e.g. Summer Recovery Cycle"
+                className="bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-slate-300 text-sm">Peptide</Label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <Input value={peptideSearch || form.peptide_name}
+                  onChange={(e) => { setPeptideSearch(e.target.value); setForm(f => ({ ...f, peptide_name: e.target.value })); }}
+                  placeholder="Search peptide..."
+                  className="pl-9 bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500" />
+              </div>
+              {peptideSearch && filtered.length > 0 && (
+                <div className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden max-h-36 overflow-y-auto">
+                  {filtered.slice(0, 6).map(name => (
+                    <button key={name} type="button"
+                      onClick={() => { setForm(f => ({ ...f, peptide_name: name })); setPeptideSearch(''); }}
+                      className="w-full text-left px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 transition-colors">{name}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-slate-300 text-sm">Cycle Length</Label>
+              <div className="grid grid-cols-4 gap-2">
+                {CYCLE_LENGTHS.map(opt => (
+                  <button key={opt.value} type="button"
+                    onClick={() => setForm(f => ({ ...f, cycle_length_weeks: opt.value }))}
+                    className={cn('py-2 rounded-xl text-xs font-medium transition-all',
+                      form.cycle_length_weeks === opt.value ? 'bg-teal-500 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                    )}>{opt.label}</button>
+                ))}
+              </div>
+              {form.cycle_length_weeks === 0 && (
+                <Input type="number" min="1" max="52" value={form.custom_weeks}
+                  onChange={e => setForm(f => ({ ...f, custom_weeks: e.target.value }))}
+                  placeholder="Number of weeks"
+                  className="bg-slate-800 border-slate-700 text-white rounded-xl" />
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-slate-300 text-sm">Frequency</Label>
+              <Select value={form.frequency} onValueChange={v => setForm(f => ({ ...f, frequency: v }))}>
+                <SelectTrigger className="bg-slate-800 border-slate-700 text-white rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                  {FREQUENCIES.map(opt => <SelectItem key={opt.value} value={opt.value} className="focus:bg-slate-700">{opt.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {form.frequency === 'custom' && (
+                <div className="flex items-center gap-2">
+                  <span className="text-slate-400 text-sm">Every</span>
+                  <Input type="number" min="1" max="30" value={form.custom_every_days}
+                    onChange={e => setForm(f => ({ ...f, custom_every_days: e.target.value }))}
+                    className="w-20 bg-slate-800 border-slate-700 text-white rounded-xl" />
+                  <span className="text-slate-400 text-sm">days</span>
+                </div>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-slate-300 text-sm">Dosage</Label>
+                <Input type="number" step="0.1" min="0" value={form.dosage}
+                  onChange={e => setForm(f => ({ ...f, dosage: e.target.value }))}
+                  className="bg-slate-800 border-slate-700 text-white rounded-xl" required />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-slate-300 text-sm">Unit</Label>
+                <Select value={form.unit} onValueChange={v => setForm(f => ({ ...f, unit: v }))}>
+                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white rounded-xl"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="mcg" className="focus:bg-slate-700">mcg</SelectItem>
+                    <SelectItem value="mg" className="focus:bg-slate-700">mg</SelectItem>
+                    <SelectItem value="IU" className="focus:bg-slate-700">IU</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-slate-300 text-sm">Start Date</Label>
+                <Input type="date" value={form.start_date}
+                  onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))}
+                  className="bg-slate-800 border-slate-700 text-white rounded-xl" required />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-slate-300 text-sm">Dose Time</Label>
+                <Input type="time" value={form.time}
+                  onChange={e => setForm(f => ({ ...f, time: e.target.value }))}
+                  className="bg-slate-800 border-slate-700 text-white rounded-xl" />
+              </div>
+            </div>
+            {endDate && (
+              <div className="bg-slate-800 rounded-xl px-4 py-3 flex items-center justify-between text-sm">
+                <span className="text-slate-400">Auto-calculated end date</span>
+                <span className="text-teal-400 font-medium">{format(parseISO(endDate), 'MMM d, yyyy')}</span>
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <Label className="text-slate-300 text-sm">Notes (optional)</Label>
+              <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+                placeholder="Any notes about this cycle..."
+                className="bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500" />
+            </div>
+            <NotificationToggle enabled={form.notifications_enabled} onChange={v => setForm(f => ({ ...f, notifications_enabled: v }))} />
+            <Button type="submit" disabled={!isFormValid}
+              className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 font-medium">
+              Preview Cycle →
+            </Button>
+          </form>
+        )}
+        {showPreview && (
+          <div className="px-5 pb-5 pt-4 space-y-4">
+            <div className="bg-violet-500/10 border border-violet-500/30 rounded-2xl p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <Zap className="w-4 h-4 text-violet-400" />
+                <p className="text-white font-semibold text-sm">Cycle Preview</p>
+              </div>
+              <p className="text-slate-300 text-sm leading-relaxed mb-4">
+                <span className="text-violet-300 font-bold">{doseDates.length} scheduled doses</span> for <span className="text-white font-medium">{form.peptide_name}</span> from <span className="text-teal-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>{' → '}<span className="text-teal-300">{endDate && format(parseISO(endDate), 'MMM d, yyyy')}</span>
+              </p>
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="bg-slate-900/60 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Frequency</p><p className="text-slate-200 font-medium">{freqLabel}</p></div>
+                <div className="bg-slate-900/60 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Dosage</p><p className="text-slate-200 font-medium">{form.dosage} {form.unit}</p></div>
+                <div className="bg-slate-900/60 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Duration</p><p className="text-slate-200 font-medium">{effectiveWeeks} weeks</p></div>
+                <div className="bg-slate-900/60 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Total Doses</p><p className="text-violet-300 font-bold">{doseDates.length}</p></div>
+              </div>
+            </div>
+            {createSuccess && <div className="bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-4 py-3 text-sm text-emerald-300">✓ Cycle created and added to your calendar.</div>}
+            {createError && <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">Unable to create cycle. Please try again.</div>}
+            <div className="flex gap-3">
+              <Button type="button" variant="outline" onClick={() => setShowPreview(false)} className="flex-1 rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800">← Back</Button>
+              <Button type="button" onClick={handleConfirm} disabled={isCreating} className="flex-1 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 font-medium">
+                {isCreating ? 'Creating…' : `Confirm & Create ${doseDates.length} Doses`}
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="bg-slate-900 border border-slate-800 rounded-2xl mb-6">
       <button
