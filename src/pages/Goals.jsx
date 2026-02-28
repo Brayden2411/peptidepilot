@@ -146,6 +146,12 @@ export default function Goals() {
           <ArrowLeft className="w-4 h-4" /> Back
         </Link>
 
+        {/* Banner pointing to unified builder */}
+        <div className="mb-4 flex items-center gap-3 px-4 py-3 bg-violet-50 border border-violet-100 rounded-xl text-sm text-violet-700">
+          <Pill className="w-4 h-4 shrink-0 text-violet-500" />
+          <span>Build new protocols from <Link to={createPageUrl('Schedule')} className="font-semibold underline underline-offset-2 hover:text-violet-900">Cycle Schedule → Build a Protocol</Link></span>
+        </div>
+
         {/* Header */}
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
