@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft, Plus, Settings2, Pill, Pause, Play, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeft, Plus, Settings2, Pill, Pause, Play, Trash2, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSubscription } from '@/components/premium/useSubscription';
@@ -13,7 +13,6 @@ import { useProtocolCompliance } from '@/components/protocol/useProtocolComplian
 import ComplianceRing from '@/components/protocol/ComplianceRing';
 import ActionList from '@/components/protocol/ActionList';
 import WeeklyOptimizationCard from '@/components/protocol/WeeklyOptimizationCard';
-import ProtocolBuilder from '@/components/protocol/ProtocolBuilder';
 
 // Single protocol card with compliance derived from real logs
 function ProtocolCard({ protocol, peptideLogs, wellnessLogs, isPremium, onEdit, onDelete, onToggle }) {
