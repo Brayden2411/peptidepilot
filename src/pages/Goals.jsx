@@ -164,12 +164,11 @@ export default function Goals() {
             <h1 className="text-2xl font-semibold text-slate-900">Protocol Builder</h1>
             <p className="text-sm text-slate-500 mt-0.5">Compliance driven by real logs — no placeholders</p>
           </div>
-          <Button
-            className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 gap-1.5"
-            onClick={() => { setEditingProtocol(null); setBuilderOpen(true); }}
-          >
-            <Plus className="w-4 h-4" /> New Protocol
-          </Button>
+          <Link to={createPageUrl('Schedule')}>
+            <Button className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 gap-1.5">
+              <Plus className="w-4 h-4" /> New Protocol
+            </Button>
+          </Link>
         </div>
 
         {/* Content */}
