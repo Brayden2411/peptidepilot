@@ -195,12 +195,6 @@ export default function Goals() {
         )}
       </div>
 
-      <ProtocolBuilder
-        open={builderOpen}
-        onClose={handleBuilderClose}
-        peptideLogs={peptideLogs}
-        existingProtocol={editingProtocol}
-      />
     </div>
   );
 }
