@@ -570,17 +570,44 @@ export default function Schedule() {
           />
         </PremiumGate>
 
-        {/* ── CYCLE BUILDER ── */}
+        {/* ── UNIFIED BUILDER: Cycle + Protocol Modes ── */}
         <PremiumGate isPremium={isPremium}>
-          <CycleBuilder
-            libraryPeptides={libraryPeptides}
-            onCreateCycle={(data) => createCycleMutation.mutateAsync(data)}
-            isCreating={createCycleMutation.isPending}
-            createError={createCycleMutation.isError}
-            createSuccess={createCycleMutation.isSuccess}
-            forceExpand={showCycleBuilder}
-            onExpandChange={(v) => setShowCycleBuilder(v)}
-          />
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl mb-6 overflow-hidden">
+            {/* Mode switcher */}
+            <div className="flex border-b border-slate-800">
+              <button
+                onClick={() => setBuilderMode('cycle')}
+                className={cn('flex-1 py-3 text-sm font-semibold transition-colors',
+                  builderMode === 'cycle' ? 'text-teal-400 bg-slate-800/60 border-b-2 border-teal-500' : 'text-slate-500 hover:text-slate-300'
+                )}
+              >
+                💊 Build a Peptide Cycle
+              </button>
+              <button
+                onClick={() => setBuilderMode('protocol')}
+                className={cn('flex-1 py-3 text-sm font-semibold transition-colors',
+                  builderMode === 'protocol' ? 'text-violet-400 bg-slate-800/60 border-b-2 border-violet-500' : 'text-slate-500 hover:text-slate-300'
+                )}
+              >
+                🧬 Build a Protocol
+              </button>
+            </div>
+
+            {builderMode === 'cycle' ? (
+              <CycleBuilder
+                libraryPeptides={libraryPeptides}
+                onCreateCycle={(data) => createCycleMutation.mutateAsync(data)}
+                isCreating={createCycleMutation.isPending}
+                createError={createCycleMutation.isError}
+                createSuccess={createCycleMutation.isSuccess}
+                forceExpand={showCycleBuilder}
+                onExpandChange={(v) => setShowCycleBuilder(v)}
+                inlineMode
+              />
+            ) : (
+              <ProtocolMode peptideLogs={peptideLogs} wellnessLogs={[]} />
+            )}
+          </div>
         </PremiumGate>
 
         {/* ── NOTIFICATION BANNERS ── */}
