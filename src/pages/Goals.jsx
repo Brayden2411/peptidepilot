@@ -183,12 +183,11 @@ export default function Goals() {
             <p className="text-sm text-slate-400 mb-5 max-w-xs mx-auto">
               Build a protocol anchored to your peptide cycle. Compliance is calculated automatically from your logs.
             </p>
-            <Button
-              className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 gap-1.5"
-              onClick={() => setBuilderOpen(true)}
-            >
+            <Link to={createPageUrl('Schedule')}>
+            <Button className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 gap-1.5">
               <Plus className="w-4 h-4" /> Build Your First Protocol
             </Button>
+          </Link>
           </div>
         ) : (
           <div className="space-y-6">
