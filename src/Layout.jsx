@@ -48,18 +48,18 @@ export default function Layout({ children }) {
   const currentPath = location.pathname;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-950">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-72 lg:flex-col">
-        <div className="flex flex-col flex-1 bg-white border-r border-slate-100">
-          <div className="p-6 border-b border-slate-100">
+        <div className="flex flex-col flex-1 bg-slate-900 border-r border-slate-800">
+          <div className="p-6 border-b border-slate-800">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
                 <Pill className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="font-semibold text-slate-900">PeptideTrack</h1>
-                <p className="text-xs text-slate-500">Wellness Optimization</p>
+                <h1 className="font-semibold text-white">PeptideTrack</h1>
+                <p className="text-xs text-slate-400">Wellness Optimization</p>
               </div>
             </div>
           </div>
