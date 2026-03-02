@@ -110,7 +110,7 @@ Keep the response informative but accessible. Focus on education rather than med
 
   if (!subLoading && !isPremium) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-slate-950">
         <div className="max-w-2xl mx-auto px-4 py-16 text-center">
           <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-8">
             <ArrowLeft className="w-4 h-4" />
@@ -163,7 +163,7 @@ Keep the response informative but accessible. Focus on education rather than med
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-950">
       <div className="max-w-3xl mx-auto px-4 py-8">
         <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6">
           <ArrowLeft className="w-4 h-4" />

@@ -228,7 +228,7 @@ export default function CycleCalendar() {
   return (
     <div className="min-h-screen bg-slate-950">
       <div className="px-4 lg:px-8 py-8 max-w-5xl mx-auto">
-        <Link to={createPageUrl('Schedule')} className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors">
+        <Link to={createPageUrl('Schedule')} className="inline-flex items-center gap-2 text-slate-400 hover:text-slate-200 mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Cycle Schedule</span>
         </Link>
