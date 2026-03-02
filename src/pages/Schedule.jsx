@@ -618,34 +618,34 @@ export default function Schedule() {
         </div>
 
         {reminders.length === 0 ? (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center mb-6">
-            <Calendar className="w-10 h-10 text-slate-700 mx-auto mb-3" />
-            <h3 className="font-medium text-slate-400 mb-1">No reminders yet</h3>
-            <p className="text-sm text-slate-600">Use "Add Reminder" or "Build Your Cycle" to get started</p>
+          <div className="bg-white border border-slate-100 rounded-2xl p-10 text-center mb-6 shadow-sm">
+            <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+            <h3 className="font-medium text-slate-500 mb-1">No reminders yet</h3>
+            <p className="text-sm text-slate-400">Build a cycle above to create automatic reminders</p>
           </div>
         ) : (
           <div className="space-y-3 mb-6">
             {reminders.map(reminder => (
               <div key={reminder.id}
-                className={cn("bg-slate-900 border border-slate-800 rounded-2xl p-5 transition-opacity", !reminder.is_active && "opacity-50")}>
+                className={cn("bg-white border border-slate-100 rounded-2xl p-5 shadow-sm transition-opacity", !reminder.is_active && "opacity-50")}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-4">
                     <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center shrink-0",
-                      reminder.is_active ? "bg-teal-500/20" : "bg-slate-800")}>
+                      reminder.is_active ? "bg-violet-50" : "bg-slate-100")}>
                       {reminder.is_active
-                        ? <Bell className="w-5 h-5 text-teal-400" />
-                        : <BellOff className="w-5 h-5 text-slate-600" />}
+                        ? <Bell className="w-5 h-5 text-violet-500" />
+                        : <BellOff className="w-5 h-5 text-slate-400" />}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-white">{reminder.peptide_name}</h3>
-                      <p className="text-sm text-slate-400">{reminder.dosage} {reminder.unit} · {reminder.time}</p>
+                      <h3 className="font-semibold text-slate-900">{reminder.peptide_name}</h3>
+                      <p className="text-sm text-slate-500">{reminder.dosage} {reminder.unit} · {reminder.time}</p>
                       <div className="flex gap-1 mt-2 flex-wrap">
                         {daysOfWeek.map(day => (
                           <span key={day}
                             className={cn("w-6 h-6 rounded text-xs flex items-center justify-center font-medium",
                               (reminder.days || []).includes(day)
-                                ? "bg-teal-500/20 text-teal-400"
-                                : "bg-slate-800 text-slate-600"
+                                ? "bg-violet-100 text-violet-600"
+                                : "bg-slate-100 text-slate-400"
                             )}>
                             {day.charAt(0)}
                           </span>
