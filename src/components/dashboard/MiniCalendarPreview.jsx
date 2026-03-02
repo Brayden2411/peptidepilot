@@ -70,7 +70,7 @@ export default function MiniCalendarPreview({ peptideLogs = [] }) {
               {/* Dose info */}
               <div className="flex-1 min-w-0">
                 {total === 0 ? (
-                  <p className="text-xs text-slate-300">No doses</p>
+                  <p className="text-xs text-slate-600">No doses</p>
                 ) : (
                   <div className="flex flex-wrap gap-1">
                     {[...new Set([
@@ -80,7 +80,7 @@ export default function MiniCalendarPreview({ peptideLogs = [] }) {
                     ])].slice(0, 3).map((name, i) => (
                       <span key={i} className={cn(
                         'text-xs px-2 py-0.5 rounded-full font-medium',
-                        isCurrent ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-600'
+                        isCurrent ? 'bg-violet-500/20 text-violet-300' : 'bg-slate-800 text-slate-400'
                       )}>
                         {name}
                       </span>
