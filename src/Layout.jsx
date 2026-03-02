@@ -7,7 +7,7 @@ import {
   Pill, 
   Activity, 
   Calendar, 
-  Target, 
+  
   Book, 
   Brain,
   Menu,
