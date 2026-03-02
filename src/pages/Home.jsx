@@ -8,7 +8,6 @@ import MiniCalendarPreview from '../components/dashboard/MiniCalendarPreview';
 import QuickMetrics from '../components/dashboard/QuickMetrics';
 import ActiveCycleMiniHub from '../components/dashboard/ActiveCycleMiniHub';
 import PremiumInsightTeaser from '../components/dashboard/PremiumInsightTeaser';
-import GoalsProgress from '../components/dashboard/GoalsProgress';
 import { useSubscription } from '../components/premium/useSubscription';
 import { useAppSync } from '../components/core/useAppSync';
 
