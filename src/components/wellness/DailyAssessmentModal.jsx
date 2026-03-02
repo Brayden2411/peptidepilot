@@ -24,9 +24,9 @@ function RatingBar({ value, onChange, isStress }) {
           ? (n <= 3 ? 'emerald' : n <= 6 ? 'amber' : 'red')
           : (n <= 3 ? 'red' : n <= 6 ? 'amber' : 'emerald');
         const colorMap = {
-          emerald: active ? 'bg-emerald-500 text-white border-emerald-500' : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50',
-          amber:   active ? 'bg-amber-500 text-white border-amber-500'     : 'border-amber-200 text-amber-600 hover:bg-amber-50',
-          red:     active ? 'bg-red-500 text-white border-red-500'         : 'border-red-200 text-red-600 hover:bg-red-50',
+          emerald: active ? 'bg-teal-500 text-white border-teal-500' : 'border-slate-600 text-slate-400 hover:bg-teal-500/10 hover:text-teal-400 hover:border-teal-500/50',
+          amber:   active ? 'bg-amber-500 text-white border-amber-500' : 'border-slate-600 text-slate-400 hover:bg-amber-500/10 hover:text-amber-400 hover:border-amber-500/50',
+          red:     active ? 'bg-red-500 text-white border-red-500'    : 'border-slate-600 text-slate-400 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/50',
         };
         return (
           <button
@@ -65,18 +65,18 @@ export default function DailyAssessmentModal({ open, onClose, onSubmit, isSaving
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto p-0">
-        <div className="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 z-10">
+        <div className="sticky top-0 bg-slate-900 border-b border-slate-700 px-6 py-4 z-10">
           <div className="flex items-center justify-between">
             <div>
-              <DialogTitle className="text-base font-semibold text-slate-900">Daily Wellness Assessment</DialogTitle>
+              <DialogTitle className="text-base font-semibold text-slate-100">Daily Wellness Assessment</DialogTitle>
               <p className="text-xs text-slate-400 mt-0.5">{done}/{FIELDS.length} completed · ~30 seconds</p>
             </div>
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+            <button onClick={onClose} className="text-slate-400 hover:text-slate-200">
               <X className="w-5 h-5" />
             </button>
           </div>
           {/* Progress bar */}
-          <div className="mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="mt-3 h-1.5 bg-slate-700 rounded-full overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-teal-400 to-emerald-500 rounded-full transition-all"
               style={{ width: `${(done / FIELDS.length) * 100}%` }}
@@ -84,13 +84,13 @@ export default function DailyAssessmentModal({ open, onClose, onSubmit, isSaving
           </div>
         </div>
 
-        <div className="px-6 py-5 space-y-6">
+        <div className="bg-slate-900 px-6 py-5 space-y-6">
           {FIELDS.map(f => (
             <div key={f.key}>
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-xl">{f.emoji}</span>
                 <div>
-                  <p className="text-sm font-semibold text-slate-800">{f.label}</p>
+                  <p className="text-sm font-semibold text-slate-200">{f.label}</p>
                   <p className="text-xs text-slate-400">{f.desc}</p>
                 </div>
                 {values[f.key] != null && (
@@ -106,7 +106,7 @@ export default function DailyAssessmentModal({ open, onClose, onSubmit, isSaving
           ))}
         </div>
 
-        <div className="sticky bottom-0 bg-white border-t border-slate-100 px-6 py-4">
+        <div className="sticky bottom-0 bg-slate-900 border-t border-slate-700 px-6 py-4">
           <Button
             onClick={handleSubmit}
             disabled={done < 4 || isSaving}
