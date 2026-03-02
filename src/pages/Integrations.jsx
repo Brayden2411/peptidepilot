@@ -70,7 +70,7 @@ export default function Integrations() {
             <span>Back to Dashboard</span>
           </Link>
 
-          <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden">
+          <div className="bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden">
             <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-12 text-center">
               <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mx-auto mb-6">
                 <Lock className="w-10 h-10 text-white" />
@@ -91,7 +91,7 @@ export default function Integrations() {
             <div className="p-8 opacity-50 pointer-events-none">
               <div className="grid gap-4">
                 {providers.map(provider => (
-                  <div key={provider.id} className="bg-slate-100 rounded-xl h-32 animate-pulse" />
+                  <div key={provider.id} className="bg-slate-800 rounded-xl h-32 animate-pulse" />
                 ))}
               </div>
             </div>
@@ -130,7 +130,7 @@ export default function Integrations() {
             return (
               <div
                 key={provider.id}
-                className="bg-white rounded-2xl border border-slate-100 overflow-hidden"
+                className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden"
               >
                 <div className="p-6">
                   <div className="flex items-start gap-4">
@@ -143,7 +143,7 @@ export default function Integrations() {
                     
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold text-slate-900">{provider.name}</h3>
+                        <h3 className="font-semibold text-slate-200">{provider.name}</h3>
                         {isMobileOnly ? (
                           <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
                             <Smartphone className="w-3 h-3" />
@@ -155,7 +155,7 @@ export default function Integrations() {
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-slate-500 mb-3">{provider.description}</p>
+                      <p className="text-sm text-slate-400 mb-3">{provider.description}</p>
                       
                       <div className="flex flex-wrap gap-2">
                         {provider.dataTypes.map(type => {
@@ -189,9 +189,9 @@ export default function Integrations() {
           })}
         </div>
 
-        <div className="mt-8 bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl p-6 border border-slate-200">
-          <h3 className="font-semibold text-slate-900 mb-2">How biometric sync works</h3>
-          <ul className="space-y-2 text-sm text-slate-600">
+        <div className="mt-8 bg-slate-900 rounded-2xl p-6 border border-slate-800">
+          <h3 className="font-semibold text-slate-200 mb-2">How biometric sync works</h3>
+          <ul className="space-y-2 text-sm text-slate-400">
             <li className="flex items-start gap-2">
               <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
               Download the PeptideTrack mobile app (iOS or Android)

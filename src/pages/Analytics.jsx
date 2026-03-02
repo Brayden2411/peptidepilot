@@ -147,7 +147,7 @@ export default function Analytics() {
           <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6">
             <ArrowLeft className="w-4 h-4" />Back to Dashboard
           </Link>
-          <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden">
+          <div className="bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden">
             <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-12 text-center">
               <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mx-auto mb-6">
                 <Lock className="w-10 h-10 text-white" />
@@ -161,8 +161,8 @@ export default function Analytics() {
               </Link>
             </div>
             <div className="p-8 opacity-50 pointer-events-none">
-              <div className="grid md:grid-cols-3 gap-4 mb-6">{[1,2,3].map(i => <div key={i} className="bg-slate-100 rounded-xl h-32 animate-pulse" />)}</div>
-              <div className="bg-slate-100 rounded-xl h-64 animate-pulse" />
+              <div className="grid md:grid-cols-3 gap-4 mb-6">{[1,2,3].map(i => <div key={i} className="bg-slate-800 rounded-xl h-32 animate-pulse" />)}</div>
+              <div className="bg-slate-800 rounded-xl h-64 animate-pulse" />
             </div>
           </div>
         </div>

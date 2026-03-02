@@ -159,21 +159,21 @@ export default function Settings() {
           Back
         </Link>
 
-        <h1 className="text-2xl font-semibold text-slate-900 mb-8">Settings</h1>
+        <h1 className="text-2xl font-semibold text-slate-100 mb-8">Settings</h1>
 
         <div className="space-y-4">
 
           {/* 1. Membership Status */}
-          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
-              <div className="p-2 bg-amber-50 rounded-lg">
-                <Crown className="w-4 h-4 text-amber-600" />
+          <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-800">
+              <div className="p-2 bg-amber-500/10 rounded-lg">
+                <Crown className="w-4 h-4 text-amber-400" />
               </div>
-              <span className="font-medium text-slate-900">Membership Status</span>
+              <span className="font-medium text-slate-200">Membership Status</span>
             </div>
             <div className="px-5 py-4 space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-slate-500">Status</span>
+                <span className="text-sm text-slate-400">Status</span>
                 {isLoading ? (
                   <span className="text-sm text-slate-400">Loading...</span>
                 ) : isPremium ? (
@@ -185,15 +185,15 @@ export default function Settings() {
               {isPremium && (
                 <>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-slate-500">Plan</span>
-                    <span className="text-sm font-medium text-slate-800">
+                    <span className="text-sm text-slate-400">Plan</span>
+                    <span className="text-sm font-medium text-slate-200">
                       {planLabel || '—'}
                     </span>
                   </div>
                   {renewalDate && (
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-500">Next billing date</span>
-                      <span className="text-sm font-medium text-slate-800">{renewalDate}</span>
+                      <span className="text-sm text-slate-400">Next billing date</span>
+                      <span className="text-sm font-medium text-slate-200">{renewalDate}</span>
                     </div>
                   )}
                 </>
@@ -211,12 +211,12 @@ export default function Settings() {
 
           {/* 2. Billing History */}
           {isPremium && (
-            <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
-              <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
-                <div className="p-2 bg-violet-50 rounded-lg">
-                  <Receipt className="w-4 h-4 text-violet-600" />
+            <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-800">
+                <div className="p-2 bg-violet-500/10 rounded-lg">
+                  <Receipt className="w-4 h-4 text-violet-400" />
                 </div>
-                <span className="font-medium text-slate-900">Billing History</span>
+                <span className="font-medium text-slate-200">Billing History</span>
               </div>
               <div className="px-5 py-4">
                 {invoicesLoading ? (
@@ -228,10 +228,10 @@ export default function Settings() {
                     {invoices.map(inv => (
                       <div key={inv.id} className="flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-medium text-slate-800">
+                          <p className="text-sm font-medium text-slate-200">
                             ${inv.amount.toFixed(2)} {inv.currency?.toUpperCase()}
                           </p>
-                          <p className="text-xs text-slate-400">
+                          <p className="text-xs text-slate-500">
                             {new Date(inv.date * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                           </p>
                         </div>
@@ -256,33 +256,33 @@ export default function Settings() {
           )}
 
           {/* 3. Notification Preferences */}
-          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
-              <div className="p-2 bg-blue-50 rounded-lg">
-                <Bell className="w-4 h-4 text-blue-600" />
+          <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-800">
+              <div className="p-2 bg-blue-500/10 rounded-lg">
+                <Bell className="w-4 h-4 text-blue-400" />
               </div>
-              <span className="font-medium text-slate-900">Notification Preferences</span>
+              <span className="font-medium text-slate-200">Notification Preferences</span>
             </div>
             <div className="px-5 py-4 space-y-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-sm font-medium text-slate-800">Daily Reminders</p>
-                  <p className="text-xs text-slate-400">Get a daily check-in prompt</p>
+                  <p className="text-sm font-medium text-slate-200">Daily Reminders</p>
+                  <p className="text-xs text-slate-500">Get a daily check-in prompt</p>
                 </div>
                 <Switch checked={notifDaily} onCheckedChange={setNotifDaily} />
               </div>
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-sm font-medium text-slate-800">Peptide Reminders</p>
-                  <p className="text-xs text-slate-400">Scheduled dose notifications</p>
+                  <p className="text-sm font-medium text-slate-200">Peptide Reminders</p>
+                  <p className="text-xs text-slate-500">Scheduled dose notifications</p>
                 </div>
                 <Switch checked={notifPeptide} onCheckedChange={setNotifPeptide} />
               </div>
               <div className="flex justify-between items-center">
                 <div>
-                  <p className="text-sm font-medium text-slate-800">Cycle Reminders</p>
-                  <p className="text-xs text-slate-400">Cycle phase & protocol alerts</p>
-                  {!isPremium && <p className="text-xs text-amber-500 mt-0.5">Premium only</p>}
+                  <p className="text-sm font-medium text-slate-200">Cycle Reminders</p>
+                  <p className="text-xs text-slate-500">Cycle phase & protocol alerts</p>
+                  {!isPremium && <p className="text-xs text-amber-400 mt-0.5">Premium only</p>}
                 </div>
                 <Switch checked={notifCycle && isPremium} onCheckedChange={setNotifCycle} disabled={!isPremium} />
               </div>
@@ -330,21 +330,21 @@ export default function Settings() {
           </div>
 
           {/* 4. Data & Privacy */}
-          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
-              <div className="p-2 bg-slate-50 rounded-lg">
-                <Shield className="w-4 h-4 text-slate-500" />
+          <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-800">
+              <div className="p-2 bg-slate-800 rounded-lg">
+                <Shield className="w-4 h-4 text-slate-400" />
               </div>
-              <span className="font-medium text-slate-900">Data & Privacy</span>
+              <span className="font-medium text-slate-200">Data & Privacy</span>
             </div>
             <div className="divide-y divide-slate-100">
               <button
                 onClick={handleExportData}
-                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-slate-50 transition-colors"
+                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-slate-800 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <Download className="w-4 h-4 text-slate-400" />
-                  <span className="text-sm font-medium text-slate-700">
+                  <span className="text-sm font-medium text-slate-300">
                     {exportLoading ? 'Exporting...' : 'Export My Data'}
                   </span>
                 </div>
@@ -356,16 +356,16 @@ export default function Settings() {
 
           {/* Developer Tools — only visible in dev/preview environments */}
           {isDev && (
-            <div className="bg-white rounded-2xl border border-dashed border-slate-300 overflow-hidden">
-              <div className="flex items-center gap-3 px-5 py-4 border-b border-dashed border-slate-200">
-                <div className="p-2 bg-slate-100 rounded-lg">
-                  <Bug className="w-4 h-4 text-slate-500" />
+            <div className="bg-slate-900 rounded-2xl border border-dashed border-slate-700 overflow-hidden">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-dashed border-slate-700">
+                <div className="p-2 bg-slate-800 rounded-lg">
+                  <Bug className="w-4 h-4 text-slate-400" />
                 </div>
-                <span className="font-medium text-slate-500">Developer Tools</span>
-                <span className="ml-auto text-xs bg-slate-100 text-slate-400 px-2 py-0.5 rounded-full">Dev Only</span>
+                <span className="font-medium text-slate-400">Developer Tools</span>
+                <span className="ml-auto text-xs bg-slate-800 text-slate-500 px-2 py-0.5 rounded-full">Dev Only</span>
               </div>
               <div className="px-5 py-4 space-y-3">
-                <p className="text-xs text-slate-400">Use these tools to reset and retest the full subscription flow without creating a new account.</p>
+                <p className="text-xs text-slate-500">Use these tools to reset and retest the full subscription flow without creating a new account.</p>
                 <div className="flex gap-2 flex-wrap">
                   <button
                     onClick={handleDevReset}
@@ -397,7 +397,7 @@ export default function Settings() {
           )}
 
           {/* Separator */}
-          <div className="border-t border-slate-200 my-2" />
+          <div className="border-t border-slate-800 my-2" />
 
           {/* Bottom actions */}
           <div className="flex flex-col gap-2">
@@ -405,13 +405,13 @@ export default function Settings() {
               <button
                 onClick={handleManageSubscription}
                 disabled={portalLoading}
-                className="w-full flex items-center justify-between px-5 py-4 bg-white rounded-2xl border border-slate-100 text-left hover:bg-slate-50 transition-colors"
+                className="w-full flex items-center justify-between px-5 py-4 bg-slate-900 rounded-2xl border border-slate-800 text-left hover:bg-slate-800 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-amber-50 rounded-lg">
-                    <Crown className="w-4 h-4 text-amber-500" />
+                  <div className="p-2 bg-amber-500/10 rounded-lg">
+                    <Crown className="w-4 h-4 text-amber-400" />
                   </div>
-                  <span className="text-sm font-medium text-slate-700">
+                  <span className="text-sm font-medium text-slate-300">
                     {portalLoading ? 'Opening...' : 'Manage Subscription'}
                   </span>
                 </div>
@@ -420,9 +420,9 @@ export default function Settings() {
             )}
             <button
               onClick={handleSignOut}
-              className="w-full flex items-center gap-3 px-5 py-4 bg-white rounded-2xl border border-slate-100 text-left hover:bg-red-50 transition-colors"
+              className="w-full flex items-center gap-3 px-5 py-4 bg-slate-900 rounded-2xl border border-slate-800 text-left hover:bg-red-500/10 transition-colors"
             >
-              <div className="p-2 bg-red-50 rounded-lg">
+              <div className="p-2 bg-red-500/10 rounded-lg">
                 <LogOut className="w-4 h-4 text-red-500" />
               </div>
               <span className="text-sm font-medium text-red-500">Sign Out</span>

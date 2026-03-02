@@ -94,7 +94,7 @@ export default function Premium() {
             <span>Back to Dashboard</span>
           </Link>
 
-          <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-8 text-white text-center">
+          <div className="bg-slate-800 border border-slate-700 rounded-3xl p-8 text-white text-center">
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mx-auto mb-6">
               <Crown className="w-10 h-10 text-white" />
             </div>
@@ -116,13 +116,13 @@ export default function Premium() {
 
           <div className="mt-8 grid sm:grid-cols-2 gap-4">
             {features.map((feature, idx) => (
-              <div key={idx} className="bg-white rounded-xl p-5 border border-slate-100 flex items-start gap-4">
-                <div className="p-2 bg-amber-50 rounded-lg">
-                  <feature.icon className="w-5 h-5 text-amber-600" />
+              <div key={idx} className="bg-slate-900 rounded-xl p-5 border border-slate-800 flex items-start gap-4">
+                <div className="p-2 bg-amber-500/10 rounded-lg">
+                  <feature.icon className="w-5 h-5 text-amber-400" />
                 </div>
                 <div>
-                  <h3 className="font-medium text-slate-900">{feature.title}</h3>
-                  <p className="text-sm text-slate-500">{feature.description}</p>
+                  <h3 className="font-medium text-slate-200">{feature.title}</h3>
+                  <p className="text-sm text-slate-400">{feature.description}</p>
                 </div>
               </div>
             ))}
@@ -145,24 +145,24 @@ export default function Premium() {
             <Sparkles className="w-4 h-4" />
             Premium Membership
           </div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-4">
+          <h1 className="text-4xl font-bold text-slate-100 mb-4">
             Unlock Your True Potential
           </h1>
-          <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+          <p className="text-xl text-slate-400 max-w-2xl mx-auto">
             Get the edge with deeper insights, smarter analytics, and seamless health integrations.
           </p>
         </div>
 
         <div className="max-w-sm mx-auto mb-10">
-          <div className="relative bg-white rounded-2xl p-8 text-center border-2 border-amber-500 shadow-lg">
+          <div className="relative bg-slate-900 rounded-2xl p-8 text-center border-2 border-amber-500 shadow-lg">
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-medium px-4 py-1 rounded-full">
               Simple Pricing
             </div>
             <div className="flex items-baseline gap-1 justify-center mb-1">
-              <span className="text-5xl font-bold text-slate-900">$5.99</span>
-              <span className="text-slate-500">/month</span>
+              <span className="text-5xl font-bold text-slate-100">$5.99</span>
+              <span className="text-slate-400">/month</span>
             </div>
-            <p className="text-sm text-slate-500 mb-6">Cancel anytime. No questions asked.</p>
+            <p className="text-sm text-slate-400 mb-6">Cancel anytime. No questions asked.</p>
             <Button
               onClick={() => subscribeMutation.mutate()}
               disabled={subscribeMutation.isPending}
@@ -175,23 +175,23 @@ export default function Premium() {
         </div>
 
         <div className="mt-16">
-          <h2 className="text-2xl font-semibold text-slate-900 text-center mb-8">
+          <h2 className="text-2xl font-semibold text-slate-100 text-center mb-8">
             Everything in Premium
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {features.map((feature, idx) => (
-              <div key={idx} className="bg-white rounded-xl p-5 border border-slate-100">
-                <div className="p-2 bg-slate-50 rounded-lg w-fit mb-3">
-                  <feature.icon className="w-5 h-5 text-slate-600" />
+              <div key={idx} className="bg-slate-900 rounded-xl p-5 border border-slate-800">
+                <div className="p-2 bg-slate-800 rounded-lg w-fit mb-3">
+                  <feature.icon className="w-5 h-5 text-slate-400" />
                 </div>
-                <h3 className="font-medium text-slate-900 mb-1">{feature.title}</h3>
-                <p className="text-sm text-slate-500">{feature.description}</p>
+                <h3 className="font-medium text-slate-200 mb-1">{feature.title}</h3>
+                <p className="text-sm text-slate-400">{feature.description}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="mt-12 text-center text-sm text-slate-500">
+        <div className="mt-12 text-center text-sm text-slate-500 [&>p]:text-slate-500">
           <p>Cancel anytime. No questions asked.</p>
         </div>
       </div>

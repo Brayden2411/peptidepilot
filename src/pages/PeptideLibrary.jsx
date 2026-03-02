@@ -204,8 +204,8 @@ Keep it educational and evidence-based. Use markdown formatting.`,
         </Link>
 
         <div className="mb-8">
-          <h1 className="text-2xl font-semibold text-slate-900 mb-2">Peptide Library</h1>
-          <p className="text-slate-500">Research-backed information on popular peptides</p>
+          <h1 className="text-2xl font-semibold text-slate-100 mb-2">Peptide Library</h1>
+          <p className="text-slate-400">Research-backed information on popular peptides</p>
         </div>
 
         <div className="space-y-4 mb-8">
@@ -227,8 +227,8 @@ Keep it educational and evidence-based. Use markdown formatting.`,
                 className={cn(
                   "px-4 py-2 rounded-full text-sm font-medium transition-all capitalize",
                   selectedCategory === cat
-                    ? "bg-slate-900 text-white"
-                    : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+                    ? "bg-teal-500 text-white"
+                    : "bg-slate-800 text-slate-400 hover:bg-slate-700 border border-slate-700"
                 )}
               >
                 {cat === 'all' ? 'All' : cat.replace('_', ' ')}
@@ -242,11 +242,11 @@ Keep it educational and evidence-based. Use markdown formatting.`,
             <button
               key={peptide.name + idx}
               onClick={() => loadDetails(peptide)}
-              className="bg-white rounded-2xl p-6 border border-slate-100 text-left hover:shadow-lg transition-all hover:-translate-y-1"
+              className="bg-slate-900 rounded-2xl p-6 border border-slate-800 text-left hover:border-slate-700 hover:shadow-lg transition-all hover:-translate-y-1"
             >
               <div className="flex items-start justify-between mb-3">
-                <div className="p-2 bg-slate-50 rounded-lg">
-                  <Beaker className="w-5 h-5 text-slate-600" />
+                <div className="p-2 bg-slate-800 rounded-lg">
+                  <Beaker className="w-5 h-5 text-slate-400" />
                 </div>
                 <Badge 
                   variant="outline" 
@@ -255,9 +255,9 @@ Keep it educational and evidence-based. Use markdown formatting.`,
                   {peptide.category?.replace('_', ' ')}
                 </Badge>
               </div>
-              <h3 className="font-semibold text-slate-900 mb-2">{peptide.name}</h3>
-              <p className="text-sm text-slate-500 line-clamp-2">{peptide.description}</p>
-              <div className="flex items-center gap-1 mt-4 text-sm text-slate-400">
+              <h3 className="font-semibold text-slate-200 mb-2">{peptide.name}</h3>
+              <p className="text-sm text-slate-400 line-clamp-2">{peptide.description}</p>
+              <div className="flex items-center gap-1 mt-4 text-sm text-slate-500">
                 <span>Learn more</span>
                 <ChevronRight className="w-4 h-4" />
               </div>
