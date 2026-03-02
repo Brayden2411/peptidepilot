@@ -3,6 +3,47 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Pill } from 'lucide-react';
 import { format, parseISO, subDays, differenceInDays } from 'date-fns';
 
+// Calculate a 0-100 performance score for a peptide
+function calcPerformanceScore(p, allLogs) {
+  let score = 0;
+
+  // 1. Adherence (30pts): how many of the last 30 days had a dose
+  const last30 = subDays(new Date(), 30);
+  const recentDoses = p.doses.filter(d => new Date(d.date) >= last30);
+  const uniqueDays = new Set(recentDoses.map(d => d.date)).size;
+  const adherence = Math.min(uniqueDays / 20, 1); // ~5x/week ideal = 20/30 days
+  score += adherence * 30;
+
+  // 2. Frequency consistency (25pts): check regularity via freq spread
+  const freq = parseFloat(p.freqPerWeek);
+  const freqScore = freq >= 3 ? 1 : freq >= 1.5 ? 0.65 : freq > 0 ? 0.35 : 0;
+  score += freqScore * 25;
+
+  // 3. Recency (20pts): penalise if last dose was long ago
+  const daysSinceLast = p.lastUsed ? differenceInDays(new Date(), new Date(p.lastUsed)) : 60;
+  const recencyScore = daysSinceLast <= 2 ? 1 : daysSinceLast <= 7 ? 0.7 : daysSinceLast <= 14 ? 0.4 : 0.1;
+  score += recencyScore * 20;
+
+  // 4. Cycle consistency (15pts): has a schedule
+  const hasCycle = !!p.cycleAssociation;
+  score += hasCycle ? 15 : 0;
+
+  // 5. Placeholder: impact on metrics (10pts) — always moderate for now
+  score += 6;
+
+  return Math.min(100, Math.round(score));
+}
+
+function PerformanceScore({ score }) {
+  const color = score >= 70 ? 'text-teal-400' : score >= 45 ? 'text-yellow-400' : 'text-red-400';
+  const bg = score >= 70 ? 'bg-teal-500/10 border-teal-500/20' : score >= 45 ? 'bg-yellow-500/10 border-yellow-500/20' : 'bg-red-500/10 border-red-500/20';
+  return (
+    <span className={`ml-2 inline-flex items-center text-xs font-bold px-1.5 py-0.5 rounded border ${bg} ${color}`}>
+      {score}
+    </span>
+  );
+}
+
 const PEPTIDE_NOTES = {
   'BPC-157': 'Research peptide studied for gut and tissue support. Often used in recovery protocols.',
   'TB-500': 'Thymosin Beta-4 fragment studied for flexibility and recovery. Commonly cycled.',
@@ -39,6 +80,15 @@ export default function PeptideUsageTable({ peptideLogs, reminders }) {
       const freqPerWeek = (recentDoses.length / weeksInRange).toFixed(1);
       const avgDosage = p.doses.length > 0 ? (p.totalDosage / p.doses.length).toFixed(1) : 0;
       const cycleReminder = reminders.find(r => r.peptide_name === p.name);
+      const cycleAssociation = cycleReminder ? `${cycleReminder.time} · ${cycleReminder.days?.length ? cycleReminder.days.join(', ') : 'Daily'}` : null;
+
+      const partialP = {
+        name: p.name,
+        doses: p.doses,
+        freqPerWeek,
+        lastUsed: sortedDates[0] || null,
+        cycleAssociation,
+      };
 
       return {
         name: p.name,
@@ -47,9 +97,10 @@ export default function PeptideUsageTable({ peptideLogs, reminders }) {
         unit,
         freqPerWeek,
         lastUsed: sortedDates[0] || null,
-        cycleAssociation: cycleReminder ? `${cycleReminder.time} · ${cycleReminder.days?.length ? cycleReminder.days.join(', ') : 'Daily'}` : null,
+        cycleAssociation,
         totalDoses: p.doses.length,
         note: PEPTIDE_NOTES[p.name] || null,
+        performanceScore: calcPerformanceScore(partialP),
       };
     }).sort((a, b) => b.totalDoses - a.totalDoses);
   }, [peptideLogs, reminders]);
@@ -91,8 +142,9 @@ export default function PeptideUsageTable({ peptideLogs, reminders }) {
                 <React.Fragment key={p.name}>
                   <tr className={`border-b border-slate-800 ${i % 2 === 0 ? 'bg-transparent' : 'bg-slate-800/40'}`}>
                     <td className="py-3 px-3">
-                      <span className="font-medium text-slate-200">{p.name}</span>
-                      {i < 3 && <span className="ml-2 text-xs bg-teal-500/10 text-teal-400 px-1.5 py-0.5 rounded-full">Top {i + 1}</span>}
+                     <span className="font-medium text-slate-200">{p.name}</span>
+                     {i < 3 && <span className="ml-2 text-xs bg-teal-500/10 text-teal-400 px-1.5 py-0.5 rounded-full">Top {i + 1}</span>}
+                     <PerformanceScore score={p.performanceScore} />
                     </td>
                     <td className="py-3 px-3 text-right text-slate-300">{p.totalMonthlyDosage} {p.unit}</td>
                     <td className="py-3 px-3 text-right text-slate-300">{p.avgDosage} {p.unit}</td>

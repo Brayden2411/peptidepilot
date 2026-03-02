@@ -41,6 +41,23 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+const MicroTrendLabel = ({ current, previous }) => {
+  if (current == null || previous == null) return null;
+  const diff = current - previous;
+  const absDiff = Math.abs(diff);
+
+  if (absDiff < 0.3) {
+    return <span className="text-xs text-slate-400 font-medium">→ Stable</span>;
+  }
+  if (diff > 0) {
+    return <span className="text-xs text-emerald-300 font-medium">↑ Improving</span>;
+  }
+  if (diff < -1.5) {
+    return <span className="text-xs text-yellow-400 font-medium">⚠ Needs attention</span>;
+  }
+  return <span className="text-xs text-red-400 font-medium">↓ Declining</span>;
+};
+
 const TrendIndicator = ({ current, previous }) => {
   const diff = current - previous;
   const percentage = previous > 0 ? ((diff / previous) * 100).toFixed(1) : 0;
@@ -290,7 +307,7 @@ export default function Analytics() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-slate-900">{currentAvg[m.key]}</span>
-                      <TrendIndicator current={parseFloat(currentAvg[m.key])} previous={parseFloat(previousAvg[m.key])} />
+                      <MicroTrendLabel current={parseFloat(currentAvg[m.key])} previous={parseFloat(previousAvg[m.key])} />
                     </div>
                   </div>
                 ))
