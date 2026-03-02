@@ -10,13 +10,11 @@ import { useSubscription } from '@/components/premium/useSubscription';
 import { useAppSync } from '@/components/core/useAppSync';
 import PremiumBadge from '@/components/premium/PremiumBadge';
 
-import HowYouveBeenFeeling from '@/components/analytics/HowYouveBeenFeeling';
-import PeptideBenefitsOverview from '@/components/analytics/PeptideBenefitsOverview';
-import WhatIsHelpingYou from '@/components/analytics/WhatIsHelpingYou';
-import WhatsDrainingYou from '@/components/analytics/WhatsDrainingYou';
-import PeptideConsistencyTracker from '@/components/analytics/PeptideConsistencyTracker';
-import WeeklyWellnessReflection from '@/components/analytics/WeeklyWellnessReflection';
-import AIInsights from '@/components/analytics/AIInsights';
+import PeptideHistoryLog from '@/components/analytics/PeptideHistoryLog';
+import WellnessLogHistory from '@/components/analytics/WellnessLogHistory';
+import PeptideAnalyticsCards from '@/components/analytics/PeptideAnalyticsCards';
+import PeptideImpactInsights from '@/components/analytics/PeptideImpactInsights';
+import TopPeptideUsage from '@/components/analytics/TopPeptideUsage';
 
 export default function Analytics() {
   const { isPremium, isLoading: subLoading } = useSubscription();
@@ -47,12 +45,7 @@ export default function Analytics() {
   });
 
   const handleExport = () => {
-    const snapshot = {
-      exportedAt: new Date().toISOString(),
-      peptideLogs,
-      wellnessLogs,
-      reminders,
-    };
+    const snapshot = { exportedAt: new Date().toISOString(), peptideLogs, wellnessLogs, reminders };
     const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -77,7 +70,7 @@ export default function Analytics() {
                 <Lock className="w-10 h-10 text-white" />
               </div>
               <h1 className="text-3xl font-semibold text-white mb-3">Unlock Your True Potential</h1>
-              <p className="text-slate-400 max-w-md mx-auto mb-8">Advanced analytics, AI insights, peptide breakdowns, and more.</p>
+              <p className="text-slate-400 max-w-md mx-auto mb-8">Full peptide history, analytics, impact insights, and more.</p>
               <Link to={createPageUrl('Premium')}>
                 <Button className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl h-12 px-8 text-base">
                   <Crown className="w-5 h-5 mr-2" />Get the edge. Upgrade for $5.99/month.
@@ -104,38 +97,31 @@ export default function Analytics() {
         <div className="flex items-start justify-between mb-8">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-2xl font-semibold text-slate-200">Your Wellness Story</h1>
+              <h1 className="text-2xl font-semibold text-slate-200">Analytics</h1>
               <PremiumBadge size="sm" />
             </div>
-            <p className="text-slate-400 text-sm">A calm, friendly look at how you've been doing</p>
+            <p className="text-slate-400 text-sm">History, patterns, and peptide intelligence</p>
           </div>
           <Button variant="ghost" onClick={handleExport} className="text-slate-500 hover:text-slate-300 gap-2">
-            <Download className="w-4 h-4" />
-            Export
+            <Download className="w-4 h-4" />Export
           </Button>
         </div>
 
         <div className="space-y-5">
-          {/* 1. How You've Been Feeling */}
-          <HowYouveBeenFeeling wellnessLogs={wellnessLogs} />
+          {/* 1. Peptide History */}
+          <PeptideHistoryLog peptideLogs={peptideLogs} />
 
-          {/* 2 + 3 side by side on larger screens */}
-          <div className="grid md:grid-cols-2 gap-5">
-            <WhatIsHelpingYou peptideLogs={peptideLogs} wellnessLogs={wellnessLogs} />
-            <WhatsDrainingYou peptideLogs={peptideLogs} wellnessLogs={wellnessLogs} />
-          </div>
+          {/* 2. Wellness Log History */}
+          <WellnessLogHistory wellnessLogs={wellnessLogs} />
 
-          {/* 4. Peptide Consistency Tracker */}
-          <PeptideConsistencyTracker peptideLogs={peptideLogs} />
+          {/* 3. Peptide Analytics */}
+          <PeptideAnalyticsCards peptideLogs={peptideLogs} />
 
-          {/* 5. Peptide Benefits Overview */}
-          <PeptideBenefitsOverview peptideLogs={peptideLogs} cycles={cycles} />
+          {/* 4. Impact Insights */}
+          <PeptideImpactInsights peptideLogs={peptideLogs} wellnessLogs={wellnessLogs} />
 
-          {/* 6. Weekly Wellness Reflection */}
-          <WeeklyWellnessReflection wellnessLogs={wellnessLogs} peptideLogs={peptideLogs} />
-
-          {/* 7. AI Insights */}
-          <AIInsights peptideLogs={peptideLogs} reminders={reminders} wellnessLogs={wellnessLogs} />
+          {/* 5. Top Usage */}
+          <TopPeptideUsage peptideLogs={peptideLogs} />
         </div>
       </div>
     </div>
