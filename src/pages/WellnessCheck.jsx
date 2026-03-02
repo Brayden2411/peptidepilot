@@ -19,6 +19,7 @@ import PillarCards from '@/components/wellness/PillarCards';
 import PeptideImpactCard from '@/components/wellness/PeptideImpactCard';
 import MicroTrends from '@/components/wellness/MicroTrends';
 import WeeklySummaryCard from '@/components/wellness/WeeklySummaryCard';
+import PeptideSuggestionCard from '@/components/wellness/PeptideSuggestionCard';
 
 // ── Animated score ring ──────────────────────────────────────────────────────
 function ScoreRing({ score, statusLabel }) {
