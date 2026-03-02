@@ -228,6 +228,9 @@ export default function WellnessCheck() {
           )}
         </div>
 
+        {/* ── Peptide Suggestions ──────────────────────────────────────── */}
+        <PeptideSuggestionCard todayLog={todayLog} isPremium={isPremium} />
+
         {/* ── Four Pillars ─────────────────────────────────────────────── */}
         <div>
           <h2 className="text-sm font-semibold text-slate-300 mb-3">Today's Pillars</h2>
