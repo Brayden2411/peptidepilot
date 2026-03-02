@@ -48,9 +48,9 @@ function PremiumGate({ isPremium, children }) {
   return (
     <div className="relative">
       <div className="pointer-events-none select-none blur-sm opacity-60">{children}</div>
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/50 rounded-2xl">
-        <Lock className="w-8 h-8 text-amber-400" />
-        <p className="text-white font-semibold text-sm">Premium Feature</p>
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-100/80 rounded-2xl">
+        <Lock className="w-8 h-8 text-amber-500" />
+        <p className="text-slate-800 font-semibold text-sm">Premium Feature</p>
         <Link to={createPageUrl('Premium')}>
           <Button size="sm" className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl">
             <Crown className="w-4 h-4 mr-1.5" /> Upgrade to Premium
