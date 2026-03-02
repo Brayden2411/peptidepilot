@@ -569,7 +569,7 @@ export default function Schedule() {
 
         {/* ── CYCLE BUILDER ── */}
         <PremiumGate isPremium={isPremium}>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl mb-6 overflow-hidden">
+          <div className="bg-white border border-slate-100 rounded-2xl mb-6 overflow-hidden shadow-sm">
             <CycleBuilder
               libraryPeptides={libraryPeptides}
               onCreateCycle={(data) => createCycleMutation.mutateAsync(data)}
@@ -585,20 +585,20 @@ export default function Schedule() {
 
         {/* ── NOTIFICATION BANNERS ── */}
         {notifPermission === 'denied' && (
-          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-red-950/40 border-red-800/50">
-            <BellRing className="w-5 h-5 shrink-0 text-red-400" />
+          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-red-50 border-red-100">
+            <BellRing className="w-5 h-5 shrink-0 text-red-500" />
             <div className="flex-1">
-              <p className="font-medium text-red-300 text-sm">Notifications blocked in your browser</p>
-              <p className="text-xs text-red-400/70 mt-0.5">Please enable them in your browser settings to use Cycle reminders.</p>
+              <p className="font-medium text-red-700 text-sm">Notifications blocked in your browser</p>
+              <p className="text-xs text-red-400 mt-0.5">Please enable them in your browser settings to use Cycle reminders.</p>
             </div>
           </div>
         )}
         {notifPermission !== 'granted' && notifPermission !== 'denied' && notifPermission !== 'unsupported' && (
-          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-teal-950/40 border-teal-700/50">
-            <BellRing className="w-5 h-5 shrink-0 text-teal-400" />
+          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-violet-50 border-violet-100">
+            <BellRing className="w-5 h-5 shrink-0 text-violet-500" />
             <div className="flex-1">
-              <p className="font-medium text-teal-300 text-sm">Enable Cycle Schedule notifications</p>
-              <p className="text-xs text-teal-400/70 mt-0.5">Please enable notifications to use reminders.</p>
+              <p className="font-medium text-violet-700 text-sm">Enable Cycle Schedule notifications</p>
+              <p className="text-xs text-violet-400 mt-0.5">Please enable notifications to use reminders.</p>
             </div>
             <Button size="sm" onClick={handleEnableNotifications}
               className="rounded-xl bg-teal-600 hover:bg-teal-500 text-white shrink-0">
