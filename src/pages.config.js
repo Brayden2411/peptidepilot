@@ -50,7 +50,6 @@
 import Analytics from './pages/Analytics';
 import Assessment from './pages/Assessment';
 import CycleCalendar from './pages/CycleCalendar';
-import Goals from './pages/Goals';
 import Home from './pages/Home';
 import Integrations from './pages/Integrations';
 import LogPeptide from './pages/LogPeptide';
@@ -66,7 +65,6 @@ export const PAGES = {
     "Analytics": Analytics,
     "Assessment": Assessment,
     "CycleCalendar": CycleCalendar,
-    "Goals": Goals,
     "Home": Home,
     "Integrations": Integrations,
     "LogPeptide": LogPeptide,

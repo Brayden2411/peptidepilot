@@ -27,7 +27,7 @@ const navItems = [
   { name: 'Log Peptide', icon: Pill, page: 'LogPeptide' },
   { name: 'Wellness', icon: Activity, page: 'WellnessCheck' },
   { name: 'Cycle Schedule', icon: Calendar, page: 'Schedule' },
-  { name: 'Protocols', icon: Target, page: 'Goals' },
+
   { name: 'Library', icon: Book, page: 'PeptideLibrary' },
   { name: 'AI Assessment', icon: Brain, page: 'Assessment' },
   { name: 'Analytics', icon: BarChart3, page: 'Analytics', highlight: true },
