@@ -492,9 +492,9 @@ export default function Schedule() {
   const activeCycles = React.useMemo(() => cycles.filter(c => c.status === 'active' || c.status === 'paused'), [cycles]);
 
   return (
-    <div className="min-h-screen bg-slate-950">
+    <div className="min-h-screen bg-slate-50">
       <div className="max-w-3xl mx-auto px-4 py-8">
-        <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors">
+        <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-6 transition-colors text-sm">
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Dashboard</span>
         </Link>
@@ -502,12 +502,12 @@ export default function Schedule() {
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-teal-500/20">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-sm">
               <Bell className="w-5 h-5 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-white">Cycle Schedule</h1>
+            <h1 className="text-2xl font-semibold text-slate-900">Cycle Schedule</h1>
           </div>
-          <p className="text-slate-400 text-sm ml-[52px]">
+          <p className="text-slate-500 text-sm ml-[52px]">
             Build, track, and manage your peptide cycles.
           </p>
         </div>
