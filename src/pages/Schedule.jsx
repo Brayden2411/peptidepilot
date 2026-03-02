@@ -601,7 +601,7 @@ export default function Schedule() {
               <p className="text-xs text-violet-400 mt-0.5">Please enable notifications to use reminders.</p>
             </div>
             <Button size="sm" onClick={handleEnableNotifications}
-              className="rounded-xl bg-teal-600 hover:bg-teal-500 text-white shrink-0">
+              className="rounded-xl bg-violet-600 hover:bg-violet-500 text-white shrink-0">
               Enable
             </Button>
           </div>
@@ -609,9 +609,9 @@ export default function Schedule() {
 
         {/* ── REMINDERS LIST ── */}
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-white font-semibold">Reminders</h2>
+          <h2 className="text-slate-900 font-semibold">Reminders</h2>
           {notifPermission === 'granted' && reminders.length > 0 && (
-            <span className="text-xs text-teal-400 flex items-center gap-1">
+            <span className="text-xs text-emerald-600 flex items-center gap-1">
               <Bell className="w-3 h-3" /> Active
             </span>
           )}
