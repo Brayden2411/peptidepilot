@@ -69,23 +69,24 @@ function MonthCard({ monthKey, peptideLogs, wellnessLogs, prevWellnessLogs, onCl
         </div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div>
-          <p className="text-xs text-slate-500">Peptide Logs</p>
-          <p className="text-lg font-bold text-slate-200">{peptideLogs.length}</p>
-        </div>
-        <div>
-          <p className="text-xs text-slate-500">Wellness Logs</p>
-          <p className="text-lg font-bold text-slate-200">{wellnessLogs.length}</p>
-        </div>
-        <div>
-          <p className="text-xs text-slate-500">Top Peptide</p>
-          <p className="text-sm font-semibold text-teal-400 truncate">{topPeptide ?? '—'}</p>
-        </div>
-        <div>
-          <p className="text-xs text-slate-500">Avg Wellness</p>
-          <p className="text-lg font-bold text-slate-200">{avgWellness ? avgWellness.toFixed(1) : '—'}</p>
-        </div>
+      <div>
+        <p className="text-xs text-slate-500">Peptide Logs</p>
+        <p className="text-lg font-bold text-slate-200">{peptideLogs.length}</p>
       </div>
+      <div>
+        <p className="text-xs text-slate-500">Wellness Logs</p>
+        <p className="text-lg font-bold text-slate-200">{wellnessLogs.length}</p>
+      </div>
+      <div>
+        <p className="text-xs text-slate-500">Top Peptide</p>
+        <p className="text-sm font-semibold text-teal-400 truncate">{topPeptide ?? '—'}</p>
+      </div>
+      <div>
+        <p className="text-xs text-slate-500">Avg Wellness</p>
+        <p className="text-lg font-bold text-slate-200">{avgWellness ? avgWellness.toFixed(1) : '—'}</p>
+      </div>
+      </div>
+      <p className="text-xs text-slate-600 mt-3 group-hover:text-slate-400 transition-colors">Tap to see full history & insights →</p>
     </button>
   );
 }
