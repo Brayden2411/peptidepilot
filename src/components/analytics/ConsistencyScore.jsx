@@ -53,7 +53,7 @@ export default function ConsistencyScore({ peptideLogs, reminders }) {
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center py-4 gap-3">
         <svg width="120" height="120" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" strokeWidth="10" />
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#334155" strokeWidth="10" />
           <circle
             cx="50" cy="50" r="40" fill="none"
             stroke={color} strokeWidth="10"
@@ -62,7 +62,7 @@ export default function ConsistencyScore({ peptideLogs, reminders }) {
             transform="rotate(-90 50 50)"
             style={{ transition: 'stroke-dasharray 0.6s ease' }}
           />
-          <text x="50" y="46" textAnchor="middle" fontSize="18" fontWeight="bold" fill="#1e293b">
+          <text x="50" y="46" textAnchor="middle" fontSize="18" fontWeight="bold" fill="#e2e8f0">
             {score !== null ? `${score}` : '—'}
           </text>
           {score !== null && (

@@ -77,7 +77,7 @@ export default function PeptideUsageTable({ peptideLogs, reminders }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-100">
+              <tr className="border-b border-slate-700">
                 <th className="text-left py-2 px-3 text-slate-500 font-medium">Peptide</th>
                 <th className="text-right py-2 px-3 text-slate-500 font-medium">Monthly Total</th>
                 <th className="text-right py-2 px-3 text-slate-500 font-medium">Avg/Dose</th>
@@ -89,27 +89,27 @@ export default function PeptideUsageTable({ peptideLogs, reminders }) {
             <tbody>
               {peptideStats.map((p, i) => (
                 <React.Fragment key={p.name}>
-                  <tr className={`border-b border-slate-50 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}>
+                  <tr className={`border-b border-slate-800 ${i % 2 === 0 ? 'bg-transparent' : 'bg-slate-800/40'}`}>
                     <td className="py-3 px-3">
-                      <span className="font-medium text-slate-900">{p.name}</span>
-                      {i < 3 && <span className="ml-2 text-xs bg-violet-100 text-violet-600 px-1.5 py-0.5 rounded-full">Top {i + 1}</span>}
+                      <span className="font-medium text-slate-200">{p.name}</span>
+                      {i < 3 && <span className="ml-2 text-xs bg-teal-500/10 text-teal-400 px-1.5 py-0.5 rounded-full">Top {i + 1}</span>}
                     </td>
-                    <td className="py-3 px-3 text-right text-slate-700">{p.totalMonthlyDosage} {p.unit}</td>
-                    <td className="py-3 px-3 text-right text-slate-700">{p.avgDosage} {p.unit}</td>
-                    <td className="py-3 px-3 text-right text-slate-700">{p.freqPerWeek}x</td>
-                    <td className="py-3 px-3 text-right text-slate-500">
+                    <td className="py-3 px-3 text-right text-slate-300">{p.totalMonthlyDosage} {p.unit}</td>
+                    <td className="py-3 px-3 text-right text-slate-300">{p.avgDosage} {p.unit}</td>
+                    <td className="py-3 px-3 text-right text-slate-300">{p.freqPerWeek}x</td>
+                    <td className="py-3 px-3 text-right text-slate-400">
                       {p.lastUsed ? format(parseISO(p.lastUsed), 'MMM d') : '—'}
                     </td>
                     <td className="py-3 px-3 hidden md:table-cell">
                       {p.cycleAssociation ? (
-                        <span className="text-xs text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">{p.cycleAssociation}</span>
-                      ) : <span className="text-slate-300">—</span>}
+                        <span className="text-xs text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-full">{p.cycleAssociation}</span>
+                      ) : <span className="text-slate-600">—</span>}
                     </td>
                   </tr>
                   {p.note && (
-                    <tr className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}>
+                    <tr className={i % 2 === 0 ? 'bg-transparent' : 'bg-slate-800/40'}>
                       <td colSpan={6} className="pb-3 px-3">
-                        <p className="text-xs text-slate-400 italic border-l-2 border-slate-200 pl-2">{p.note}</p>
+                        <p className="text-xs text-slate-500 italic border-l-2 border-slate-700 pl-2">{p.note}</p>
                       </td>
                     </tr>
                   )}

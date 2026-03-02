@@ -87,7 +87,7 @@ export default function CycleAnalytics({ peptideLogs, reminders }) {
             <span>Cycle Progress</span>
             <span>{stats.progress}%</span>
           </div>
-          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-teal-400 to-cyan-400 rounded-full transition-all"
               style={{ width: `${stats.progress}%` }}
@@ -96,30 +96,30 @@ export default function CycleAnalytics({ peptideLogs, reminders }) {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-green-50 rounded-xl p-3 flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0" />
-            <div>
-              <p className="text-lg font-bold text-green-700">{stats.completed}</p>
-              <p className="text-xs text-green-500">Doses Completed</p>
-            </div>
+        <div className="bg-teal-500/10 border border-teal-500/20 rounded-xl p-3 flex items-center gap-3">
+          <CheckCircle2 className="w-5 h-5 text-teal-400 shrink-0" />
+          <div>
+            <p className="text-lg font-bold text-teal-300">{stats.completed}</p>
+            <p className="text-xs text-teal-500">Doses Completed</p>
           </div>
-          <div className="bg-red-50 rounded-xl p-3 flex items-center gap-3">
-            <XCircle className="w-5 h-5 text-red-400 shrink-0" />
-            <div>
-              <p className="text-lg font-bold text-red-600">{stats.missed}</p>
-              <p className="text-xs text-red-400">Doses Missed</p>
-            </div>
+        </div>
+        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 flex items-center gap-3">
+          <XCircle className="w-5 h-5 text-red-400 shrink-0" />
+          <div>
+            <p className="text-lg font-bold text-red-300">{stats.missed}</p>
+            <p className="text-xs text-red-500">Doses Missed</p>
           </div>
+        </div>
         </div>
 
         {stats.avgTimeBetween && (
-          <div className="bg-slate-50 rounded-xl p-3 flex items-center gap-3">
-            <Clock className="w-4 h-4 text-slate-400 shrink-0" />
-            <div>
-              <p className="text-xs text-slate-500">Avg Time Between Doses</p>
-              <p className="text-sm font-semibold text-slate-800">{stats.avgTimeBetween}</p>
-            </div>
+        <div className="bg-slate-800 rounded-xl p-3 flex items-center gap-3">
+          <Clock className="w-4 h-4 text-slate-400 shrink-0" />
+          <div>
+            <p className="text-xs text-slate-500">Avg Time Between Doses</p>
+            <p className="text-sm font-semibold text-slate-200">{stats.avgTimeBetween}</p>
           </div>
+        </div>
         )}
         <p className="text-xs text-slate-400">{stats.activeReminders} active reminder(s) tracked</p>
       </CardContent>

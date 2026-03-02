@@ -64,7 +64,7 @@ export default function DailyAssessmentModal({ open, onClose, onSubmit, isSaving
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto p-0">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto p-0 bg-slate-900 border-slate-700">
         <div className="sticky top-0 bg-slate-900 border-b border-slate-700 px-6 py-4 z-10">
           <div className="flex items-center justify-between">
             <div>

@@ -37,12 +37,12 @@ export default function TopPeptides({ peptideLogs }) {
           <div key={p.name} className="flex items-center gap-3">
             <span className="text-2xl">{MEDALS[i]}</span>
             <div className="flex-1">
-              <p className="font-medium text-slate-900 text-sm">{p.name}</p>
+              <p className="font-medium text-slate-200 text-sm">{p.name}</p>
               <p className="text-xs text-slate-400">{p.totalDosage.toFixed(1)} {p.unit} total · {p.count} doses</p>
             </div>
-            <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="w-16 h-1.5 bg-slate-700 rounded-full overflow-hidden">
               <div
-                className="h-full bg-violet-400 rounded-full"
+                className="h-full bg-teal-400 rounded-full"
                 style={{ width: `${Math.min(100, (p.count / (top[0]?.count || 1)) * 100)}%` }}
               />
             </div>
