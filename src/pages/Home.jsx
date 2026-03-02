@@ -34,13 +34,6 @@ export default function Home() {
     staleTime: 30_000,
   });
 
-  const { data: goals } = useQuery({
-    queryKey: ['goals'],
-    queryFn: () => base44.entities.UserGoal.list(),
-    initialData: [],
-    staleTime: 30_000,
-  });
-
   const { data: cycles } = useQuery({
     queryKey: ['peptideCycles'],
     queryFn: () => base44.entities.PeptideCycle.list('-start_date', 50),
