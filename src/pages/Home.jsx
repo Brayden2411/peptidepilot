@@ -60,11 +60,8 @@ export default function Home() {
           <MiniCalendarPreview peptideLogs={peptideLogs} />
         </div>
 
-        {/* Active cycle hub + Goals progress — side by side on large screens */}
-        <div className="grid lg:grid-cols-2 gap-6">
-          <ActiveCycleMiniHub cycles={cycles} />
-          <GoalsProgress goals={goals} />
-        </div>
+        {/* Active cycle hub */}
+        <ActiveCycleMiniHub cycles={cycles} />
 
         {/* Premium teaser — hidden when already premium */}
         <PremiumInsightTeaser isPremium={isPremium} />
