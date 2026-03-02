@@ -57,7 +57,7 @@ function ScoreRing({ score, statusLabel }) {
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           {score != null ? (
             <>
-              <span className="text-4xl font-bold text-slate-900 leading-none">{score}</span>
+              <span className="text-4xl font-bold text-slate-100 leading-none">{score}</span>
               <span className="text-xs text-slate-400 mt-1">/ 100</span>
             </>
           ) : (
@@ -165,7 +165,7 @@ export default function WellnessCheck() {
         )}
 
         {/* ── Score ring + helping/hurting ─────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+        <div className="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-6">
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <div className="shrink-0">
               <ScoreRing score={dash.overallScore} />
@@ -208,18 +208,18 @@ export default function WellnessCheck() {
 
           {/* Today's Insight + Recommended Action */}
           {todayLog && (
-            <div className="mt-5 pt-4 border-t border-slate-100 space-y-3">
+            <div className="mt-5 pt-4 border-t border-slate-800 space-y-3">
               <div className="flex items-start gap-2.5">
                 <Lightbulb className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
                 <p className="text-sm text-slate-700 leading-relaxed">
-                  <span className="font-semibold text-slate-900">Today's Insight: </span>
+                  <span className="font-semibold text-slate-200">Today's Insight: </span>
                   {dash.todayInsight}
                 </p>
               </div>
               <div className="flex items-start gap-2.5">
                 <Target className="w-4 h-4 text-violet-500 mt-0.5 shrink-0" />
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  <span className="font-semibold text-slate-900">Recommended: </span>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <span className="font-semibold text-slate-200">Recommended: </span>
                   {dash.recommendedAction}
                 </p>
               </div>
@@ -229,7 +229,7 @@ export default function WellnessCheck() {
 
         {/* ── Four Pillars ─────────────────────────────────────────────── */}
         <div>
-          <h2 className="text-sm font-semibold text-slate-700 mb-3">Today's Pillars</h2>
+          <h2 className="text-sm font-semibold text-slate-300 mb-3">Today's Pillars</h2>
           <PillarCards pillars={dash.pillars} />
         </div>
 
@@ -238,29 +238,29 @@ export default function WellnessCheck() {
 
         {/* ── Micro-Trends ─────────────────────────────────────────────── */}
         <div>
-          <h2 className="text-sm font-semibold text-slate-700 mb-3">Micro-Trends · Last 7 Days</h2>
+          <h2 className="text-sm font-semibold text-slate-300 mb-3">Micro-Trends · Last 7 Days</h2>
           <MicroTrends statements={dash.trendStatements} />
         </div>
 
         {/* ── Premium Insights ─────────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+        <div className="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm p-5">
           <div className="flex items-center gap-2 mb-3">
-            <Crown className="w-4 h-4 text-amber-500" />
-            <h2 className="text-sm font-semibold text-slate-700">Premium Insights</h2>
+            <Crown className="w-4 h-4 text-amber-400" />
+            <h2 className="text-sm font-semibold text-slate-300">Premium Insights</h2>
           </div>
 
           {isPremium ? (
             <div className="space-y-3">
-              <div className="bg-amber-50 border border-amber-100 rounded-xl p-3">
-                <p className="text-sm text-slate-700 leading-relaxed">{dash.premiumInsight}</p>
+              <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
+                <p className="text-sm text-slate-300 leading-relaxed">{dash.premiumInsight}</p>
               </div>
               {dash.behavioralCorrelations.length > 0 && (
                 <div>
                   <p className="text-xs font-semibold text-slate-500 mb-2">Behavioral Correlations</p>
                   <div className="space-y-2">
                     {dash.behavioralCorrelations.map((c, i) => (
-                      <div key={i} className="flex items-start gap-2 text-sm text-slate-600">
-                        <span className="text-violet-500 mt-0.5 shrink-0">→</span> {c}
+                      <div key={i} className="flex items-start gap-2 text-sm text-slate-300">
+                        <span className="text-violet-400 mt-0.5 shrink-0">→</span> {c}
                       </div>
                     ))}
                   </div>
@@ -270,11 +270,11 @@ export default function WellnessCheck() {
           ) : (
             <div className="relative">
               <div className="space-y-2 blur-sm select-none pointer-events-none">
-                <div className="bg-amber-50 border border-amber-100 rounded-xl p-3">
-                  <p className="text-sm text-slate-700">{dash.premiumInsight}</p>
+                <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
+                  <p className="text-sm text-slate-300">{dash.premiumInsight}</p>
                 </div>
-                <p className="text-sm text-slate-600">→ When sleep ≥ 7hrs, recovery improves by 18%.</p>
-                <p className="text-sm text-slate-600">→ Peptide adherence is your #1 energy driver.</p>
+                <p className="text-sm text-slate-400">→ When sleep ≥ 7hrs, recovery improves by 18%.</p>
+                <p className="text-sm text-slate-400">→ Peptide adherence is your #1 energy driver.</p>
               </div>
               <div className="absolute inset-0 flex items-center justify-center">
                 <Link to={createPageUrl('Premium')}>
@@ -291,9 +291,9 @@ export default function WellnessCheck() {
         <WeeklySummaryCard weekly={dash.weekly} />
 
         {/* ── AI Assessment CTA ────────────────────────────────────────── */}
-        <div className="bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-100 rounded-2xl p-6 text-center">
-          <p className="text-sm font-semibold text-slate-800 mb-1">Want a deep AI analysis?</p>
-          <p className="text-xs text-slate-500 mb-4">Get personalized recommendations across all wellness dimensions.</p>
+        <div className="bg-violet-500/10 border border-violet-500/20 rounded-2xl p-6 text-center">
+          <p className="text-sm font-semibold text-slate-200 mb-1">Want a deep AI analysis?</p>
+          <p className="text-xs text-slate-400 mb-4">Get personalized recommendations across all wellness dimensions.</p>
           <Link to={createPageUrl('Assessment')}>
             <Button className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 gap-2">
               <Brain className="w-4 h-4" /> Take AI Assessment
