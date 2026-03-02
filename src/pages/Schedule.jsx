@@ -651,7 +651,7 @@ export default function Schedule() {
                           </span>
                         ))}
                         {(!reminder.days || reminder.days.length === 0) && (
-                          <span className="text-xs text-slate-500 ml-1 self-center">Every day</span>
+                          <span className="text-xs text-slate-400 ml-1 self-center">Every day</span>
                         )}
                       </div>
                     </div>
