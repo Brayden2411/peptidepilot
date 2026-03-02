@@ -43,15 +43,15 @@ export default function QuickActions() {
           to={createPageUrl(action.page)}
           className="group"
         >
-          <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+          <div className="bg-slate-900 rounded-2xl p-5 border border-slate-800 hover:border-slate-700 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
             <div className={cn(
               "w-12 h-12 rounded-xl flex items-center justify-center mb-4 bg-gradient-to-br",
               action.gradient
             )}>
               <action.icon className="w-6 h-6 text-white" />
             </div>
-            <h3 className="font-semibold text-slate-900 mb-1">{action.title}</h3>
-            <p className="text-sm text-slate-500">{action.description}</p>
+            <h3 className="font-semibold text-slate-200 mb-1">{action.title}</h3>
+            <p className="text-sm text-slate-400">{action.description}</p>
           </div>
         </Link>
       ))}

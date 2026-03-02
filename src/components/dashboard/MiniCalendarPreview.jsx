@@ -19,12 +19,12 @@ export default function MiniCalendarPreview({ peptideLogs = [] }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+    <div className="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
       <div className="px-5 pt-5 pb-3 flex items-center justify-between">
-        <h2 className="font-semibold text-slate-900">Upcoming</h2>
+        <h2 className="font-semibold text-slate-200">Upcoming</h2>
         <Link
           to={createPageUrl('Schedule')}
-          className="text-xs text-violet-600 hover:text-violet-700 font-medium flex items-center gap-0.5"
+          className="text-xs text-teal-400 hover:text-teal-300 font-medium flex items-center gap-0.5"
         >
           Full schedule <ChevronRight className="w-3.5 h-3.5" />
         </Link>
@@ -41,15 +41,15 @@ export default function MiniCalendarPreview({ peptideLogs = [] }) {
               key={day.toISOString()}
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors',
-                isCurrent ? 'bg-violet-50 border border-violet-100' : 'hover:bg-slate-50'
+                isCurrent ? 'bg-violet-500/10 border border-violet-500/20' : 'hover:bg-slate-800'
               )}
             >
               {/* Day label */}
               <div className="w-14 shrink-0">
-                <p className={cn('text-xs font-semibold', isCurrent ? 'text-violet-600' : 'text-slate-500')}>
+                <p className={cn('text-xs font-semibold', isCurrent ? 'text-violet-400' : 'text-slate-400')}>
                   {isCurrent ? 'Today' : format(day, 'EEE')}
                 </p>
-                <p className={cn('text-xs', isCurrent ? 'text-violet-400' : 'text-slate-400')}>
+                <p className={cn('text-xs', isCurrent ? 'text-violet-500' : 'text-slate-500')}>
                   {format(day, 'MMM d')}
                 </p>
               </div>
@@ -57,7 +57,7 @@ export default function MiniCalendarPreview({ peptideLogs = [] }) {
               {/* Status icon */}
               <div className="shrink-0">
                 {total === 0 ? (
-                  <div className="w-5 h-5 rounded-full bg-slate-100" />
+                  <div className="w-5 h-5 rounded-full bg-slate-800" />
                 ) : allDone ? (
                   <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                 ) : missed.length > 0 && scheduled.length === 0 ? (
