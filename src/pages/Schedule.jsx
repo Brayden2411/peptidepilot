@@ -28,8 +28,6 @@ import CycleBuilder from '../components/schedule/CycleBuilder.jsx';
 import CycleHistory from '../components/schedule/CycleHistory.jsx';
 import CycleProgressBar from '../components/calendar/CycleProgressBar.jsx';
 import EditCycleDialog from '../components/schedule/EditCycleDialog.jsx';
-import ProtocolMode from '@/components/schedule/ProtocolMode.jsx';
-
 // Calendar components
 import CalendarMonthView from '../components/calendar/CalendarMonthView.jsx';
 import DayDetailSheet from '../components/calendar/DayDetailSheet.jsx';
