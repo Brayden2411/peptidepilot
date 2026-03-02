@@ -78,7 +78,6 @@ export default function Schedule() {
   const [selectedDay, setSelectedDay] = useState(null);
   const [showCycleBuilder, setShowCycleBuilder] = useState(false);
   const [editingCycle, setEditingCycle] = useState(null);
-  const [builderMode, setBuilderMode] = useState('cycle'); // 'cycle' | 'protocol'
 
   const { data: reminders } = useQuery({
     queryKey: ['reminders'],
