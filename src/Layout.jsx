@@ -119,24 +119,24 @@ export default function Layout({ children }) {
       </aside>
 
       {/* Mobile Header */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-100">
+      <header className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-slate-900 border-b border-slate-800">
         <div className="flex items-center justify-between px-4 h-16">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
               <Pill className="w-4 h-4 text-white" />
             </div>
-            <span className="font-semibold text-slate-900">PeptideTrack</span>
+            <span className="font-semibold text-white">PeptideTrack</span>
           </div>
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 text-slate-600"
+            className="p-2 text-slate-400"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
 
         {mobileOpen && (
-          <nav className="bg-white border-t border-slate-100 p-4 space-y-1">
+          <nav className="bg-slate-900 border-t border-slate-800 p-4 space-y-1">
             {navItems.map(item => {
               const isActive = currentPath === createPageUrl(item.page);
               return (
@@ -147,13 +147,13 @@ export default function Layout({ children }) {
                   className={cn(
                     "flex items-center gap-3 px-4 py-3 rounded-xl transition-all",
                     isActive 
-                      ? "bg-violet-50 text-violet-700" 
-                      : "text-slate-600 hover:bg-slate-50"
+                      ? "bg-violet-600/20 text-violet-300" 
+                      : "text-slate-400 hover:bg-slate-800 hover:text-white"
                   )}
                 >
                   <item.icon className={cn(
                     "w-5 h-5",
-                    isActive ? "text-violet-600" : "text-slate-400"
+                    isActive ? "text-violet-400" : "text-slate-500"
                   )} />
                   <span className="font-medium">{item.name}</span>
                 </Link>
@@ -163,7 +163,7 @@ export default function Layout({ children }) {
               <Button
                 variant="ghost"
                 onClick={() => base44.auth.logout()}
-                className="w-full justify-start mt-4 text-slate-600"
+                className="w-full justify-start mt-4 text-slate-400 hover:text-white hover:bg-slate-800"
               >
                 <LogOut className="w-4 h-4 mr-2" />
                 Sign out
