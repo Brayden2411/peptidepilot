@@ -175,12 +175,12 @@ export default function LogPeptide() {
   if (showSuccess) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl p-12 shadow-lg text-center max-w-md w-full">
+        <div className="bg-slate-900 rounded-3xl p-12 shadow-lg text-center max-w-md w-full border border-slate-800">
           <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <Check className="w-10 h-10 text-emerald-600" />
           </div>
-          <h2 className="text-2xl font-semibold text-slate-900 mb-2">Logged Successfully!</h2>
-          <p className="text-slate-500">Your peptide dose has been recorded.</p>
+          <h2 className="text-2xl font-semibold text-slate-100 mb-2">Logged Successfully!</h2>
+          <p className="text-slate-400">Your peptide dose has been recorded.</p>
         </div>
       </div>
     );
@@ -217,7 +217,7 @@ export default function LogPeptide() {
         {/* Quick Log Section */}
         <QuickLogSection isPremium={isPremium} peptideNames={allPeptideNames} />
 
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+        <div className="bg-slate-900 rounded-3xl shadow-sm border border-slate-800 overflow-hidden">
           <div className="bg-gradient-to-br from-violet-500 to-purple-600 p-8 text-white">
             <div className="flex items-center gap-3 mb-2">
               <Pill className="w-6 h-6" />

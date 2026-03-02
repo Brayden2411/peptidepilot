@@ -87,25 +87,25 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-3">
           <Zap className="w-4 h-4 text-amber-500" />
-          <span className="font-semibold text-slate-700">Quick Log</span>
-          <span className="text-xs bg-amber-100 text-amber-600 px-2 py-0.5 rounded-full font-medium">PRO</span>
+          <span className="font-semibold text-slate-200">Quick Log</span>
+          <span className="text-xs bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full font-medium">PRO</span>
         </div>
-        <div className="relative rounded-2xl overflow-hidden border border-slate-200">
+        <div className="relative rounded-2xl overflow-hidden border border-slate-700">
           {/* blurred preview */}
           <div className="flex gap-3 p-4 overflow-hidden blur-sm pointer-events-none select-none">
             {['BPC-157', 'Ipamorelin', 'TB-500'].map(name => (
-              <div key={name} className="shrink-0 w-36 bg-white border border-slate-100 rounded-xl p-3 shadow-sm">
-                <p className="font-semibold text-slate-800 text-sm truncate">{name}</p>
+              <div key={name} className="shrink-0 w-36 bg-slate-800 border border-slate-700 rounded-xl p-3 shadow-sm">
+                <p className="font-semibold text-slate-200 text-sm truncate">{name}</p>
                 <p className="text-xs text-slate-400 mt-1">500 mcg</p>
               </div>
             ))}
           </div>
           {/* overlay */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm gap-3">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm gap-3">
             <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
               <Lock className="w-5 h-5 text-amber-500" />
             </div>
-            <p className="text-sm font-medium text-slate-700">Quick Log is a Premium feature</p>
+            <p className="text-sm font-medium text-slate-200">Quick Log is a Premium feature</p>
             <Link to={createPageUrl('Premium')}>
               <Button size="sm" className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl gap-1.5">
                 <Crown className="w-3.5 h-3.5" /> Upgrade
@@ -123,7 +123,7 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Zap className="w-4 h-4 text-violet-500" />
-          <span className="font-semibold text-slate-700">Quick Log</span>
+          <span className="font-semibold text-slate-200">Quick Log</span>
         </div>
         <Button size="sm" variant="outline" onClick={openAdd} className="rounded-xl gap-1.5 text-xs">
           <Plus className="w-3.5 h-3.5" /> Add Quick Log
@@ -133,7 +133,7 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
       {templates.length === 0 ? (
         <button
           onClick={openAdd}
-          className="w-full border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center text-slate-400 hover:border-violet-300 hover:text-violet-500 transition-colors"
+          className="w-full border-2 border-dashed border-slate-700 rounded-2xl p-6 text-center text-slate-500 hover:border-teal-500/50 hover:text-teal-400 transition-colors"
         >
           <Plus className="w-6 h-6 mx-auto mb-1" />
           <p className="text-sm">Create your first Quick Log template</p>
@@ -146,8 +146,8 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
               <div
                 key={t.id}
                 className={cn(
-                  "shrink-0 w-40 bg-white border rounded-2xl p-4 shadow-sm relative group transition-all",
-                  isLogged ? "border-emerald-300 bg-emerald-50" : "border-slate-100 hover:border-violet-300 hover:shadow-md"
+                  "shrink-0 w-40 bg-slate-900 border rounded-2xl p-4 shadow-sm relative group transition-all",
+                  isLogged ? "border-teal-500/50 bg-teal-500/10" : "border-slate-700 hover:border-teal-500/50 hover:shadow-md"
                 )}
               >
                 {/* Tap area */}
@@ -156,14 +156,14 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
                   onClick={() => !isLogged && logMutation.mutate(t)}
                   disabled={logMutation.isPending}
                 >
-                  <p className="font-semibold text-slate-800 text-sm truncate pr-6">{t.peptide_name}</p>
-                  <p className="text-xs text-slate-500 mt-1">{t.dosage} {t.unit}</p>
-                  {t.notes && <p className="text-xs text-slate-400 mt-1 truncate">{t.notes}</p>}
+                  <p className="font-semibold text-slate-200 text-sm truncate pr-6">{t.peptide_name}</p>
+                  <p className="text-xs text-slate-400 mt-1">{t.dosage} {t.unit}</p>
+                  {t.notes && <p className="text-xs text-slate-500 mt-1 truncate">{t.notes}</p>}
                   <div className={cn(
                     "mt-3 flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-medium transition-all",
                     isLogged
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-violet-50 text-violet-600 group-hover:bg-violet-100"
+                      ? "bg-teal-500/20 text-teal-300"
+                      : "bg-slate-800 text-slate-400 group-hover:bg-teal-500/10 group-hover:text-teal-400"
                   )}>
                     {isLogged ? <><Check className="w-3 h-3" /> Logged!</> : <><Zap className="w-3 h-3" /> Quick Log</>}
                   </div>
@@ -171,10 +171,10 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
 
                 {/* Edit & delete actions */}
                 <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button onClick={() => openEdit(t)} className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700">
+                  <button onClick={() => openEdit(t)} className="p-1 rounded-lg hover:bg-slate-700 text-slate-500 hover:text-slate-200">
                     <Pencil className="w-3 h-3" />
                   </button>
-                  <button onClick={() => deleteMutation.mutate(t.id)} className="p-1 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500">
+                  <button onClick={() => deleteMutation.mutate(t.id)} className="p-1 rounded-lg hover:bg-red-500/10 text-slate-500 hover:text-red-400">
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
