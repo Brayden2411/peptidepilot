@@ -141,11 +141,30 @@ export function useWellnessDashboard({ wellnessLogs = [], peptideLogs = [], cycl
       : overallScore >= 35 ? 'Under-Recovered'
       : 'Needs Attention';
 
-    // ── Micro-trends ───────────────────────────────────────────────────────────
-    const recovTrend = microTrend(recent7, 'recovery');
-    const energyTrend = microTrend(recent7, 'energy_level');
-    const metabTrend = microTrend(recent7, 'metabolism');
-    const moodTrend  = microTrend(recent7, 'mood');
+    // ── Yesterday's log for day-over-day trend ────────────────────────────────
+    const yesterday = format(subDays(new Date(), 1), 'yyyy-MM-dd');
+    const yesterdayLog = wellnessLogs.find(l => getDayKey(l.date) === yesterday) ?? null;
+
+    // Day-over-day trend: difference >= 1 = improving, <= -1 = declining
+    function dayTrend(todayVal, yesterdayVal) {
+      if (todayVal == null || yesterdayVal == null) return 'stable';
+      const diff = todayVal - yesterdayVal;
+      if (diff >= 1) return 'improving';
+      if (diff <= -1) return 'declining';
+      return 'stable';
+    }
+
+    const recovTrend   = dayTrend(todayLog?.recovery,      yesterdayLog?.recovery);
+    const sleepTrend   = dayTrend(todayLog?.sleep_quality, yesterdayLog?.sleep_quality);
+    const energyTrend  = dayTrend(todayLog?.energy_level,  yesterdayLog?.energy_level);
+    const metabTrend   = dayTrend(todayLog?.metabolism,    yesterdayLog?.metabolism);
+    const moodTrend    = dayTrend(todayLog?.mood,          yesterdayLog?.mood);
+    const hydrationTrend = dayTrend(todayLog?.hydration,   yesterdayLog?.hydration);
+    // Stress: lower is better — invert the difference
+    const stressTrendRaw = dayTrend(todayLog?.stress,      yesterdayLog?.stress);
+    const stressTrend = stressTrendRaw === 'improving' ? 'declining'
+                      : stressTrendRaw === 'declining' ? 'improving'
+                      : 'stable';
 
     // Trend statements (text-only, no charts)
     const trendStatements = [];
