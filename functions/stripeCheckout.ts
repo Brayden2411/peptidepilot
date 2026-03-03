@@ -12,11 +12,14 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { success_url, cancel_url } = await req.json();
+    const { success_url, cancel_url, interval } = await req.json();
 
-    const priceId = Deno.env.get('STRIPE_PRICE_ID');
+    const priceId = interval === 'yearly'
+      ? Deno.env.get('STRIPE_PRICE_ID_YEARLY')
+      : Deno.env.get('STRIPE_PRICE_ID_MONTHLY') || Deno.env.get('STRIPE_PRICE_ID');
+
     if (!priceId) {
-      console.error('STRIPE_PRICE_ID is not set');
+      console.error('Stripe price ID not configured for interval:', interval);
       return Response.json({ error: 'Price not configured' }, { status: 500 });
     }
 
