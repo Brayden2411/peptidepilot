@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import PeptideSelector from '@/components/peptide/PeptideSelector';
 import { Switch } from '@/components/ui/switch';
 import { addWeeks, format, parseISO, addDays } from 'date-fns';
 import { Save, Bell, BellOff, AlertCircle } from 'lucide-react';
@@ -122,8 +123,11 @@ export default function EditCycleDialog({ cycle, open, onClose, onSave, isSaving
 
           <div className="space-y-1">
             <Label className="text-slate-300 text-xs">Peptide</Label>
-            <Input value={form.peptide_name} onChange={e => setForm(f => ({ ...f, peptide_name: e.target.value }))}
-              className="bg-slate-800 border-slate-700 text-white rounded-xl" />
+            <PeptideSelector
+              value={form.peptide_name}
+              onChange={v => setForm(f => ({ ...f, peptide_name: v }))}
+              placeholder="Search peptide..."
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
