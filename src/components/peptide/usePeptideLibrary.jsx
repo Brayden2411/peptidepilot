@@ -10,12 +10,11 @@ const STALE_TIME = 60 * 60 * 1000; // 1 hour (was 24h — reduced so stale empty
  * Cached for 24 hours. Returns only active peptides by default.
  */
 export function usePeptideLibrary({ includeInactive = false } = {}) {
-  const { data, isLoading, isError } = useQuery({
+  const { data = [], isLoading, isError } = useQuery({
     queryKey: CACHE_KEY,
     queryFn: () => base44.entities.Peptide.list('name', 500),
     staleTime: STALE_TIME,
     gcTime: STALE_TIME,
-    initialData: [],
     retry: 2,
   });
 
