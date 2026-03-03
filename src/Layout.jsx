@@ -93,6 +93,13 @@ export default function Layout({ children }) {
             })}
           </nav>
 
+          {/* Legal links in desktop sidebar */}
+          <div className="px-4 pb-2 flex flex-wrap gap-x-3 gap-y-1">
+            <Link to={createPageUrl('TermsOfService')} className="text-xs text-slate-600 hover:text-teal-400 transition-colors">Terms</Link>
+            <Link to={createPageUrl('PrivacyPolicy')} className="text-xs text-slate-600 hover:text-teal-400 transition-colors">Privacy</Link>
+            <Link to={createPageUrl('HealthDisclaimer')} className="text-xs text-slate-600 hover:text-amber-400 transition-colors">Health Disclaimer</Link>
+          </div>
+
           {user && (
             <div className="p-4 border-t border-slate-800">
               <div className="flex items-center gap-3 px-4 py-3">
