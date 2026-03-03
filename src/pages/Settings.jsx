@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { useSubscription } from '@/components/premium/useSubscription';
 import PremiumBadge from '@/components/premium/PremiumBadge';
+import LegalFooter from '@/components/legal/LegalFooter';
 import { useQueryClient } from '@tanstack/react-query';
 
 export default function Settings() {

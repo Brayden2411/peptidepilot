@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import MedicalDisclaimer from '../legal/MedicalDisclaimer';
 
 const CYCLE_LENGTHS = [
   { label: '4 Weeks', value: 4 },
