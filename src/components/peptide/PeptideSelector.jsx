@@ -169,6 +169,9 @@ export default function PeptideSelector({
             {isLoading && (
               <p className="text-center text-slate-500 text-sm py-6">Loading library...</p>
             )}
+            {!isLoading && !isError && peptides.length === 0 && search.trim() === '' && (
+              <p className="text-center text-red-400 text-sm py-4">No peptides in library. Contact admin.</p>
+            )}
             {isError && (
               <p className="text-center text-red-400 text-sm py-6">Unable to load peptides. Please try again.</p>
             )}
