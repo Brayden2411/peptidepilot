@@ -142,14 +142,15 @@ export default function WellnessCategoryCard({
             </Link>
           </div>
         ) : (
-          <div className="rounded-xl border border-amber-100 bg-gradient-to-r from-amber-50 to-orange-50 px-4 py-3 space-y-2">
-            <div className="flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <p className="text-xs font-semibold text-amber-900">Unlock personalized next steps & peptide insights</p>
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 opacity-70 shadow-[0_0_12px_rgba(45,212,191,0.35)] relative">
+            <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold absolute top-3 right-3">PRO</span>
+            <div className="flex items-center gap-1.5 mb-2">
+              <Lock className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+              <p className="text-xs font-semibold text-slate-200">Unlock personalized next steps & peptide insights</p>
             </div>
-            <p className="text-xs text-amber-700 leading-snug">Upgrade to access tailored guidance and peptide categories aligned with your goals.</p>
-            <Link to={createPageUrl('Premium')} className="inline-flex items-center gap-1.5 text-xs font-medium bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-full">
-              <Crown className="w-3 h-3" /> Upgrade to Premium
+            <p className="text-xs text-slate-400 leading-snug">Upgrade to access tailored guidance and peptide categories aligned with your goals.</p>
+            <Link to={createPageUrl('Premium') + '#pricing'} className="block w-full mt-4 bg-teal-500 text-slate-950 rounded-xl px-4 py-3 font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)] text-center text-sm">
+              Unlock with Pro
             </Link>
           </div>
         )}
