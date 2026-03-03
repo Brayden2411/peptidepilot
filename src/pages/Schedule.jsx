@@ -502,12 +502,12 @@ export default function Schedule() {
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-sm">
-              <Bell className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
+              <Bell className="w-5 h-5 text-teal-400" />
             </div>
-            <h1 className="text-2xl font-semibold text-slate-900">Cycle Schedule</h1>
+            <h1 className="text-2xl font-semibold text-slate-200">Cycle Schedule</h1>
           </div>
-          <p className="text-slate-500 text-sm ml-[52px]">
+          <p className="text-slate-400 text-sm ml-[52px]">
             Build, track, and manage your peptide cycles.
           </p>
         </div>
@@ -516,7 +516,7 @@ export default function Schedule() {
         <PremiumGate isPremium={isPremium}>
           <div className="mb-6">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-slate-900 font-semibold">Cycle Calendar</h2>
+              <h2 className="text-slate-200 font-semibold">Cycle Calendar</h2>
               <div className="flex items-center gap-2">
                 <button onClick={() => setCalendarDate(c => subMonths(c, 1))}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all">
