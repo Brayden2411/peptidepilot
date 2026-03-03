@@ -123,18 +123,21 @@ export default function QuickLogSection({ isPremium }) {
     <div className="mb-8">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-violet-500" />
+          <Zap className="w-4 h-4 text-teal-400" />
           <span className="font-semibold text-slate-200">Quick Log</span>
         </div>
-        <Button size="sm" variant="outline" onClick={openAdd} className="rounded-xl gap-1.5 text-xs">
-          <Plus className="w-3.5 h-3.5" /> Add Quick Log
-        </Button>
+        <button
+          onClick={openAdd}
+          className="flex items-center gap-1.5 text-xs bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 hover:bg-slate-700 transition"
+        >
+          <Plus className="w-3.5 h-3.5" /> Add Template
+        </button>
       </div>
 
       {templates.length === 0 ? (
         <button
           onClick={openAdd}
-          className="w-full border-2 border-dashed border-slate-700 rounded-2xl p-6 text-center text-slate-500 hover:border-teal-500/50 hover:text-teal-400 transition-colors"
+          className="w-full border-2 border-dashed border-slate-700 rounded-xl p-6 text-center text-slate-500 hover:border-teal-500/50 hover:text-teal-400 transition-colors"
         >
           <Plus className="w-6 h-6 mx-auto mb-1" />
           <p className="text-sm">Create your first Quick Log template</p>
@@ -147,38 +150,42 @@ export default function QuickLogSection({ isPremium }) {
               <div
                 key={t.id}
                 className={cn(
-                  "shrink-0 w-40 bg-slate-900 border rounded-2xl p-4 shadow-sm relative group transition-all",
-                  isLogged ? "border-teal-500/50 bg-teal-500/10" : "border-slate-700 hover:border-teal-500/50 hover:shadow-md"
+                  "shrink-0 w-44 bg-slate-900 border rounded-xl p-4 relative group transition-all",
+                  isLogged
+                    ? "border-teal-500/50 shadow-[0_0_12px_rgba(45,212,191,0.35)]"
+                    : "border-slate-800 hover:border-teal-500/40 hover:shadow-[0_0_12px_rgba(45,212,191,0.2)]"
                 )}
               >
-                {/* Tap area */}
-                <button
-                  className="w-full text-left"
-                  onClick={() => !isLogged && logMutation.mutate(t)}
-                  disabled={logMutation.isPending}
-                >
-                  <p className="font-semibold text-slate-200 text-sm truncate pr-6">{t.peptide_name}</p>
-                  <p className="text-xs text-slate-400 mt-1">{t.dosage} {t.unit}</p>
-                  {t.notes && <p className="text-xs text-slate-500 mt-1 truncate">{t.notes}</p>}
-                  <div className={cn(
-                    "mt-3 flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-medium transition-all",
-                    isLogged
-                      ? "bg-teal-500/20 text-teal-300"
-                      : "bg-slate-800 text-slate-400 group-hover:bg-teal-500/10 group-hover:text-teal-400"
-                  )}>
-                    {isLogged ? <><Check className="w-3 h-3" /> Logged!</> : <><Zap className="w-3 h-3" /> Quick Log</>}
-                  </div>
-                </button>
-
-                {/* Edit & delete actions */}
+                {/* Edit & delete — top right */}
                 <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button onClick={() => openEdit(t)} className="p-1 rounded-lg hover:bg-slate-700 text-slate-500 hover:text-slate-200">
+                  <button onClick={() => openEdit(t)} className="p-1 rounded-lg bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition">
                     <Pencil className="w-3 h-3" />
                   </button>
-                  <button onClick={() => deleteMutation.mutate(t.id)} className="p-1 rounded-lg hover:bg-red-500/10 text-slate-500 hover:text-red-400">
+                  <button onClick={() => deleteMutation.mutate(t.id)} className="p-1 rounded-lg bg-slate-800 border border-slate-700 hover:bg-red-500/10 text-slate-400 hover:text-red-400 transition">
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
+
+                {/* Content */}
+                <p className="text-teal-400 font-medium text-sm truncate pr-10 mb-0.5">{t.peptide_name}</p>
+                <p className="text-slate-400 text-sm">{t.dosage} {t.unit}</p>
+                {t.notes && <p className="text-slate-500 text-xs mt-1 truncate">{t.notes}</p>}
+
+                <div className="border-t border-slate-800 my-3" />
+
+                {/* Quick Log button */}
+                <button
+                  className={cn(
+                    "w-full flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition-all",
+                    isLogged
+                      ? "bg-teal-500/20 text-teal-300 cursor-default"
+                      : "bg-teal-500 text-slate-950 shadow-[0_0_12px_rgba(45,212,191,0.35)] hover:bg-teal-400"
+                  )}
+                  onClick={() => !isLogged && logMutation.mutate(t)}
+                  disabled={logMutation.isPending || isLogged}
+                >
+                  {isLogged ? <><Check className="w-3 h-3" /> Logged!</> : <><Zap className="w-3 h-3" /> Quick Log</>}
+                </button>
               </div>
             );
           })}
