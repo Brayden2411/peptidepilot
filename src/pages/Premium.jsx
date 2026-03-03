@@ -88,9 +88,10 @@ function UpgradeButton({ children, onClick, disabled, className }) {
 export default function Premium() {
   const queryClient = useQueryClient();
   const { subscription, isPremium, isLoading, stripe_period_end, planLabel } = useSubscription();
+  const [selectedInterval, setSelectedInterval] = React.useState('yearly');
 
   const subscribeMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (interval) => {
       const isInIframe = window.self !== window.top;
       if (isInIframe) {
         alert('Checkout is only available from the published app. Please open the app in a new tab.');
@@ -98,7 +99,8 @@ export default function Premium() {
       }
       const response = await base44.functions.invoke('stripeCheckout', {
         success_url: `${window.location.origin}${createPageUrl('Premium')}?success=true&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${window.location.origin}${createPageUrl('Premium')}`
+        cancel_url: `${window.location.origin}${createPageUrl('Premium')}`,
+        interval: interval || selectedInterval
       });
       const url = response?.data?.url;
       if (!url) throw new Error('No checkout URL returned from Stripe');
