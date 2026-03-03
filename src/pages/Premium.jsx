@@ -154,8 +154,8 @@ export default function Premium() {
         </div>
 
         <div className="max-w-sm mx-auto mb-10">
-          <div className="relative bg-slate-900 rounded-2xl p-8 text-center border-2 border-amber-500 shadow-lg">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-medium px-4 py-1 rounded-full">
+          <div className="relative bg-slate-900 rounded-2xl p-8 text-center border-2 border-teal-500 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-500 text-slate-950 text-xs font-semibold px-4 py-1 rounded-full">
               Simple Pricing
             </div>
             <div className="flex items-baseline gap-1 justify-center mb-1">
@@ -166,7 +166,7 @@ export default function Premium() {
             <Button
               onClick={() => subscribeMutation.mutate()}
               disabled={subscribeMutation.isPending}
-              className="w-full h-14 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-lg font-medium"
+              className="w-full h-14 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 text-lg font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)]"
             >
               <Crown className="w-5 h-5 mr-2" />
               {subscribeMutation.isPending ? 'Processing...' : 'Upgrade to Premium'}
