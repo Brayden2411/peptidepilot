@@ -136,15 +136,15 @@ export default function CycleSummaryCard({
 
   if (activeCycles.length === 0) {
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center mb-6">
-        <div className="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center mx-auto mb-3">
-          <Calendar className="w-6 h-6 text-slate-500" />
+      <div className="bg-slate-900 border border-teal-700/40 rounded-2xl p-6 text-center mb-6 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
+        <div className="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mx-auto mb-3">
+          <Calendar className="w-6 h-6 text-teal-400" />
         </div>
-        <h3 className="text-white font-semibold mb-1">No Active Cycle</h3>
+        <h3 className="text-slate-200 font-semibold mb-1">No Active Cycle</h3>
         <p className="text-slate-400 text-sm mb-4">Build your first peptide cycle to start tracking progress.</p>
         <div className="flex flex-col gap-2 items-center">
           <Button onClick={onStartCycle}
-            className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 rounded-xl">
+            className="bg-teal-500 hover:bg-teal-600 text-slate-950 rounded-xl shadow-[0_0_12px_rgba(45,212,191,0.35)]">
             <Plus className="w-4 h-4 mr-2" /> {startButtonLabel}
           </Button>
           {recentEndedCycle && onRestartCycle && (
@@ -161,9 +161,9 @@ export default function CycleSummaryCard({
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-white font-semibold">Active Cycles ({activeCycles.length})</h3>
+        <h3 className="text-slate-200 font-semibold">Active Cycles ({activeCycles.length})</h3>
         <Button size="sm" onClick={onStartCycle}
-          className="rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-xs h-8">
+          className="rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 text-xs h-8 shadow-[0_0_8px_rgba(45,212,191,0.35)]">
           <Plus className="w-3.5 h-3.5 mr-1.5" /> {startButtonLabel}
         </Button>
       </div>

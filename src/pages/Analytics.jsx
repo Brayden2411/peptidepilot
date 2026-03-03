@@ -132,13 +132,16 @@ export default function Analytics() {
           </Link>
           <div className="bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden">
             <div className="p-12 text-center">
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mx-auto mb-6">
-                <Lock className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 rounded-2xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center mx-auto mb-6">
+                <Lock className="w-10 h-10 text-teal-400" />
               </div>
-              <h1 className="text-3xl font-semibold text-white mb-3">Unlock Your True Potential</h1>
+              <div className="flex items-center justify-center gap-2 mb-3">
+                <h1 className="text-3xl font-semibold text-slate-200">Analytics</h1>
+                <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold">PRO</span>
+              </div>
               <p className="text-slate-400 max-w-md mx-auto mb-8">Full peptide history, monthly analytics, impact insights, and more.</p>
               <Link to={createPageUrl('Premium')}>
-                <Button className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl h-12 px-8 text-base">
+                <Button className="bg-teal-500 hover:bg-teal-600 text-slate-950 rounded-xl h-12 px-8 text-base shadow-[0_0_12px_rgba(45,212,191,0.35)]">
                   <Crown className="w-5 h-5 mr-2" />Get the edge. Upgrade for $5.99/month.
                 </Button>
               </Link>
@@ -180,7 +183,7 @@ export default function Analytics() {
           <div>
             <div className="flex items-center gap-3 mb-1">
               <h1 className="text-2xl font-semibold text-slate-200">Analytics</h1>
-              <PremiumBadge size="sm" />
+              <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold">PRO</span>
             </div>
             <p className="text-slate-400 text-sm">History, patterns, and peptide intelligence by month</p>
           </div>
