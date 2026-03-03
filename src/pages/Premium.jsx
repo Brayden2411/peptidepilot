@@ -287,6 +287,9 @@ export default function Premium() {
         <p className="text-center text-slate-400 text-sm">
           Cancel anytime. No commitment. Your data stays yours.
         </p>
+        <MedicalDisclaimer compact />
+
+        <LegalFooter />
 
         {/* Footer CTA */}
         <div className="pb-4">

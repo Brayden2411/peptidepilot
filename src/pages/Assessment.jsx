@@ -166,6 +166,8 @@ Keep the response informative but accessible. Focus on education rather than med
         </Link>
 
         {/* Header card */}
+        <MedicalDisclaimer />
+        <div className="mt-4" />
         <div className="bg-slate-900 border border-teal-700/40 rounded-2xl overflow-hidden mb-6 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
           <div className="p-6 border-b border-slate-800">
             <div className="flex items-center gap-3 mb-1">
@@ -329,6 +331,7 @@ Keep the response informative but accessible. Focus on education rather than med
             )}
           </div>
         </div>
+        <LegalFooter />
       </div>
     </div>
   );
