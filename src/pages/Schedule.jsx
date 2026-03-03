@@ -88,12 +88,6 @@ export default function Schedule() {
     refetchInterval: 5000,
   });
 
-  const { data: libraryPeptides } = useQuery({
-    queryKey: ['peptides'],
-    queryFn: () => base44.entities.Peptide.list(),
-    initialData: []
-  });
-
   const { data: peptideLogs } = useQuery({
     queryKey: ['peptideLogs'],
     queryFn: () => base44.entities.PeptideLog.list('-date', 2000),
@@ -571,7 +565,6 @@ export default function Schedule() {
         <PremiumGate isPremium={isPremium}>
           <div className="bg-slate-900 border border-slate-800 rounded-2xl mb-6 overflow-hidden">
             <CycleBuilder
-              libraryPeptides={libraryPeptides}
               onCreateCycle={(data) => createCycleMutation.mutateAsync(data)}
               isCreating={createCycleMutation.isPending}
               createError={createCycleMutation.isError}
