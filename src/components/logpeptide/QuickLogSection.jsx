@@ -232,7 +232,7 @@ export default function QuickLogSection({ isPremium }) {
               <Label>Cycle Association <span className="text-slate-400 font-normal">(optional)</span></Label>
               <Input value={form.cycle_association} onChange={(e) => setForm({ ...form, cycle_association: e.target.value })} className="h-11 rounded-xl" placeholder="e.g. Morning protocol" />
             </div>
-            <Button type="submit" className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700" disabled={saveMutation.isPending || !form.peptide_name}>
+            <Button type="submit" className="w-full rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)]" disabled={saveMutation.isPending || !form.peptide_name}>
               {saveMutation.isPending ? 'Saving...' : editing ? 'Save Changes' : 'Create Template'}
             </Button>
           </form>
