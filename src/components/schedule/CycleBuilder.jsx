@@ -320,41 +320,41 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
             </div>
             <NotificationToggle enabled={form.notifications_enabled} onChange={v => setForm(f => ({ ...f, notifications_enabled: v }))} />
             <Button type="submit" disabled={!isFormValid}
-              className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 font-medium">
+              className="w-full rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-semibold">
               Preview Cycle →
-            </Button>
-          </form>
-        )}
-        {showPreview && (
-          <div className="px-5 pb-5 pt-4 space-y-4">
-            <div className="bg-violet-500/10 border border-violet-500/30 rounded-2xl p-5">
+              </Button>
+              </form>
+              )}
+              {showPreview && (
+              <div className="px-5 pb-5 pt-4 space-y-4">
+              <div className="bg-teal-500/10 border border-teal-500/30 rounded-2xl p-5">
               <div className="flex items-center gap-2 mb-3">
-                <Zap className="w-4 h-4 text-violet-400" />
-                <p className="text-white font-semibold text-sm">Cycle Preview</p>
+                <Zap className="w-4 h-4 text-teal-400" />
+                <p className="text-slate-200 font-semibold text-sm">Cycle Preview</p>
               </div>
-              <p className="text-slate-300 text-sm leading-relaxed mb-4">
-                <span className="text-violet-300 font-bold">{doseDates.length} scheduled doses</span> for <span className="text-white font-medium">{form.peptide_name}</span> from <span className="text-teal-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>{' → '}<span className="text-teal-300">{endDate && format(parseISO(endDate), 'MMM d, yyyy')}</span>
+              <p className="text-slate-400 text-sm leading-relaxed mb-4">
+                <span className="text-teal-400 font-bold">{doseDates.length} scheduled doses</span> for <span className="text-slate-200 font-medium">{form.peptide_name}</span> from <span className="text-emerald-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>{' → '}<span className="text-emerald-300">{endDate && format(parseISO(endDate), 'MMM d, yyyy')}</span>
               </p>
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="bg-slate-900/60 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Frequency</p><p className="text-slate-200 font-medium">{freqLabel}</p></div>
-                <div className="bg-slate-900/60 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Dosage</p><p className="text-slate-200 font-medium">{form.dosage} {form.unit}</p></div>
-                <div className="bg-slate-900/60 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Duration</p><p className="text-slate-200 font-medium">{effectiveWeeks} weeks</p></div>
-                <div className="bg-slate-900/60 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Total Doses</p><p className="text-violet-300 font-bold">{doseDates.length}</p></div>
+                <div className="bg-slate-800 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Frequency</p><p className="text-slate-200 font-medium">{freqLabel}</p></div>
+                <div className="bg-slate-800 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Dosage</p><p className="text-slate-200 font-medium">{form.dosage} {form.unit}</p></div>
+                <div className="bg-slate-800 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Duration</p><p className="text-slate-200 font-medium">{effectiveWeeks} weeks</p></div>
+                <div className="bg-slate-800 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Total Doses</p><p className="text-teal-400 font-bold">{doseDates.length}</p></div>
               </div>
-            </div>
-            {createSuccess && <div className="bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-4 py-3 text-sm text-emerald-300">✓ Cycle created and added to your calendar.</div>}
-            {createError && <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">Unable to create cycle. Please try again.</div>}
-            <div className="flex gap-3">
-              <Button type="button" variant="outline" onClick={() => setShowPreview(false)} className="flex-1 rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800">← Back</Button>
-              <Button type="button" onClick={handleConfirm} disabled={isCreating} className="flex-1 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 font-medium">
+              </div>
+              {createSuccess && <div className="bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-4 py-3 text-sm text-emerald-300">✓ Cycle created and added to your calendar.</div>}
+              {createError && <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">Unable to create cycle. Please try again.</div>}
+              <div className="flex gap-3">
+              <Button type="button" onClick={() => setShowPreview(false)} className="flex-1 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700">← Back</Button>
+              <Button type="button" onClick={handleConfirm} disabled={isCreating} className="flex-1 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-semibold">
                 {isCreating ? 'Creating…' : `Confirm & Create ${doseDates.length} Doses`}
               </Button>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
+              </div>
+              </div>
+              )}
+              </div>
+              );
+              }
 
   return (
     <div className="bg-slate-900 border border-slate-800 rounded-2xl mb-6">
@@ -522,7 +522,7 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
           />
 
           <Button type="submit" disabled={!isFormValid}
-            className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 font-medium">
+            className="w-full rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-semibold">
             Preview Cycle →
           </Button>
         </form>
@@ -531,37 +531,37 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
       {/* PREVIEW STEP */}
       {expanded && showPreview && (
         <div className="px-5 pb-5 border-t border-slate-800 pt-4 space-y-4">
-          <div className="bg-violet-500/10 border border-violet-500/30 rounded-2xl p-5">
+          <div className="bg-teal-500/10 border border-teal-500/30 rounded-2xl p-5">
             <div className="flex items-center gap-2 mb-3">
-              <Zap className="w-4 h-4 text-violet-400" />
-              <p className="text-white font-semibold text-sm">Cycle Preview</p>
+              <Zap className="w-4 h-4 text-teal-400" />
+              <p className="text-slate-200 font-semibold text-sm">Cycle Preview</p>
             </div>
-            <p className="text-slate-300 text-sm leading-relaxed mb-4">
+            <p className="text-slate-400 text-sm leading-relaxed mb-4">
               This cycle will generate{' '}
-              <span className="text-violet-300 font-bold">{doseDates.length} scheduled doses</span>{' '}
-              for <span className="text-white font-medium">{form.peptide_name}</span>{' '}
+              <span className="text-teal-400 font-bold">{doseDates.length} scheduled doses</span>{' '}
+              for <span className="text-slate-200 font-medium">{form.peptide_name}</span>{' '}
               from{' '}
-              <span className="text-teal-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>
+              <span className="text-emerald-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>
               {' → '}
-              <span className="text-teal-300">{endDate && format(parseISO(endDate), 'MMM d, yyyy')}</span>{' '}
-              at <span className="text-amber-300">{form.time}</span>.
+              <span className="text-emerald-300">{endDate && format(parseISO(endDate), 'MMM d, yyyy')}</span>{' '}
+              at <span className="text-teal-300">{form.time}</span>.
             </p>
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-slate-900/60 rounded-xl p-3">
+              <div className="bg-slate-800 rounded-xl p-3">
                 <p className="text-slate-500 mb-0.5">Frequency</p>
                 <p className="text-slate-200 font-medium">{freqLabel}</p>
               </div>
-              <div className="bg-slate-900/60 rounded-xl p-3">
+              <div className="bg-slate-800 rounded-xl p-3">
                 <p className="text-slate-500 mb-0.5">Dosage</p>
                 <p className="text-slate-200 font-medium">{form.dosage} {form.unit}</p>
               </div>
-              <div className="bg-slate-900/60 rounded-xl p-3">
+              <div className="bg-slate-800 rounded-xl p-3">
                 <p className="text-slate-500 mb-0.5">Duration</p>
                 <p className="text-slate-200 font-medium">{effectiveWeeks} weeks</p>
               </div>
-              <div className="bg-slate-900/60 rounded-xl p-3">
+              <div className="bg-slate-800 rounded-xl p-3">
                 <p className="text-slate-500 mb-0.5">Total Doses</p>
-                <p className="text-violet-300 font-bold">{doseDates.length}</p>
+                <p className="text-teal-400 font-bold">{doseDates.length}</p>
               </div>
             </div>
           </div>
@@ -577,12 +577,12 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
             </div>
           )}
           <div className="flex gap-3">
-            <Button type="button" variant="outline" onClick={() => setShowPreview(false)}
-              className="flex-1 rounded-xl border-slate-700 text-slate-300 hover:bg-slate-800">
+            <Button type="button" onClick={() => setShowPreview(false)}
+              className="flex-1 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700">
               ← Back
             </Button>
             <Button type="button" onClick={handleConfirm} disabled={isCreating}
-              className="flex-1 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 font-medium">
+              className="flex-1 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-semibold">
               {isCreating ? 'Creating your cycle…' : `Confirm & Create ${doseDates.length} Doses`}
             </Button>
           </div>
