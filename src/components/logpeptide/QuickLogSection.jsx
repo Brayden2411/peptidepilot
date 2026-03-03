@@ -13,6 +13,7 @@ import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { EventBus } from '@/components/core/eventBus';
+import PeptideSelector from '@/components/peptide/PeptideSelector';
 
 const emptyTemplate = { peptide_name: '', dosage: '', unit: 'mcg', notes: '', cycle_association: '' };
 
