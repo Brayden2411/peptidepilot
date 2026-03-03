@@ -26,12 +26,11 @@ const navItems = [
   { name: 'Home', icon: Home, page: 'Home' },
   { name: 'Log Peptide', icon: Pill, page: 'LogPeptide' },
   { name: 'Wellness', icon: Activity, page: 'WellnessCheck' },
-  { name: 'Cycle Schedule', icon: Calendar, page: 'Schedule' },
-
+  { name: 'Cycle Schedule', icon: Calendar, page: 'Schedule', pro: true },
   { name: 'Library', icon: Book, page: 'PeptideLibrary' },
-  { name: 'AI Assessment', icon: Brain, page: 'Assessment' },
-  { name: 'Analytics', icon: BarChart3, page: 'Analytics', highlight: true },
-  { name: 'Premium', icon: Crown, page: 'Premium', highlight: true },
+  { name: 'AI Assessment', icon: Brain, page: 'Assessment', pro: true },
+  { name: 'Analytics', icon: BarChart3, page: 'Analytics', pro: true },
+  { name: 'Premium', icon: Crown, page: 'Premium', pro: true },
   { name: 'Settings', icon: Settings, page: 'Settings' }
 ];
 
