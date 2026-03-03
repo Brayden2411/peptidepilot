@@ -397,6 +397,15 @@ export default function Settings() {
             </div>
           )}
 
+          {/* Legal */}
+          <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+            <div className="px-5 py-4 flex flex-wrap gap-x-4 gap-y-1">
+              <a href={`#/TermsOfService`} onClick={e => { e.preventDefault(); window.location.href = '/TermsOfService'; }} className="text-sm text-slate-400 hover:text-teal-400 transition-colors">Terms of Service</a>
+              <a href={`#/PrivacyPolicy`} onClick={e => { e.preventDefault(); window.location.href = '/PrivacyPolicy'; }} className="text-sm text-slate-400 hover:text-teal-400 transition-colors">Privacy Policy</a>
+              <a href={`#/HealthDisclaimer`} onClick={e => { e.preventDefault(); window.location.href = '/HealthDisclaimer'; }} className="text-sm text-slate-400 hover:text-amber-400 transition-colors">Health Disclaimer</a>
+            </div>
+          </div>
+
           {/* Separator */}
           <div className="border-t border-slate-800 my-2" />
 

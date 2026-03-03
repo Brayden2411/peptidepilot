@@ -372,6 +372,11 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
         </div>
         <ChevronDown className={cn('w-4 h-4 text-slate-400 transition-transform', expanded && 'rotate-180')} />
       </button>
+      {expanded && (
+        <div className="px-5 pb-2">
+          <MedicalDisclaimer compact />
+        </div>
+      )}
 
       {expanded && !showPreview && (
         <form onSubmit={handlePreview} className="px-5 pb-5 space-y-4 border-t border-slate-800 pt-4">
