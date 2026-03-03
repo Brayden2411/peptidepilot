@@ -272,7 +272,7 @@ export default function WellnessCheck() {
               )}
             </div>
           ) : (
-            <div className="relative">
+            <div>
               <div className="space-y-2 blur-sm select-none pointer-events-none">
                 <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
                   <p className="text-sm text-slate-300">{dash.premiumInsight}</p>
@@ -280,13 +280,9 @@ export default function WellnessCheck() {
                 <p className="text-sm text-slate-400">→ When sleep ≥ 7hrs, recovery improves by 18%.</p>
                 <p className="text-sm text-slate-400">→ Peptide adherence is your #1 energy driver.</p>
               </div>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Link to={createPageUrl('Premium')}>
-                  <Button size="sm" className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl gap-1.5 shadow-md">
-                    <Lock className="w-3.5 h-3.5" /> Unlock Premium Insights
-                  </Button>
-                </Link>
-              </div>
+              <Link to={createPageUrl('Premium') + '#pricing'} className="block w-full mt-4 bg-teal-500 text-slate-950 rounded-xl px-4 py-3 font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)] text-center text-sm">
+                Unlock with Pro
+              </Link>
             </div>
           )}
         </div>
