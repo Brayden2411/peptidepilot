@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { format, addWeeks, addDays, parseISO } from 'date-fns';
 import { requestNotificationPermission, getNotificationPermission } from './useNotificationScheduler';
 import { Plus, ChevronDown, Zap, Bell, BellOff, AlertCircle } from 'lucide-react';
