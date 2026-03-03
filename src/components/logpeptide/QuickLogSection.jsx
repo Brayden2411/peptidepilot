@@ -17,7 +17,7 @@ import PeptideSelector from '@/components/peptide/PeptideSelector';
 
 const emptyTemplate = { peptide_name: '', dosage: '', unit: 'mcg', notes: '', cycle_association: '' };
 
-export default function QuickLogSection({ isPremium, peptideNames = [] }) {
+export default function QuickLogSection({ isPremium }) {
   const queryClient = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null); // null = add new, object = edit
@@ -194,14 +194,11 @@ export default function QuickLogSection({ isPremium, peptideNames = [] }) {
           <form onSubmit={handleSubmit} className="space-y-4 pt-2">
             <div className="space-y-1.5">
               <Label>Peptide</Label>
-              <Select value={form.peptide_name} onValueChange={(v) => setForm({ ...form, peptide_name: v })}>
-                <SelectTrigger className="rounded-xl h-11">
-                  <SelectValue placeholder="Select peptide" />
-                </SelectTrigger>
-                <SelectContent className="max-h-60">
-                  {peptideNames.map(name => <SelectItem key={name} value={name}>{name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <PeptideSelector
+                value={form.peptide_name}
+                onChange={(v) => setForm({ ...form, peptide_name: v })}
+                placeholder="Search peptide..."
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
