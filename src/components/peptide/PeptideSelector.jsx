@@ -37,7 +37,7 @@ export default function PeptideSelector({
   className,
   filterByTags,
 }) {
-  const { peptides, isLoading } = usePeptideLibrary();
+  const { peptides, isLoading, isError } = usePeptideLibrary();
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
@@ -169,7 +169,10 @@ export default function PeptideSelector({
             {isLoading && (
               <p className="text-center text-slate-500 text-sm py-6">Loading library...</p>
             )}
-            {!isLoading && filtered.length === 0 && (
+            {isError && (
+              <p className="text-center text-red-400 text-sm py-6">Unable to load peptides. Please try again.</p>
+            )}
+            {!isLoading && !isError && filtered.length === 0 && (
               <div className="text-center py-6">
                 <p className="text-slate-500 text-sm mb-2">No peptides found.</p>
                 <button
