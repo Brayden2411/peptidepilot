@@ -299,12 +299,12 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
             <Button type="submit" disabled={!isFormValid}
               className="w-full rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-semibold">
               Preview Cycle →
-              </Button>
-              </form>
-              )}
-              {showPreview && (
-              <div className="px-5 pb-5 pt-4 space-y-4">
-              <div className="bg-teal-500/10 border border-teal-500/30 rounded-2xl p-5">
+            </Button>
+          </form>
+        )}
+        {showPreview && (
+          <div className="px-5 pb-5 pt-4 space-y-4">
+            <div className="bg-teal-500/10 border border-teal-500/30 rounded-2xl p-5">
               <div className="flex items-center gap-2 mb-3">
                 <Zap className="w-4 h-4 text-teal-400" />
                 <p className="text-slate-200 font-semibold text-sm">Cycle Preview</p>
@@ -318,20 +318,20 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
                 <div className="bg-slate-800 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Duration</p><p className="text-slate-200 font-medium">{effectiveWeeks} weeks</p></div>
                 <div className="bg-slate-800 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Total Doses</p><p className="text-teal-400 font-bold">{doseDates.length}</p></div>
               </div>
-              </div>
-              {createSuccess && <div className="bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-4 py-3 text-sm text-emerald-300">✓ Cycle created and added to your calendar.</div>}
-              {createError && <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">Unable to create cycle. Please try again.</div>}
-              <div className="flex gap-3">
+            </div>
+            {createSuccess && <div className="bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-4 py-3 text-sm text-emerald-300">✓ Cycle created and added to your calendar.</div>}
+            {createError && <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">Unable to create cycle. Please try again.</div>}
+            <div className="flex gap-3">
               <Button type="button" onClick={() => setShowPreview(false)} className="flex-1 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700">← Back</Button>
               <Button type="button" onClick={handleConfirm} disabled={isCreating} className="flex-1 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-semibold">
                 {isCreating ? 'Creating…' : `Confirm & Create ${doseDates.length} Doses`}
               </Button>
-              </div>
-              </div>
-              )}
-              </div>
-              );
-              }
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="bg-slate-900 border border-teal-700/40 rounded-2xl mb-6 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
