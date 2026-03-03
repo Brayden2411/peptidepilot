@@ -71,19 +71,20 @@ export default function Layout({ children }) {
                   to={createPageUrl(item.page)}
                   className={cn(
                     "flex items-center gap-3 px-4 py-3 rounded-xl transition-all",
-                    isActive 
-                      ? "bg-violet-600/20 text-violet-300" 
-                      : "text-slate-400 hover:bg-slate-800 hover:text-white",
-                    item.highlight && !isActive && "bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
+                    isActive
+                      ? "bg-violet-600/20 text-violet-300"
+                      : item.pro
+                      ? "text-teal-400 hover:bg-teal-500/10"
+                      : "text-slate-400 hover:bg-slate-800 hover:text-white"
                   )}
                 >
                   <item.icon className={cn(
                     "w-5 h-5",
-                    isActive ? "text-violet-400" : item.highlight ? "text-amber-400" : "text-slate-500"
+                    isActive ? "text-violet-400" : item.pro ? "text-teal-400" : "text-slate-500"
                   )} />
                   <span className="font-medium">{item.name}</span>
-                  {item.highlight && (
-                    <span className="ml-auto text-xs bg-gradient-to-r from-amber-500 to-orange-500 text-white px-2 py-0.5 rounded-full">
+                  {item.pro && !isActive && (
+                    <span className="ml-auto bg-teal-500 text-slate-950 px-2 py-0.5 rounded-md text-xs font-semibold shadow-[0_0_8px_rgba(45,212,191,0.35)]">
                       PRO
                     </span>
                   )}
