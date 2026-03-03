@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import MedicalDisclaimer from '../legal/MedicalDisclaimer';
+import PeptideSelector from '../peptide/PeptideSelector';
 
 const CYCLE_LENGTHS = [
   { label: '4 Weeks', value: 4 },

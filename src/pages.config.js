@@ -50,17 +50,17 @@
 import Analytics from './pages/Analytics';
 import Assessment from './pages/Assessment';
 import CycleCalendar from './pages/CycleCalendar';
+import HealthDisclaimer from './pages/HealthDisclaimer';
 import Home from './pages/Home';
 import Integrations from './pages/Integrations';
 import LogPeptide from './pages/LogPeptide';
 import PeptideLibrary from './pages/PeptideLibrary';
 import Premium from './pages/Premium';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 import Schedule from './pages/Schedule';
 import Settings from './pages/Settings';
-import WellnessCheck from './pages/WellnessCheck';
 import TermsOfService from './pages/TermsOfService';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import HealthDisclaimer from './pages/HealthDisclaimer';
+import WellnessCheck from './pages/WellnessCheck';
 import __Layout from './Layout.jsx';
 
 
@@ -68,17 +68,17 @@ export const PAGES = {
     "Analytics": Analytics,
     "Assessment": Assessment,
     "CycleCalendar": CycleCalendar,
+    "HealthDisclaimer": HealthDisclaimer,
     "Home": Home,
     "Integrations": Integrations,
     "LogPeptide": LogPeptide,
     "PeptideLibrary": PeptideLibrary,
     "Premium": Premium,
+    "PrivacyPolicy": PrivacyPolicy,
     "Schedule": Schedule,
     "Settings": Settings,
-    "WellnessCheck": WellnessCheck,
     "TermsOfService": TermsOfService,
-    "PrivacyPolicy": PrivacyPolicy,
-    "HealthDisclaimer": HealthDisclaimer,
+    "WellnessCheck": WellnessCheck,
 }
 
 export const pagesConfig = {
