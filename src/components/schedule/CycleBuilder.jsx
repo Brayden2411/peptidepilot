@@ -203,6 +203,7 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
       <div>
         {!showPreview && (
           <form onSubmit={handlePreview} className="px-5 pb-5 space-y-4 pt-4">
+            <MedicalDisclaimer compact />
             {validationError && (
               <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">
                 {validationError}
