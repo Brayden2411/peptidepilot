@@ -519,22 +519,22 @@ export default function Schedule() {
               <h2 className="text-slate-200 font-semibold">Cycle Calendar</h2>
               <div className="flex items-center gap-2">
                 <button onClick={() => setCalendarDate(c => subMonths(c, 1))}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all">
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all">
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="text-sm text-slate-700 font-medium min-w-[110px] text-center">
+                <span className="text-sm text-slate-200 font-medium min-w-[110px] text-center">
                   {format(calendarDate, 'MMMM yyyy')}
                 </span>
                 <button onClick={() => setCalendarDate(c => addMonths(c, 1))}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all">
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all">
                   <ChevronRight className="w-4 h-4" />
                 </button>
                 <button onClick={() => setCalendarDate(new Date())}
-                  className="px-2.5 py-1 rounded-lg text-xs font-medium text-violet-600 border border-violet-200 hover:bg-violet-50 transition-all">
+                  className="px-2.5 py-1 rounded-lg text-xs font-medium text-teal-400 border border-teal-700/50 hover:bg-teal-500/10 transition-all">
                   Today
                 </button>
                 <Link to={createPageUrl('CycleCalendar')}>
-                  <button className="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 border border-slate-200 hover:border-violet-300 transition-all">
+                  <button className="p-1.5 rounded-lg text-slate-400 hover:text-teal-400 border border-slate-700 hover:border-teal-700/50 transition-all">
                     <Maximize2 className="w-4 h-4" />
                   </button>
                 </Link>
@@ -569,7 +569,7 @@ export default function Schedule() {
 
         {/* ── CYCLE BUILDER ── */}
         <PremiumGate isPremium={isPremium}>
-          <div className="bg-white border border-slate-100 rounded-2xl mb-6 overflow-hidden shadow-sm">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl mb-6 overflow-hidden">
             <CycleBuilder
               libraryPeptides={libraryPeptides}
               onCreateCycle={(data) => createCycleMutation.mutateAsync(data)}
