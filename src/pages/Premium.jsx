@@ -264,24 +264,46 @@ export default function Premium() {
         </div>
 
         {/* Pricing */}
-        <div className="max-w-sm mx-auto">
-          <div className="bg-slate-900 border border-teal-500 rounded-xl p-6 text-center shadow-[0_0_20px_rgba(45,212,191,0.35)]">
-            <div className="absolute -mt-9 left-1/2 -translate-x-1/2">
-              <span className="bg-teal-500 text-slate-950 text-xs font-semibold px-4 py-1 rounded-full shadow-[0_0_8px_rgba(45,212,191,0.35)]">Simple Pricing</span>
+        <div id="pricing" className="max-w-2xl mx-auto">
+          <h2 className="text-xl font-semibold text-slate-200 mb-4 text-center">Choose Your Plan</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+
+            {/* Yearly — highlighted */}
+            <div className="bg-slate-900 border border-teal-500 rounded-2xl p-6 shadow-[0_0_20px_rgba(45,212,191,0.35)] relative flex flex-col">
+              <span className="bg-teal-500 text-slate-950 px-3 py-1 rounded-md text-xs font-semibold absolute top-3 right-3">SAVE 15%</span>
+              <h3 className="text-slate-200 font-semibold text-base mb-3">Yearly Plan</h3>
+              <div className="flex items-baseline gap-1 mb-1">
+                <span className="text-4xl font-bold text-slate-100">$61.10</span>
+                <span className="text-slate-400 text-sm">/ year</span>
+              </div>
+              <p className="text-xs text-slate-400 mb-1">Equivalent to $5.09/month</p>
+              <p className="text-xs text-teal-400 font-medium mb-4">Save 15% compared to monthly</p>
+              <button
+                onClick={() => subscribeMutation.mutate('yearly')}
+                disabled={subscribeMutation.isPending}
+                className="mt-auto bg-teal-500 text-slate-950 rounded-xl px-4 py-3 font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)] w-full text-center disabled:opacity-60"
+              >
+                {subscribeMutation.isPending ? 'Processing...' : 'Choose Yearly'}
+              </button>
             </div>
-            <div className="flex items-baseline gap-1 justify-center mb-1 mt-2">
-              <span className="text-5xl font-bold text-slate-100">$5.99</span>
-              <span className="text-slate-400">/month</span>
+
+            {/* Monthly */}
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 opacity-90 flex flex-col">
+              <h3 className="text-slate-200 font-semibold text-base mb-3">Monthly Plan</h3>
+              <div className="flex items-baseline gap-1 mb-1">
+                <span className="text-4xl font-bold text-slate-100">$5.99</span>
+                <span className="text-slate-400 text-sm">/ month</span>
+              </div>
+              <p className="text-xs text-slate-400 mb-4">Cancel anytime. No questions asked.</p>
+              <button
+                onClick={() => subscribeMutation.mutate('monthly')}
+                disabled={subscribeMutation.isPending}
+                className="mt-auto bg-teal-500 text-slate-950 rounded-xl px-4 py-3 font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)] w-full text-center disabled:opacity-60"
+              >
+                {subscribeMutation.isPending ? 'Processing...' : 'Choose Monthly'}
+              </button>
             </div>
-            <p className="text-sm text-slate-400 mb-6">Cancel anytime. No questions asked.</p>
-            <UpgradeButton
-              onClick={() => subscribeMutation.mutate()}
-              disabled={subscribeMutation.isPending}
-              className="w-full inline-flex items-center justify-center gap-2"
-            >
-              <Crown className="w-5 h-5" />
-              {subscribeMutation.isPending ? 'Processing...' : 'Upgrade to Pro'}
-            </UpgradeButton>
+
           </div>
         </div>
 
