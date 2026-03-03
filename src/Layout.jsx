@@ -126,50 +126,96 @@ export default function Layout({ children }) {
             <span className="font-semibold text-white">PeptideTrack</span>
           </div>
           <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 text-slate-400"
+            onClick={() => setMobileOpen(true)}
+            className="p-2 text-slate-400 hover:text-white"
           >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <Menu className="w-6 h-6" />
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Drawer Overlay */}
+      {mobileOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      {/* Mobile Drawer */}
+      <div className={cn(
+        "lg:hidden fixed top-0 left-0 h-full w-72 z-50 bg-slate-950 border-r border-slate-800 p-6 flex flex-col transition-transform duration-300",
+        mobileOpen ? "translate-x-0" : "-translate-x-full"
+      )}>
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+              <Pill className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-semibold text-white">PeptideTrack</span>
+          </div>
+          <button onClick={() => setMobileOpen(false)} className="p-1 text-slate-400 hover:text-white">
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {mobileOpen && (
-          <nav className="bg-slate-900 border-t border-slate-800 p-4 space-y-1">
-            {navItems.map(item => {
-              const isActive = currentPath === createPageUrl(item.page);
-              return (
-                <Link
-                  key={item.page}
-                  to={createPageUrl(item.page)}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 px-4 py-3 rounded-xl transition-all",
-                    isActive 
-                      ? "bg-violet-600/20 text-violet-300" 
-                      : "text-slate-400 hover:bg-slate-800 hover:text-white"
-                  )}
-                >
-                  <item.icon className={cn(
-                    "w-5 h-5",
-                    isActive ? "text-violet-400" : "text-slate-500"
-                  )} />
-                  <span className="font-medium">{item.name}</span>
-                </Link>
-              );
-            })}
-            {user && (
-              <Button
-                variant="ghost"
-                onClick={() => base44.auth.logout()}
-                className="w-full justify-start mt-4 text-slate-400 hover:text-white hover:bg-slate-800"
+        {/* Nav Links */}
+        <nav className="flex-1 space-y-1">
+          {navItems.map(item => {
+            const isActive = currentPath === createPageUrl(item.page);
+            return (
+              <Link
+                key={item.page}
+                to={createPageUrl(item.page)}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all",
+                  isActive
+                    ? "bg-violet-600/20 text-violet-300"
+                    : item.pro
+                    ? "text-teal-400 hover:bg-teal-500/10"
+                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                )}
               >
-                <LogOut className="w-4 h-4 mr-2" />
-                Sign out
-              </Button>
-            )}
-          </nav>
+                <item.icon className={cn(
+                  "w-5 h-5",
+                  isActive ? "text-violet-400" : item.pro ? "text-teal-400" : "text-slate-500"
+                )} />
+                <span className="font-medium">{item.name}</span>
+                {item.pro && !isActive && (
+                  <span className="ml-auto bg-teal-500 text-slate-950 px-2 py-0.5 rounded-md text-xs font-semibold shadow-[0_0_8px_rgba(45,212,191,0.35)]">
+                    PRO
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* User Footer */}
+        {user && (
+          <div className="border-t border-slate-800 pt-4 mt-4">
+            <div className="flex items-center gap-3 px-2 py-2 mb-2">
+              <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center shrink-0">
+                <User className="w-4 h-4 text-slate-400" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-white truncate">{user.full_name}</p>
+                <p className="text-xs text-slate-500 truncate">{user.email}</p>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              onClick={() => base44.auth.logout()}
+              className="w-full justify-start text-slate-400 hover:text-white hover:bg-slate-800"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Sign out
+            </Button>
+          </div>
         )}
-      </header>
+      </div>
 
       {/* Main Content */}
       <main className="lg:pl-72 pt-16 lg:pt-0">
