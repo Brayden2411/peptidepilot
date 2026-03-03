@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 
-const CACHE_KEY = ['peptideLibrary'];
-const STALE_TIME = 24 * 60 * 60 * 1000; // 24 hours
+const CACHE_KEY = ['peptideLibrary', 'v2'];
+const STALE_TIME = 60 * 60 * 1000; // 1 hour (was 24h — reduced so stale empty caches expire)
 
 /**
  * Single source of truth for all peptide selectors.
