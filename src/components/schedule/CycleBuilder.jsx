@@ -380,26 +380,11 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
           {/* Peptide */}
           <div className="space-y-1.5">
             <Label className="text-slate-300 text-sm">Peptide</Label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-              <Input
-                value={peptideSearch || form.peptide_name}
-                onChange={(e) => { setPeptideSearch(e.target.value); setForm(f => ({ ...f, peptide_name: e.target.value })); }}
-                placeholder="Search peptide..."
-                className="pl-9 bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500"
-              />
-            </div>
-            {peptideSearch && filtered.length > 0 && (
-              <div className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden max-h-36 overflow-y-auto">
-                {filtered.slice(0, 6).map(name => (
-                  <button key={name} type="button"
-                    onClick={() => { setForm(f => ({ ...f, peptide_name: name })); setPeptideSearch(''); }}
-                    className="w-full text-left px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 transition-colors">
-                    {name}
-                  </button>
-                ))}
-              </div>
-            )}
+            <PeptideSelector
+              value={form.peptide_name}
+              onChange={(v) => setForm(f => ({ ...f, peptide_name: v }))}
+              placeholder="Search peptide..."
+            />
           </div>
 
           {/* Cycle Length */}
