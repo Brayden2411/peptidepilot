@@ -164,18 +164,18 @@ Keep the response informative but accessible. Focus on education rather than med
         </Link>
 
         {/* Header card */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden mb-6">
+        <div className="bg-slate-900 border border-teal-700/40 rounded-2xl overflow-hidden mb-6 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
           <div className="p-6 border-b border-slate-800">
             <div className="flex items-center gap-3 mb-1">
               <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
                 <Brain className="w-5 h-5 text-teal-400" />
               </div>
-              <div>
-                <h1 className="text-xl font-semibold text-slate-200">AI Wellness Assessment</h1>
+              <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="text-slate-400 text-sm">Get personalized insights based on your goals</p>
-                  {isPremium && <PremiumBadge size="sm" />}
+                  <h1 className="text-xl font-semibold text-slate-200">AI Wellness Assessment</h1>
+                  <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold">PRO</span>
                 </div>
+                <p className="text-slate-400 text-sm">Get personalized insights based on your goals</p>
               </div>
             </div>
             {step < 4 && (
