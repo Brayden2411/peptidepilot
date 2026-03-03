@@ -318,7 +318,7 @@ export default function Premium() {
         {/* Footer CTA */}
         <div className="pb-4">
           <UpgradeButton
-            onClick={() => subscribeMutation.mutate()}
+            onClick={() => subscribeMutation.mutate('yearly')}
             disabled={subscribeMutation.isPending}
             className="w-full flex items-center justify-center gap-2"
           >
