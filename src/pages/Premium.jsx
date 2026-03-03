@@ -190,7 +190,7 @@ export default function Premium() {
             Upgrade to Pro and access intelligent insights, personalized cycles, and advanced analytics designed to elevate your wellness.
           </p>
           <UpgradeButton
-            onClick={() => subscribeMutation.mutate()}
+            onClick={() => subscribeMutation.mutate('yearly')}
             disabled={subscribeMutation.isPending}
             className="inline-flex items-center gap-2"
           >
