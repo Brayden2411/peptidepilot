@@ -270,14 +270,14 @@ export default function Premium() {
 
             {/* Yearly — highlighted */}
             <div className="bg-slate-900 border border-teal-500 rounded-2xl p-6 shadow-[0_0_20px_rgba(45,212,191,0.35)] relative flex flex-col">
-              <span className="bg-teal-500 text-slate-950 px-3 py-1 rounded-md text-xs font-semibold absolute top-3 right-3">SAVE 15%</span>
+              <span className="bg-teal-500 text-slate-950 px-3 py-1 rounded-md text-xs font-semibold absolute top-3 right-3">SAVE 25%</span>
               <h3 className="text-slate-200 font-semibold text-base mb-3">Yearly Plan</h3>
               <div className="flex items-baseline gap-1 mb-1">
-                <span className="text-4xl font-bold text-slate-100">$61.10</span>
+                <span className="text-4xl font-bold text-slate-100">$53.91</span>
                 <span className="text-slate-400 text-sm">/ year</span>
               </div>
-              <p className="text-xs text-slate-400 mb-1">Equivalent to $5.09/month</p>
-              <p className="text-xs text-teal-400 font-medium mb-4">Save 15% compared to monthly</p>
+              <p className="text-xs text-slate-400 mb-1">Equivalent to $4.49/month</p>
+              <p className="text-xs text-teal-400 font-medium mb-4">Save 25% compared to monthly</p>
               <button
                 onClick={() => subscribeMutation.mutate('yearly')}
                 disabled={subscribeMutation.isPending}
