@@ -25,11 +25,6 @@ const FREQUENCIES = [
   { label: 'Custom (every X days)', value: 'custom' },
 ];
 
-const fallbackPeptides = [
-  "BPC-157", "TB-500", "Ipamorelin", "CJC-1295", "Sermorelin",
-  "Tesamorelin", "GHK-Cu", "Epithalon", "DSIP", "Selank"
-];
-
 const todayStr = format(new Date(), 'yyyy-MM-dd');
 
 const emptyForm = {
