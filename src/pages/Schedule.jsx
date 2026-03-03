@@ -585,23 +585,23 @@ export default function Schedule() {
 
         {/* ── NOTIFICATION BANNERS ── */}
         {notifPermission === 'denied' && (
-          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-red-50 border-red-100">
-            <BellRing className="w-5 h-5 shrink-0 text-red-500" />
+          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-red-950/20 border-red-800/40">
+            <BellRing className="w-5 h-5 shrink-0 text-red-400" />
             <div className="flex-1">
-              <p className="font-medium text-red-700 text-sm">Notifications blocked in your browser</p>
+              <p className="font-medium text-red-300 text-sm">Notifications blocked in your browser</p>
               <p className="text-xs text-red-400 mt-0.5">Please enable them in your browser settings to use Cycle reminders.</p>
             </div>
           </div>
         )}
         {notifPermission !== 'granted' && notifPermission !== 'denied' && notifPermission !== 'unsupported' && (
-          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-violet-50 border-violet-100">
-            <BellRing className="w-5 h-5 shrink-0 text-violet-500" />
+          <div className="mb-5 rounded-2xl p-4 flex items-center gap-4 border bg-teal-950/20 border-teal-800/40">
+            <BellRing className="w-5 h-5 shrink-0 text-teal-400" />
             <div className="flex-1">
-              <p className="font-medium text-violet-700 text-sm">Enable Cycle Schedule notifications</p>
-              <p className="text-xs text-violet-400 mt-0.5">Please enable notifications to use reminders.</p>
+              <p className="font-medium text-teal-300 text-sm">Enable Cycle Schedule notifications</p>
+              <p className="text-xs text-slate-400 mt-0.5">Please enable notifications to use reminders.</p>
             </div>
             <Button size="sm" onClick={handleEnableNotifications}
-              className="rounded-xl bg-violet-600 hover:bg-violet-500 text-white shrink-0">
+              className="rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-semibold shrink-0">
               Enable
             </Button>
           </div>
@@ -609,9 +609,9 @@ export default function Schedule() {
 
         {/* ── REMINDERS LIST ── */}
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-slate-900 font-semibold">Reminders</h2>
+          <h2 className="text-slate-200 font-semibold">Reminders</h2>
           {notifPermission === 'granted' && reminders.length > 0 && (
-            <span className="text-xs text-emerald-600 flex items-center gap-1">
+            <span className="text-xs text-emerald-300 flex items-center gap-1">
               <Bell className="w-3 h-3" /> Active
             </span>
           )}
