@@ -35,12 +35,6 @@ export default function LogPeptide() {
     notes: ''
   });
 
-  const { data: peptides } = useQuery({
-    queryKey: ['peptides'],
-    queryFn: () => base44.entities.Peptide.list(),
-    initialData: []
-  });
-
   const { data: recentLogs } = useQuery({
     queryKey: ['peptideLogs', 'recent'],
     queryFn: () => base44.entities.PeptideLog.list('-date', 50),
@@ -65,11 +59,6 @@ export default function LogPeptide() {
     initialData: [],
     enabled: isPremium
   });
-
-  const allPeptideNames = [...new Set([
-    ...commonPeptides,
-    ...peptides.map(p => p.name)
-  ])].sort();
 
   // Auto-suggest: peptides logged 3+ times not yet a template
   const suggestedTemplates = React.useMemo(() => {
