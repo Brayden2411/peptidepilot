@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
 import { useSubscription } from '../components/premium/useSubscription';
 import PremiumBadge from '../components/premium/PremiumBadge';
+import MedicalDisclaimer from '../components/legal/MedicalDisclaimer';
+import LegalFooter from '../components/legal/LegalFooter';
 
 const goalOptions = [
   { id: 'sleep', label: 'Better Sleep', icon: '🌙', description: 'Deeper, more restorative sleep' },

@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSubscription } from '@/components/premium/useSubscription';
 import PremiumBadge from '../components/premium/PremiumBadge';
+import MedicalDisclaimer from '../components/legal/MedicalDisclaimer';
+import LegalFooter from '../components/legal/LegalFooter';
 
 const freeFeatures = [
   'Basic wellness tracking',
