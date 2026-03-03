@@ -115,7 +115,7 @@ function NotificationToggle({ enabled, onChange }) {
   );
 }
 
-export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange, inlineMode = false }) {
+export default function CycleBuilder({ onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange, inlineMode = false }) {
   const [expanded, setExpanded] = useState(inlineMode);
 
   React.useEffect(() => {
@@ -125,18 +125,8 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
     }
   }, [forceExpand]);
   const [form, setForm] = useState(emptyForm);
-  const [peptideSearch, setPeptideSearch] = useState('');
   const [showPreview, setShowPreview] = useState(false);
   const [validationError, setValidationError] = useState('');
-
-  const allPeptideNames = useMemo(() => {
-    const fromLib = libraryPeptides.map(p => p.name);
-    return [...new Set([...fromLib, ...fallbackPeptides])];
-  }, [libraryPeptides]);
-
-  const filtered = allPeptideNames.filter(n =>
-    n.toLowerCase().includes(peptideSearch.toLowerCase())
-  );
 
   const effectiveWeeks = form.cycle_length_weeks === 0
     ? parseInt(form.custom_weeks) || 0
