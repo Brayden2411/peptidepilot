@@ -188,19 +188,11 @@ export default function LogPeptide() {
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
             <div className="space-y-2">
               <Label className="text-slate-700">Peptide Name</Label>
-              <Select
+              <PeptideSelector
                 value={formData.peptide_name}
-                onValueChange={(v) => setFormData({ ...formData, peptide_name: v })}
-              >
-                <SelectTrigger className="h-12 rounded-xl">
-                  <SelectValue placeholder="Select peptide" />
-                </SelectTrigger>
-                <SelectContent>
-                  {allPeptideNames.map(name => (
-                    <SelectItem key={name} value={name}>{name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onChange={(v) => setFormData({ ...formData, peptide_name: v })}
+                placeholder="Search and select peptide..."
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
