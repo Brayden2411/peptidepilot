@@ -299,10 +299,13 @@ export function useWellnessDashboard({ wellnessLogs = [], peptideLogs = [], cycl
       todayLog,
 
       pillars: {
-        recovery:   { score: recoveryScore,   label: 'Recovery',      emoji: '❤️‍🔥', trend: recovTrend,  trendText: trendText(recovTrend),  drivers: [recoveryRaw != null ? `Recovery: ${recoveryRaw}/10` : null, sleepRaw != null ? `Sleep: ${sleepRaw}/10` : null].filter(Boolean) },
-        energy:     { score: energyScore,     label: 'Energy',        emoji: '⚡',   trend: energyTrend, trendText: trendText(energyTrend), drivers: [energyRaw != null ? `Energy: ${energyRaw}/10` : null, hydrationRaw != null ? `Hydration: ${hydrationRaw}/10` : null].filter(Boolean) },
-        metabolism: { score: metabolismScore, label: 'Metabolism',    emoji: '🔥',   trend: metabTrend,  trendText: trendText(metabTrend),  drivers: [metabolismRaw != null ? `Metabolism: ${metabolismRaw}/10` : null, hydrationRaw != null ? `Hydration: ${hydrationRaw}/10` : null].filter(Boolean) },
-        mood:       { score: moodScore,       label: 'Mood / Stress', emoji: '🧠',   trend: moodTrend,   trendText: trendText(moodTrend),   drivers: [moodRaw != null ? `Mood: ${moodRaw}/10` : null, stressRaw != null ? `Stress: ${stressRaw}/10` : null].filter(Boolean) },
+        sleep:      { score: toScore(sleepRaw),     rawScore: sleepRaw,     label: 'Sleep',      emoji: '🌙',   trend: sleepTrend,     isStress: false, drivers: [sleepRaw != null ? `Sleep quality: ${sleepRaw}/10` : null].filter(Boolean) },
+        recovery:   { score: toScore(recoveryRaw),  rawScore: recoveryRaw,  label: 'Recovery',   emoji: '❤️‍🔥', trend: recovTrend,     isStress: false, drivers: [recoveryRaw != null ? `Recovery: ${recoveryRaw}/10` : null, sleepRaw != null ? `Sleep: ${sleepRaw}/10` : null].filter(Boolean) },
+        energy:     { score: toScore(energyRaw),    rawScore: energyRaw,    label: 'Energy',     emoji: '⚡',   trend: energyTrend,    isStress: false, drivers: [energyRaw != null ? `Energy: ${energyRaw}/10` : null, hydrationRaw != null ? `Hydration: ${hydrationRaw}/10` : null].filter(Boolean) },
+        mood:       { score: toScore(moodRaw),      rawScore: moodRaw,      label: 'Mood',       emoji: '😊',   trend: moodTrend,      isStress: false, drivers: [moodRaw != null ? `Mood: ${moodRaw}/10` : null].filter(Boolean) },
+        stress:     { score: toScore(stressRaw),    rawScore: stressRaw,    label: 'Stress',     emoji: '🧘',   trend: stressTrend,    isStress: true,  drivers: [stressRaw != null ? `Stress: ${stressRaw}/10` : null].filter(Boolean) },
+        hydration:  { score: toScore(hydrationRaw), rawScore: hydrationRaw, label: 'Hydration',  emoji: '💧',   trend: hydrationTrend, isStress: false, drivers: [hydrationRaw != null ? `Hydration: ${hydrationRaw}/10` : null].filter(Boolean) },
+        metabolism: { score: toScore(metabolismRaw),rawScore: metabolismRaw,label: 'Metabolism', emoji: '🔥',   trend: metabTrend,     isStress: false, drivers: [metabolismRaw != null ? `Metabolism: ${metabolismRaw}/10` : null, hydrationRaw != null ? `Hydration: ${hydrationRaw}/10` : null].filter(Boolean) },
       },
 
       helping,
