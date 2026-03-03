@@ -357,16 +357,17 @@ export default function CycleBuilder({ libraryPeptides = [], onCreateCycle, isCr
               }
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl mb-6">
+    <div className="bg-slate-900 border border-teal-700/40 rounded-2xl mb-6 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
       <button
         onClick={() => setExpanded(!expanded)}
         className="w-full flex items-center justify-between px-5 py-4"
       >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-violet-500/20 flex items-center justify-center">
-            <Plus className="w-4 h-4 text-violet-400" />
+          <div className="w-8 h-8 rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
+            <Plus className="w-4 h-4 text-teal-400" />
           </div>
-          <span className="text-white font-semibold">Build Your Cycle</span>
+          <span className="text-slate-200 font-semibold">Build Your Cycle</span>
+          <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold">PRO</span>
         </div>
         <ChevronDown className={cn('w-4 h-4 text-slate-400 transition-transform', expanded && 'rotate-180')} />
       </button>

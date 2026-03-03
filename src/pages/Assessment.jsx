@@ -116,13 +116,16 @@ Keep the response informative but accessible. Focus on education rather than med
           <p className="text-slate-400 mb-10 max-w-md mx-auto">
             Get personalized, research-backed peptide insights tailored to your goals and wellness data.
           </p>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-left">
+          <div className="bg-slate-900 border border-teal-700/40 rounded-2xl p-8 text-left shadow-[0_0_12px_rgba(45,212,191,0.35)]">
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-                <Crown className="w-5 h-5 text-amber-400" />
+              <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
+                <Crown className="w-5 h-5 text-teal-400" />
               </div>
-              <div>
-                <h2 className="text-slate-200 font-semibold">Unlock Your True Potential</h2>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-slate-200 font-semibold">AI Wellness Assessment</h2>
+                  <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold">PRO</span>
+                </div>
                 <p className="text-slate-400 text-sm">$5.99/month · Cancel anytime</p>
               </div>
             </div>
@@ -141,7 +144,7 @@ Keep the response informative but accessible. Focus on education rather than med
               ))}
             </ul>
             <Link to={createPageUrl('Premium')}>
-              <Button className="w-full h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl text-base font-medium">
+              <Button className="w-full h-12 bg-teal-500 hover:bg-teal-600 text-slate-950 rounded-xl text-base font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)]">
                 <Crown className="w-5 h-5 mr-2" />
                 Get the edge. Upgrade for $5.99/month.
               </Button>
