@@ -58,6 +58,9 @@ import Premium from './pages/Premium';
 import Schedule from './pages/Schedule';
 import Settings from './pages/Settings';
 import WellnessCheck from './pages/WellnessCheck';
+import TermsOfService from './pages/TermsOfService';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import HealthDisclaimer from './pages/HealthDisclaimer';
 import __Layout from './Layout.jsx';
 
 
@@ -73,6 +76,9 @@ export const PAGES = {
     "Schedule": Schedule,
     "Settings": Settings,
     "WellnessCheck": WellnessCheck,
+    "TermsOfService": TermsOfService,
+    "PrivacyPolicy": PrivacyPolicy,
+    "HealthDisclaimer": HealthDisclaimer,
 }
 
 export const pagesConfig = {
