@@ -87,30 +87,31 @@ export default function QuickLogSection({ isPremium }) {
     return (
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-3">
-          <Zap className="w-4 h-4 text-amber-500" />
+          <Zap className="w-4 h-4 text-teal-400" />
           <span className="font-semibold text-slate-200">Quick Log</span>
-          <span className="text-xs bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full font-medium">PRO</span>
+          <span className="bg-teal-500 text-slate-950 px-2 py-0.5 rounded-md text-xs font-semibold">PRO</span>
         </div>
-        <div className="relative rounded-2xl overflow-hidden border border-slate-700">
+        <div className="relative bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-[0_0_12px_rgba(45,212,191,0.35)] opacity-90">
           {/* blurred preview */}
           <div className="flex gap-3 p-4 overflow-hidden blur-sm pointer-events-none select-none">
             {['BPC-157', 'Ipamorelin', 'TB-500'].map(name => (
-              <div key={name} className="shrink-0 w-36 bg-slate-800 border border-slate-700 rounded-xl p-3 shadow-sm">
-                <p className="font-semibold text-slate-200 text-sm truncate">{name}</p>
+              <div key={name} className="shrink-0 w-36 bg-slate-800 border border-slate-700 rounded-xl p-3">
+                <p className="font-medium text-teal-400 text-sm truncate">{name}</p>
                 <p className="text-xs text-slate-400 mt-1">500 mcg</p>
               </div>
             ))}
           </div>
           {/* overlay */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm gap-3">
-            <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
-              <Lock className="w-5 h-5 text-amber-500" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/75 backdrop-blur-sm gap-3">
+            <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shadow-[0_0_12px_rgba(45,212,191,0.35)]">
+              <Lock className="w-5 h-5 text-teal-400" />
             </div>
-            <p className="text-sm font-medium text-slate-200">Quick Log is a Premium feature</p>
+            <p className="text-sm font-semibold text-slate-200">Quick Log is a Pro feature</p>
+            <p className="text-xs text-slate-400">Save templates & log in one tap</p>
             <Link to={createPageUrl('Premium')}>
-              <Button size="sm" className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl gap-1.5">
-                <Crown className="w-3.5 h-3.5" /> Upgrade
-              </Button>
+              <button className="bg-teal-500 text-slate-950 rounded-xl px-4 py-2.5 font-semibold text-sm shadow-[0_0_12px_rgba(45,212,191,0.35)] hover:bg-teal-400 transition-colors">
+                Unlock with Pro
+              </button>
             </Link>
           </div>
         </div>

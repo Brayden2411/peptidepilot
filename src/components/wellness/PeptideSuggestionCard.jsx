@@ -89,16 +89,21 @@ export default function PeptideSuggestionCard({ todayLog, isPremium }) {
           ))}
         </div>
       ) : (
-        <div className="relative">
-          <div className="space-y-3 blur-sm select-none pointer-events-none">
+        <div className="relative bg-slate-900 border border-slate-800 rounded-xl shadow-[0_0_12px_rgba(45,212,191,0.35)] overflow-hidden">
+          <div className="space-y-3 p-4 blur-sm select-none pointer-events-none opacity-40">
             {visible.map(cat => (
               <SuggestionItem key={cat} category={cat} isPremium={false} />
             ))}
           </div>
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/75 backdrop-blur-sm p-6 text-center">
+            <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shadow-[0_0_12px_rgba(45,212,191,0.35)]">
+              <Lock className="w-5 h-5 text-teal-400" />
+            </div>
+            <p className="text-slate-200 font-semibold text-sm">Peptide Suggestions</p>
+            <p className="text-slate-400 text-xs">Unlock AI-powered suggestions based on your wellness data</p>
             <Link to={createPageUrl('Premium')}>
-              <button className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-sm rounded-xl px-5 py-2.5 shadow-md transition-colors">
-                <Lock className="w-4 h-4" /> Unlock Premium to See Suggestions
+              <button className="bg-teal-500 text-slate-950 rounded-xl px-4 py-2.5 font-semibold text-sm shadow-[0_0_12px_rgba(45,212,191,0.35)] hover:bg-teal-400 transition-colors">
+                Unlock with Pro
               </button>
             </Link>
           </div>
