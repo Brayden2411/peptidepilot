@@ -672,9 +672,7 @@ export default function Schedule() {
         )}
 
         {/* ── CYCLE HISTORY ── */}
-        <PremiumGate isPremium={isPremium}>
-          <CycleHistory cycles={cycles} peptideLogs={peptideLogs} />
-        </PremiumGate>
+        <CycleHistory cycles={cycles} peptideLogs={peptideLogs} />
 
         {/* ── DEVELOPER RESET PANEL (admin-only) ── */}
         {user?.role === 'admin' && (
