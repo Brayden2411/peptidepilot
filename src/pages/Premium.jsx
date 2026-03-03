@@ -1,54 +1,91 @@
-import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 import { 
-  ArrowLeft, Crown, Check, Sparkles, Brain, BarChart3, 
-  BookOpen, Zap, Shield, Star
+  ArrowLeft, Crown, Check, Brain, Calendar, BarChart3, 
+  Zap, Shield, Sparkles, Star, Activity
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSubscription } from '@/components/premium/useSubscription';
 import PremiumBadge from '../components/premium/PremiumBadge';
 
-const features = [
+const freeFeatures = [
+  'Basic wellness tracking',
+  'Daily score',
+  'Manual logs',
+  'Basic category cards',
+];
+
+const proFeatures = [
+  { label: 'AI Assessment', sub: 'Personalized insights powered by your data' },
+  { label: 'Cycle Builder', sub: 'Create intelligent peptide cycles' },
+  { label: 'Cycle Schedule', sub: 'Automated reminders & tracking' },
+  { label: 'Advanced Analytics', sub: 'Trends, patterns, and deep insights' },
+  { label: 'Peptide Insights', sub: 'Personalized recommendations' },
+  { label: 'Premium Dashboard', sub: 'Highlights & elevated views' },
+  { label: 'Priority Updates', sub: 'First access to new features' },
+];
+
+const moduleCards = [
   {
     icon: Brain,
-    title: 'AI-Powered Performance Insights',
-    description: 'Get deeper, personalized analysis of your peptide protocols and wellness trends'
-  },
-  {
-    icon: BarChart3,
-    title: 'Weekly Wellness Reports',
-    description: 'Automated AI-generated weekly summaries with actionable recommendations'
-  },
-  {
-    icon: Star,
-    title: 'Advanced Analytics Dashboard',
-    description: 'Comprehensive progress reports, correlation analysis, and trend predictions'
-  },
-  {
-    icon: Shield,
-    title: 'Apple Health, Samsung & Garmin Sync',
-    description: 'Sync biometric data from your wearables for deeper AI-powered insights'
-  },
-  {
-    icon: BookOpen,
-    title: 'Expanded Peptide Education',
-    description: 'Full research library with the latest studies, protocols, and stacking guides'
+    title: 'AI Assessment',
+    description: 'Unlock intelligent insights tailored to your wellness patterns.',
+    highlight: 'Powered by your data.',
   },
   {
     icon: Zap,
-    title: 'Priority Feature Access',
-    description: 'Be first to access new features and improvements as they launch'
-  }
+    title: 'Cycle Builder',
+    description: 'Build smart peptide cycles with personalized scheduling and guidance.',
+    highlight: 'Optimize every dose.',
+  },
+  {
+    icon: Calendar,
+    title: 'Cycle Schedule',
+    description: 'Automated dose reminders and full cycle tracking in one place.',
+    highlight: 'Never miss a dose.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Advanced Analytics',
+    description: 'Dive deep into trends, patterns, and correlations across your data.',
+    highlight: 'See the full picture.',
+  },
+  {
+    icon: Activity,
+    title: 'Premium Dashboard',
+    description: 'Elevated dashboard views with highlighted metrics and actionable insights.',
+    highlight: 'Your data, elevated.',
+  },
+  {
+    icon: Star,
+    title: 'Personalized Peptide Insights',
+    description: 'Get AI-driven recommendations based on your unique logs and goals.',
+    highlight: 'Tailored just for you.',
+  },
 ];
+
+function UpgradeButton({ children, onClick, disabled, className }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        "bg-teal-500 text-slate-950 rounded-xl px-6 py-3 text-lg font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)] hover:bg-teal-400 transition-colors disabled:opacity-60",
+        className
+      )}
+    >
+      {children}
+    </button>
+  );
+}
 
 export default function Premium() {
   const queryClient = useQueryClient();
   const { subscription, isPremium, isLoading, stripe_period_end, planLabel } = useSubscription();
-
 
   const subscribeMutation = useMutation({
     mutationFn: async () => {
@@ -57,12 +94,10 @@ export default function Premium() {
         alert('Checkout is only available from the published app. Please open the app in a new tab.');
         return;
       }
-
       const response = await base44.functions.invoke('stripeCheckout', {
         success_url: `${window.location.origin}${createPageUrl('Premium')}?success=true&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${window.location.origin}${createPageUrl('Premium')}`
       });
-
       const url = response?.data?.url;
       if (!url) throw new Error('No checkout URL returned from Stripe');
       window.location.href = url;
@@ -73,38 +108,36 @@ export default function Premium() {
   const sessionId = urlParams.get('session_id');
   const justSubscribed = urlParams.get('success') === 'true' || !!sessionId;
 
-  // Verify session and activate subscription if coming back from Stripe
   React.useEffect(() => {
     if (!sessionId) return;
     base44.functions.invoke('stripeVerifySession', { session_id: sessionId })
       .then(() => {
-        // Force full refetch — don't rely on cache
         queryClient.invalidateQueries({ queryKey: ['subscription'] });
         queryClient.refetchQueries({ queryKey: ['subscription'] });
       })
       .catch(console.error);
   }, [sessionId]);
 
+  // Active subscriber view
   if (isPremium || justSubscribed) {
     return (
       <div className="min-h-screen bg-slate-950">
         <div className="max-w-3xl mx-auto px-4 py-8">
-          <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6">
+          <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-200 mb-6 text-sm">
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Dashboard</span>
+            Back to Dashboard
           </Link>
 
-          <div className="bg-slate-800 border border-slate-700 rounded-3xl p-8 text-white text-center">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mx-auto mb-6">
-              <Crown className="w-10 h-10 text-white" />
+          <div className="bg-slate-900 border border-teal-500 rounded-2xl p-8 text-center shadow-[0_0_20px_rgba(45,212,191,0.35)]">
+            <div className="w-20 h-20 rounded-2xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center mx-auto mb-6">
+              <Crown className="w-10 h-10 text-teal-400" />
             </div>
             <PremiumBadge className="mb-4" />
-            <h1 className="text-3xl font-semibold mb-2">You're Unlocked.</h1>
-            <p className="text-slate-400 mb-6">You have the edge. Make the most of your Premium membership.</p>
-            
-            <div className="bg-white/10 rounded-xl p-4 inline-block">
+            <h1 className="text-3xl font-semibold text-slate-200 mb-2">You're Unlocked.</h1>
+            <p className="text-slate-400 mb-6">You have the edge. Make the most of your Pro membership.</p>
+            <div className="bg-slate-800 rounded-xl p-4 inline-block">
               <p className="text-sm text-slate-300">
-                Plan: <span className="font-medium text-white">Premium{planLabel ? ` · ${planLabel}` : ''}</span>
+                Plan: <span className="font-medium text-white">Pro{planLabel ? ` · ${planLabel}` : ''}</span>
               </p>
               {stripe_period_end && (
                 <p className="text-sm text-slate-400 mt-1">
@@ -115,15 +148,16 @@ export default function Premium() {
           </div>
 
           <div className="mt-8 grid sm:grid-cols-2 gap-4">
-            {features.map((feature, idx) => (
-              <div key={idx} className="bg-slate-900 rounded-xl p-5 border border-slate-800 flex items-start gap-4">
-                <div className="p-2 bg-amber-500/10 rounded-lg">
-                  <feature.icon className="w-5 h-5 text-amber-400" />
+            {moduleCards.map((card, idx) => (
+              <div key={idx} className="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="p-2 bg-teal-500/10 rounded-lg">
+                    <card.icon className="w-5 h-5 text-teal-400" />
+                  </div>
+                  <h3 className="text-slate-200 font-semibold">{card.title}</h3>
                 </div>
-                <div>
-                  <h3 className="font-medium text-slate-200">{feature.title}</h3>
-                  <p className="text-sm text-slate-400">{feature.description}</p>
-                </div>
+                <p className="text-sm text-slate-400">{card.description}</p>
+                <p className="text-sm text-teal-400 mt-1 font-medium">{card.highlight}</p>
               </div>
             ))}
           </div>
@@ -134,66 +168,136 @@ export default function Premium() {
 
   return (
     <div className="min-h-screen bg-slate-950">
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6">
+      <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
+
+        <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-200 text-sm">
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Dashboard</span>
+          Back to Dashboard
         </Link>
 
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 bg-amber-100 text-amber-700 px-4 py-2 rounded-full text-sm font-medium mb-4">
+        {/* Hero */}
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center shadow-[0_0_20px_rgba(45,212,191,0.35)]">
+          <div className="inline-flex items-center gap-2 bg-teal-500/10 border border-teal-500/30 text-teal-400 px-4 py-1.5 rounded-full text-sm font-medium mb-5">
             <Sparkles className="w-4 h-4" />
-            Premium Membership
+            Pro Membership
           </div>
-          <h1 className="text-4xl font-bold text-slate-100 mb-4">
-            Unlock Your True Potential
-          </h1>
-          <p className="text-xl text-slate-400 max-w-2xl mx-auto">
-            Get the edge with deeper insights, smarter analytics, and seamless health integrations.
+          <h1 className="text-4xl font-bold text-slate-200 mb-3">Unlock Your Full Potential</h1>
+          <p className="text-slate-400 text-lg max-w-2xl mx-auto mb-8">
+            Upgrade to Pro and access intelligent insights, personalized cycles, and advanced analytics designed to elevate your wellness.
           </p>
+          <UpgradeButton
+            onClick={() => subscribeMutation.mutate()}
+            disabled={subscribeMutation.isPending}
+            className="inline-flex items-center gap-2"
+          >
+            <Crown className="w-5 h-5" />
+            {subscribeMutation.isPending ? 'Processing...' : 'Upgrade to Pro'}
+          </UpgradeButton>
         </div>
 
-        <div className="max-w-sm mx-auto mb-10">
-          <div className="relative bg-slate-900 rounded-2xl p-8 text-center border-2 border-teal-500 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-500 text-slate-950 text-xs font-semibold px-4 py-1 rounded-full">
-              Simple Pricing
+        {/* Feature Comparison */}
+        <div>
+          <h2 className="text-xl font-semibold text-slate-200 mb-4 text-center">What's Included</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {/* Free */}
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 opacity-60">
+              <h3 className="text-slate-300 font-semibold text-base mb-4">Free</h3>
+              <ul className="space-y-3">
+                {freeFeatures.map((f, i) => (
+                  <li key={i} className="flex items-center gap-3 text-slate-400 text-sm">
+                    <Check className="w-4 h-4 text-slate-500 shrink-0" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex items-baseline gap-1 justify-center mb-1">
-              <span className="text-5xl font-bold text-slate-100">$5.99</span>
-              <span className="text-slate-400">/month</span>
+            {/* Pro */}
+            <div className="bg-slate-900 border border-teal-500 rounded-xl p-5 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
+              <div className="flex items-center gap-2 mb-4">
+                <h3 className="text-teal-400 font-semibold text-base">Pro</h3>
+                <span className="bg-teal-500 text-slate-950 px-2 py-0.5 rounded-md text-xs font-semibold shadow-[0_0_8px_rgba(45,212,191,0.35)]">PRO</span>
+              </div>
+              <ul className="space-y-3">
+                {proFeatures.map((f, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm">
+                    <Check className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="text-slate-200 font-medium">{f.label}</span>
+                      <span className="text-slate-400"> — {f.sub}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="text-sm text-slate-400 mb-6">Cancel anytime. No questions asked.</p>
-            <Button
-              onClick={() => subscribeMutation.mutate()}
-              disabled={subscribeMutation.isPending}
-              className="w-full h-14 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 text-lg font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)]"
-            >
-              <Crown className="w-5 h-5 mr-2" />
-              {subscribeMutation.isPending ? 'Processing...' : 'Upgrade to Premium'}
-            </Button>
           </div>
         </div>
 
-        <div className="mt-16">
-          <h2 className="text-2xl font-semibold text-slate-100 text-center mb-8">
-            Everything in Premium
-          </h2>
+        {/* Module Cards */}
+        <div>
+          <h2 className="text-xl font-semibold text-slate-200 mb-4 text-center">Premium Modules</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {features.map((feature, idx) => (
-              <div key={idx} className="bg-slate-900 rounded-xl p-5 border border-slate-800">
-                <div className="p-2 bg-slate-800 rounded-lg w-fit mb-3">
-                  <feature.icon className="w-5 h-5 text-slate-400" />
+            {moduleCards.map((card, idx) => (
+              <div key={idx} className="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-[0_0_12px_rgba(45,212,191,0.35)]">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="p-2 bg-teal-500/10 rounded-lg">
+                    <card.icon className="w-5 h-5 text-teal-400" />
+                  </div>
+                  <h3 className="text-slate-200 text-base font-semibold">{card.title}</h3>
                 </div>
-                <h3 className="font-medium text-slate-200 mb-1">{feature.title}</h3>
-                <p className="text-sm text-slate-400">{feature.description}</p>
+                <p className="text-sm text-slate-400">{card.description}</p>
+                <p className="text-sm text-teal-400 mt-2 font-medium">{card.highlight}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="mt-12 text-center text-sm text-slate-500 [&>p]:text-slate-500">
-          <p>Cancel anytime. No questions asked.</p>
+        {/* Emotional / Motivational */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center shadow-[0_0_12px_rgba(45,212,191,0.35)]">
+          <h2 className="text-xl font-semibold text-slate-200 mb-2">Designed to Give You the Edge</h2>
+          <p className="text-slate-400 max-w-2xl mx-auto">
+            Pro gives you the tools to optimize your performance, recovery, mood, and long-term wellness with intelligent guidance.
+          </p>
         </div>
+
+        {/* Pricing */}
+        <div className="max-w-sm mx-auto">
+          <div className="bg-slate-900 border border-teal-500 rounded-xl p-6 text-center shadow-[0_0_20px_rgba(45,212,191,0.35)]">
+            <div className="absolute -mt-9 left-1/2 -translate-x-1/2">
+              <span className="bg-teal-500 text-slate-950 text-xs font-semibold px-4 py-1 rounded-full shadow-[0_0_8px_rgba(45,212,191,0.35)]">Simple Pricing</span>
+            </div>
+            <div className="flex items-baseline gap-1 justify-center mb-1 mt-2">
+              <span className="text-5xl font-bold text-slate-100">$5.99</span>
+              <span className="text-slate-400">/month</span>
+            </div>
+            <p className="text-sm text-slate-400 mb-6">Cancel anytime. No questions asked.</p>
+            <UpgradeButton
+              onClick={() => subscribeMutation.mutate()}
+              disabled={subscribeMutation.isPending}
+              className="w-full inline-flex items-center justify-center gap-2"
+            >
+              <Crown className="w-5 h-5" />
+              {subscribeMutation.isPending ? 'Processing...' : 'Upgrade to Pro'}
+            </UpgradeButton>
+          </div>
+        </div>
+
+        {/* Guarantee */}
+        <p className="text-center text-slate-400 text-sm">
+          Cancel anytime. No commitment. Your data stays yours.
+        </p>
+
+        {/* Footer CTA */}
+        <div className="pb-4">
+          <UpgradeButton
+            onClick={() => subscribeMutation.mutate()}
+            disabled={subscribeMutation.isPending}
+            className="w-full flex items-center justify-center gap-2"
+          >
+            <Sparkles className="w-5 h-5" />
+            {subscribeMutation.isPending ? 'Processing...' : 'Start Your Pro Journey'}
+          </UpgradeButton>
+        </div>
+
       </div>
     </div>
   );
