@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  Syringe, Clock, Trash2, CheckCircle2, Zap, Lock, Crown,
-  ArrowLeft, Edit2, Plus, ChevronRight
+  Clock, Trash2, CheckCircle2, Lock,
+  ArrowLeft, Edit2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
