@@ -16,6 +16,7 @@ import { useAppSync } from '@/components/core/useAppSync';
 import { logDoseUnified } from '@/components/core/logDoseUnified';
 import PeptideSelector from '@/components/peptide/PeptideSelector';
 import CycleSuggestionCard from '@/components/logpeptide/CycleSuggestionCard';
+import ScheduledQuickLog from '@/components/logpeptide/ScheduledQuickLog';
 
 export default function LogPeptide() {
   const navigate = useNavigate();
