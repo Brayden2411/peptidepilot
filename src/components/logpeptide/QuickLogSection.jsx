@@ -12,7 +12,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { EventBus } from '@/components/core/eventBus';
+import { logDoseUnified } from '@/components/core/logDoseUnified';
 import PeptideSelector from '@/components/peptide/PeptideSelector';
 
 const emptyTemplate = { peptide_name: '', dosage: '', unit: 'mcg', notes: '', cycle_association: '' };
