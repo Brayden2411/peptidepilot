@@ -303,41 +303,6 @@ export default function DayDetailSheet({
           {/* ── MAIN PANEL ── */}
           {panel === 'main' && (
             <>
-              {/* Quick Log button */}
-              <div className="relative">
-                <button
-                  onClick={handleQuickLogTap}
-                  disabled={!isPremium}
-                  className={cn(
-                    "w-full flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-sm transition-all",
-                    isPremium
-                      ? "bg-gradient-to-r from-teal-500/20 to-cyan-500/20 border border-teal-500/40 text-teal-300 hover:from-teal-500/30 hover:to-cyan-500/30 hover:border-teal-400/60"
-                      : "bg-slate-800/50 border border-slate-700/50 text-slate-500 cursor-default"
-                  )}
-                >
-                  {isPremium ? (
-                    <Zap className="w-4 h-4 text-teal-400 shrink-0" />
-                  ) : (
-                    <Lock className="w-4 h-4 text-amber-500 shrink-0" />
-                  )}
-                  <span className="flex-1 text-left">
-                    {isPremium ? 'Quick Log a Dose' : 'Quick Log'}
-                  </span>
-                  {isPremium
-                    ? <ChevronRight className="w-4 h-4 text-teal-500 shrink-0" />
-                    : <Crown className="w-4 h-4 text-amber-500 shrink-0" />
-                  }
-                </button>
-
-                {!isPremium && (
-                  <div className="mt-1.5 text-center">
-                    <Link to={createPageUrl('Premium')} className="text-xs text-amber-500 hover:text-amber-400 underline underline-offset-2">
-                      Upgrade to log doses directly from your calendar
-                    </Link>
-                  </div>
-                )}
-              </div>
-
               {/* Logged doses */}
               {logs.filter(l => l.status === 'logged').length > 0 && (
                 <div>
