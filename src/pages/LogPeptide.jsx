@@ -120,12 +120,26 @@ export default function LogPeptide() {
   if (showSuccess) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-        <div className="bg-slate-900 rounded-3xl p-12 shadow-lg text-center max-w-md w-full border border-slate-800">
-          <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Check className="w-10 h-10 text-emerald-600" />
+        <div className="max-w-md w-full">
+          <div className="bg-slate-900 rounded-3xl p-12 shadow-lg text-center border border-slate-800">
+            <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Check className="w-10 h-10 text-emerald-600" />
+            </div>
+            <h2 className="text-2xl font-semibold text-slate-100 mb-2">Logged Successfully!</h2>
+            <p className="text-slate-400">Your peptide dose has been recorded.</p>
           </div>
-          <h2 className="text-2xl font-semibold text-slate-100 mb-2">Logged Successfully!</h2>
-          <p className="text-slate-400">Your peptide dose has been recorded.</p>
+
+          {cycleSuggestion && (
+            <CycleSuggestionCard
+              {...cycleSuggestion}
+              onDismiss={() => {
+                setCycleSuggestion(null);
+                navigate(createPageUrl('Home'));
+              }}
+            />
+          )}
+
+          {!cycleSuggestion && null}
         </div>
       </div>
     );
