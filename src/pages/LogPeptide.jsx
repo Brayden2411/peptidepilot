@@ -172,9 +172,6 @@ export default function LogPeptide() {
           </div>
         )}
 
-        {/* Quick Log Section */}
-        <QuickLogSection isPremium={isPremium} />
-
         <div className="bg-slate-900 rounded-3xl shadow-sm border border-slate-800 overflow-hidden">
           <div className="bg-gradient-to-br from-violet-500 to-purple-600 p-8 text-white">
             <div className="flex items-center gap-3 mb-2">

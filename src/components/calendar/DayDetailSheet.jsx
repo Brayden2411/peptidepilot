@@ -242,17 +242,6 @@ export default function DayDetailSheet({
 
   if (!date) return null;
 
-  const hasScheduled = scheduledReminders?.length > 0;
-
-  const handleQuickLogTap = () => {
-    if (!isPremium) return;
-    if (hasScheduled) {
-      setPanel('quick-log-scheduled');
-    } else {
-      setPanel('quick-log-form');
-    }
-  };
-
   const handleLog = async (payload) => {
     await onQuickLog?.({ ...payload, date: format(date, 'yyyy-MM-dd') });
     setJustLogged(payload.peptide_name);
