@@ -132,7 +132,14 @@ export default function LogPeptide() {
           <span>Back to Dashboard</span>
         </Link>
 
-        <div className="bg-slate-900 rounded-3xl shadow-sm border border-slate-800 overflow-hidden">
+        {/* Schedule-driven Quick Log — only shows active cycle cards */}
+        <ScheduledQuickLog
+          isPremium={isPremium}
+          activeCycles={activeCycles}
+          userGoals={userGoals}
+        />
+
+        <div className="bg-slate-900 rounded-3xl shadow-sm border border-slate-800 overflow-hidden mt-6">
           <div className="bg-gradient-to-br from-violet-500 to-purple-600 p-8 text-white">
             <div className="flex items-center gap-3 mb-2">
               <Pill className="w-6 h-6" />
