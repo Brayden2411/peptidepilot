@@ -148,15 +148,15 @@ export default function LogPeptide() {
   return (
     <div className="min-h-screen bg-slate-950">
       <div className="max-w-2xl mx-auto px-4 py-8">
-        <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6">
+        <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-200 mb-6 transition-colors text-sm">
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Dashboard</span>
         </Link>
 
         {/* Auto-suggest banner */}
         {suggestedTemplates.length > 0 && (
-          <div className="mb-5 bg-violet-50 border border-violet-100 rounded-2xl p-4">
-            <p className="text-sm font-medium text-violet-700 mb-2 flex items-center gap-1.5">
+          <div className="mb-5 bg-violet-500/10 border border-violet-500/30 rounded-2xl p-4">
+            <p className="text-sm font-medium text-violet-300 mb-2 flex items-center gap-1.5">
               <Zap className="w-4 h-4" /> Save time — create Quick Log templates
             </p>
             <div className="flex flex-wrap gap-2">
@@ -164,7 +164,7 @@ export default function LogPeptide() {
                 <button
                   key={`${s.peptide_name}${s.dosage}`}
                   onClick={() => base44.entities.QuickLogTemplate.create({ peptide_name: s.peptide_name, dosage: s.dosage, unit: s.unit }).then(() => queryClient.invalidateQueries({ queryKey: ['quickLogTemplates'] }))}
-                  className="text-xs bg-white border border-violet-200 text-violet-600 px-3 py-1.5 rounded-lg hover:bg-violet-100 transition-colors"
+                  className="text-xs bg-slate-800 border border-violet-500/30 text-violet-300 px-3 py-1.5 rounded-lg hover:bg-violet-500/20 transition-colors"
                 >
                   + Save "{s.peptide_name} {s.dosage}{s.unit}" as Quick Log
                 </button>
