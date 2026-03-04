@@ -51,24 +51,22 @@ export default function QuickLogSection({ isPremium }) {
   const logMutation = useMutation({
     mutationFn: async (template) => {
       const now = new Date();
-      const logEntry = {
+      await logDoseUnified({
         peptide_name: template.peptide_name,
-        dosage: parseFloat(template.dosage),
+        dosage: template.dosage,
         unit: template.unit,
         notes: template.notes || '',
         date: format(now, 'yyyy-MM-dd'),
         time: format(now, 'HH:mm'),
-      };
-      console.log('[QuickLog] Creating PeptideLog:', logEntry);
-      await base44.entities.PeptideLog.create(logEntry);
+        source: 'quickLog',
+      });
       // increment use_count
       await base44.entities.QuickLogTemplate.update(template.id, {
-        use_count: (template.use_count || 0) + 1
+        use_count: (template.use_count || 0) + 1,
       });
       return template.id;
     },
     onSuccess: (id) => {
-      EventBus.emit(EventBus.events.LOG_PEPTIDE);
       setLoggedId(id);
       setTimeout(() => setLoggedId(null), 2000);
     }
