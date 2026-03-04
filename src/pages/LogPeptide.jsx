@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
-import { ArrowLeft, Check, Pill, Clock, MapPin, Zap } from 'lucide-react';
+import { ArrowLeft, Check, Pill, Clock, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,7 +23,7 @@ export default function LogPeptide() {
   useAppSync();
   const [showSuccess, setShowSuccess] = useState(false);
   const [cycleSuggestion, setCycleSuggestion] = useState(null); // { peptide_name, dosage, unit, time }
-  const { isPremium } = useSubscription();
+  useSubscription(); // keep hook for potential future use
 
   const [formData, setFormData] = useState({
     peptide_name: '',
