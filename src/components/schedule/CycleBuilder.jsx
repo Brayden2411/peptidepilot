@@ -185,7 +185,6 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
       notifications_enabled: form.notifications_enabled,
     });
     setForm(emptyForm);
-    setPeptideSearch('');
     setShowPreview(false);
     setExpanded(false);
   };
