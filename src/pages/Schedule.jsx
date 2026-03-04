@@ -565,6 +565,10 @@ export default function Schedule() {
               forceExpand={showCycleBuilder}
               onExpandChange={(v) => setShowCycleBuilder(v)}
               inlineMode
+              prefillPeptide={prefillPeptide}
+              prefillDosage={prefillDosage}
+              prefillUnit={prefillUnit}
+              prefillTime={prefillTime}
             />
           </div>
         </PremiumGate>
