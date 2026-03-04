@@ -22,8 +22,8 @@ export default function LogPeptide() {
   const navigate = useNavigate();
   useAppSync();
   const [showSuccess, setShowSuccess] = useState(false);
-  const [cycleSuggestion, setCycleSuggestion] = useState(null); // { peptide_name, dosage, unit, time }
-  useSubscription(); // keep hook for potential future use
+  const [cycleSuggestion, setCycleSuggestion] = useState(null);
+  const { isPremium } = useSubscription();
 
   const [formData, setFormData] = useState({
     peptide_name: '',
