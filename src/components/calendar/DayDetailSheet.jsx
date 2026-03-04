@@ -225,7 +225,7 @@ export default function DayDetailSheet({
   onClose, onDelete, onMarkCompleted, onQuickLog, onEditLog,
   isPremium, isLogging, isSaving
 }) {
-  // 'main' | 'quick-log-scheduled' | 'quick-log-form' | 'edit'
+  // 'main' | 'edit'
   const [panel, setPanel] = useState('main');
   const [confirming, setConfirming] = useState(null);
   const [editingLog, setEditingLog] = useState(null);

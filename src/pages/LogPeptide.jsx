@@ -14,7 +14,6 @@ import { Link } from 'react-router-dom';
 import { useSubscription } from '@/components/premium/useSubscription';
 import { useAppSync } from '@/components/core/useAppSync';
 import { logDoseUnified } from '@/components/core/logDoseUnified';
-import QuickLogSection from '@/components/logpeptide/QuickLogSection';
 import PeptideSelector from '@/components/peptide/PeptideSelector';
 import CycleSuggestionCard from '@/components/logpeptide/CycleSuggestionCard';
 
