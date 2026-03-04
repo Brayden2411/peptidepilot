@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
-import { CheckCircle2, Circle, Pill, AlertCircle, ChevronRight, Zap } from 'lucide-react';
+import { CheckCircle2, Circle, Pill, AlertCircle, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function TodaysActionCard({ peptideLogs = [] }) {
