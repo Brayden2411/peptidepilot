@@ -115,7 +115,7 @@ function NotificationToggle({ enabled, onChange }) {
   );
 }
 
-export default function CycleBuilder({ onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange, inlineMode = false }) {
+export default function CycleBuilder({ onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange, inlineMode = false, prefillPeptide = '', prefillDosage = '', prefillUnit = 'mcg', prefillTime = '' }) {
   const [expanded, setExpanded] = useState(inlineMode);
 
   React.useEffect(() => {
@@ -124,7 +124,14 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
       onExpandChange?.(false);
     }
   }, [forceExpand]);
-  const [form, setForm] = useState(emptyForm);
+
+  const [form, setForm] = useState(() => ({
+    ...emptyForm,
+    peptide_name: prefillPeptide || emptyForm.peptide_name,
+    dosage: prefillDosage || emptyForm.dosage,
+    unit: prefillUnit || emptyForm.unit,
+    time: prefillTime || emptyForm.time,
+  }));
   const [showPreview, setShowPreview] = useState(false);
   const [validationError, setValidationError] = useState('');
 
