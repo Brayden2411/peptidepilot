@@ -291,25 +291,6 @@ export default function DayDetailSheet({
           )}
 
           {/* ── SUB PANELS ── */}
-          {panel === 'quick-log-scheduled' && (
-            <QuickLogScheduled
-              scheduledReminders={scheduledReminders}
-              onLog={handleLog}
-              onBack={() => setPanel('main')}
-              isLogging={isLogging}
-            />
-          )}
-
-          {panel === 'quick-log-form' && (
-            <QuickLogForm
-              date={date}
-              activeCycles={activeCycles}
-              onLog={handleLog}
-              onBack={() => setPanel('main')}
-              isLogging={isLogging}
-            />
-          )}
-
           {panel === 'edit' && editingLog && (
             <EditDoseForm
               log={editingLog}
