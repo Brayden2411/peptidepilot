@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
@@ -19,7 +19,6 @@ import CycleSuggestionCard from '@/components/logpeptide/CycleSuggestionCard';
 
 export default function LogPeptide() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   useAppSync();
   const [showSuccess, setShowSuccess] = useState(false);
   const [cycleSuggestion, setCycleSuggestion] = useState(null); // { peptide_name, dosage, unit, time }
