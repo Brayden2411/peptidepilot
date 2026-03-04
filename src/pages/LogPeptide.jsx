@@ -187,7 +187,7 @@ export default function LogPeptide() {
 
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
             <div className="space-y-2">
-              <Label className="text-slate-700">Peptide Name</Label>
+              <Label className="text-slate-300">Peptide Name</Label>
               <PeptideSelector
                 value={formData.peptide_name}
                 onChange={(v) => setFormData({ ...formData, peptide_name: v })}
@@ -197,30 +197,30 @@ export default function LogPeptide() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-700">Dosage</Label>
+                <Label className="text-slate-300">Dosage</Label>
                 <Input
                   type="number"
                   step="0.1"
                   value={formData.dosage}
                   onChange={(e) => setFormData({ ...formData, dosage: e.target.value })}
-                  className="h-12 rounded-xl"
+                  className="h-12 rounded-xl bg-slate-800 border-slate-700 text-slate-200 placeholder:text-slate-500 focus:border-teal-500 focus:ring-teal-500"
                   placeholder="Amount"
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-700">Unit</Label>
+                <Label className="text-slate-300">Unit</Label>
                 <Select
                   value={formData.unit}
                   onValueChange={(v) => setFormData({ ...formData, unit: v })}
                 >
-                  <SelectTrigger className="h-12 rounded-xl">
+                  <SelectTrigger className="h-12 rounded-xl bg-slate-800 border-slate-700 text-slate-200 focus:border-teal-500 focus:ring-teal-500">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="mcg">mcg</SelectItem>
-                    <SelectItem value="mg">mg</SelectItem>
-                    <SelectItem value="IU">IU</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-slate-200">
+                    <SelectItem value="mcg" className="focus:bg-slate-700 text-slate-200">mcg</SelectItem>
+                    <SelectItem value="mg" className="focus:bg-slate-700 text-slate-200">mg</SelectItem>
+                    <SelectItem value="IU" className="focus:bg-slate-700 text-slate-200">IU</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -228,56 +228,56 @@ export default function LogPeptide() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-700 flex items-center gap-2">
+                <Label className="text-slate-300 flex items-center gap-2">
                   <Clock className="w-4 h-4" /> Date
                 </Label>
                 <Input
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="h-12 rounded-xl"
+                  className="h-12 rounded-xl bg-slate-800 border-slate-700 text-slate-200 focus:border-teal-500 focus:ring-teal-500"
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-700">Time</Label>
+                <Label className="text-slate-300">Time</Label>
                 <Input
                   type="time"
                   value={formData.time}
                   onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                  className="h-12 rounded-xl"
+                  className="h-12 rounded-xl bg-slate-800 border-slate-700 text-slate-200 focus:border-teal-500 focus:ring-teal-500"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-700 flex items-center gap-2">
+              <Label className="text-slate-300 flex items-center gap-2">
                 <MapPin className="w-4 h-4" /> Injection Site
               </Label>
               <Select
                 value={formData.injection_site}
                 onValueChange={(v) => setFormData({ ...formData, injection_site: v })}
               >
-                <SelectTrigger className="h-12 rounded-xl">
+                <SelectTrigger className="h-12 rounded-xl bg-slate-800 border-slate-700 text-slate-200 focus:border-teal-500 focus:ring-teal-500">
                   <SelectValue placeholder="Select site (optional)" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="abdomen">Abdomen</SelectItem>
-                  <SelectItem value="thigh">Thigh</SelectItem>
-                  <SelectItem value="deltoid">Deltoid</SelectItem>
-                  <SelectItem value="glute">Glute</SelectItem>
-                  <SelectItem value="subcutaneous">Subcutaneous</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                <SelectContent className="bg-slate-800 border-slate-700 text-slate-200">
+                  <SelectItem value="abdomen" className="focus:bg-slate-700 text-slate-200">Abdomen</SelectItem>
+                  <SelectItem value="thigh" className="focus:bg-slate-700 text-slate-200">Thigh</SelectItem>
+                  <SelectItem value="deltoid" className="focus:bg-slate-700 text-slate-200">Deltoid</SelectItem>
+                  <SelectItem value="glute" className="focus:bg-slate-700 text-slate-200">Glute</SelectItem>
+                  <SelectItem value="subcutaneous" className="focus:bg-slate-700 text-slate-200">Subcutaneous</SelectItem>
+                  <SelectItem value="other" className="focus:bg-slate-700 text-slate-200">Other</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-700">Notes (optional)</Label>
+              <Label className="text-slate-300">Notes (optional)</Label>
               <Textarea
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="rounded-xl resize-none"
+                className="rounded-xl resize-none bg-slate-800 border-slate-700 text-slate-200 placeholder:text-slate-500 focus:border-teal-500 focus:ring-teal-500"
                 rows={3}
                 placeholder="Any observations or notes..."
               />
