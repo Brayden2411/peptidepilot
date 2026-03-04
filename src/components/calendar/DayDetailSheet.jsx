@@ -419,19 +419,13 @@ export default function DayDetailSheet({
                           </div>
                           <div className="shrink-0">
                             {isPremium ? (
-                              <Button
-                                size="sm"
+                              <button
                                 disabled={isLogging}
                                 onClick={() => handleLogExisting(log)}
-                                className={cn(
-                                  "h-7 px-3 text-xs rounded-lg font-medium",
-                                  isMissed
-                                    ? "bg-red-500/20 text-red-300 hover:bg-red-500/30 border border-red-500/30"
-                                    : "bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 border border-teal-500/30"
-                                )}
+                                className="bg-teal-500 text-slate-950 rounded-xl px-3 py-2 font-semibold text-xs shadow-[0_0_12px_rgba(45,212,191,0.35)] hover:bg-teal-400 transition-colors disabled:opacity-60"
                               >
-                                {isLogging ? '...' : 'Log Now'}
-                              </Button>
+                                {isLogging ? '...' : 'Quick Log'}
+                              </button>
                             ) : (
                               <Link to={createPageUrl('Premium')}>
                                 <div className="flex items-center gap-1 h-7 px-2 text-[10px] rounded-lg border border-amber-500/30 text-amber-500 hover:bg-amber-500/10 transition-colors">
