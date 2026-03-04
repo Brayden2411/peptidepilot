@@ -79,8 +79,17 @@ export default function Schedule() {
   const [notifPermission, setNotifPermission] = useState(getNotificationPermission());
   const [calendarDate, setCalendarDate] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState(null);
-  const [showCycleBuilder, setShowCycleBuilder] = useState(false);
   const [editingCycle, setEditingCycle] = useState(null);
+
+  // Read prefill params from CycleSuggestionCard navigation
+  const urlParams = new URLSearchParams(window.location.search);
+  const prefillPeptide = urlParams.get('prefill_peptide') || '';
+  const prefillDosage = urlParams.get('prefill_dosage') || '';
+  const prefillUnit = urlParams.get('prefill_unit') || 'mcg';
+  const prefillTime = urlParams.get('prefill_time') || '';
+  const openBuilder = urlParams.get('open_builder') === '1';
+
+  const [showCycleBuilder, setShowCycleBuilder] = useState(openBuilder);
 
   const { data: reminders } = useQuery({
     queryKey: ['reminders'],
