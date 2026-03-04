@@ -16,12 +16,14 @@ import { useAppSync } from '@/components/core/useAppSync';
 import { logDoseUnified } from '@/components/core/logDoseUnified';
 import QuickLogSection from '@/components/logpeptide/QuickLogSection';
 import PeptideSelector from '@/components/peptide/PeptideSelector';
+import CycleSuggestionCard from '@/components/logpeptide/CycleSuggestionCard';
 
 export default function LogPeptide() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   useAppSync();
   const [showSuccess, setShowSuccess] = useState(false);
+  const [cycleSuggestion, setCycleSuggestion] = useState(null); // { peptide_name, dosage, unit, time }
   const { isPremium } = useSubscription();
 
   const [formData, setFormData] = useState({
