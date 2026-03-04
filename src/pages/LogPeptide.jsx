@@ -77,15 +77,38 @@ export default function LogPeptide() {
   }, [recentLogs, templates, isPremium]);
 
   const mutation = useMutation({
-    mutationFn: (data) => logDoseUnified({
-      ...data,
-      source: 'manual',
-      activeCycles,
-      userGoals,
-    }),
-    onSuccess: () => {
-      setShowSuccess(true);
-      setTimeout(() => navigate(createPageUrl('Home')), 1500);
+    mutationFn: async (data) => {
+      // Check if this peptide already has an active cycle
+      const hasActiveCycle = activeCycles.some(
+        c => (c.status === 'active' || c.status === 'paused') &&
+             c.peptide_name?.toLowerCase() === data.peptide_name?.toLowerCase()
+      );
+
+      // Check prior logs for this peptide (before creating new log)
+      const priorLogs = recentLogs.filter(
+        l => l.peptide_name?.toLowerCase() === data.peptide_name?.toLowerCase() && !l.cycle_id
+      );
+      const isFirstEverLog = priorLogs.length === 0;
+
+      await logDoseUnified({ ...data, source: 'manual', activeCycles, userGoals });
+
+      return { data, hasActiveCycle, isFirstEverLog };
+    },
+    onSuccess: ({ data, hasActiveCycle, isFirstEverLog }) => {
+      // Show cycle suggestion if: no active cycle AND (first log OR logged before without active cycle)
+      if (!hasActiveCycle) {
+        setCycleSuggestion({
+          peptide_name: data.peptide_name,
+          dosage: data.dosage,
+          unit: data.unit,
+          time: data.time,
+        });
+        setShowSuccess(true);
+        // Don't auto-navigate — let user decide
+      } else {
+        setShowSuccess(true);
+        setTimeout(() => navigate(createPageUrl('Home')), 1500);
+      }
     }
   });
 
