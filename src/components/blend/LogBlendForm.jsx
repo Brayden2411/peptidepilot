@@ -45,7 +45,7 @@ export default function LogBlendForm({ activeCycles = [], userGoals = [], onSucc
       const blend = blends.find(b => b.id === data.blend_id);
       if (!blend) throw new Error('Blend not found');
 
-      // Log each peptide in the blend
+      // Log each peptide in the blend individually (so analytics counts each one)
       for (const peptide_name of blend.peptides) {
         await logDoseUnified({
           peptide_name,
@@ -54,8 +54,8 @@ export default function LogBlendForm({ activeCycles = [], userGoals = [], onSucc
           date: data.date,
           time: data.time,
           injection_site: data.injection_site || undefined,
-          notes: data.notes ? `[Blend: ${blend.name}] ${data.notes}` : `[Blend: ${blend.name}]`,
-          source: 'manual',
+          notes: data.notes || '',
+          source: 'blend',
           activeCycles,
           userGoals,
         });
