@@ -48,6 +48,7 @@
  * The mainPage value must match a key in the PAGES object exactly.
  */
 import Analytics from './pages/Analytics';
+import BlendLibrary from './pages/BlendLibrary';
 import Assessment from './pages/Assessment';
 import CycleCalendar from './pages/CycleCalendar';
 import HealthDisclaimer from './pages/HealthDisclaimer';
@@ -66,6 +67,7 @@ import __Layout from './Layout.jsx';
 
 export const PAGES = {
     "Analytics": Analytics,
+    "BlendLibrary": BlendLibrary,
     "Assessment": Assessment,
     "CycleCalendar": CycleCalendar,
     "HealthDisclaimer": HealthDisclaimer,
