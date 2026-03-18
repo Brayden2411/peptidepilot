@@ -414,14 +414,19 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
             />
           </div>
 
-          {/* Peptide */}
+          {/* Peptide or Blend */}
           <div className="space-y-1.5">
-            <Label className="text-slate-300 text-sm">Peptide</Label>
-            <PeptideSelector
-              value={form.peptide_name}
-              onChange={(v) => setForm(f => ({ ...f, peptide_name: v }))}
-              placeholder="Search peptide..."
-            />
+            <Label className="text-slate-300 text-sm">Peptide or Blend</Label>
+            <ModeToggle />
+            {cycleMode === 'peptide' ? (
+              <PeptideSelector
+                value={form.peptide_name}
+                onChange={(v) => setForm(f => ({ ...f, peptide_name: v }))}
+                placeholder="Search peptide..."
+              />
+            ) : (
+              <BlendSelector value={selectedBlendId} onChange={setSelectedBlendId} placeholder="Select blend..." />
+            )}
           </div>
 
           {/* Cycle Length */}
