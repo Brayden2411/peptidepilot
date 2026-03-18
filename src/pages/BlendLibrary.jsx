@@ -170,7 +170,7 @@ export default function BlendLibrary() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 mb-3">{preset.peptides.join(' + ')}</p>
+                  <p className="text-xs text-slate-500 mb-3">{preset.peptides.join(' • ')}</p>
                   <Button
                     size="sm"
                     onClick={() => addTemplate(preset)}
@@ -244,7 +244,7 @@ function BlendCard({ blend, onEdit, onDelete, onLog, isTemplate }) {
           </button>
         </div>
       </div>
-      <p className="text-sm text-slate-400 mb-2 pl-10">{blend.peptides?.join(' + ')}</p>
+      <p className="text-sm text-slate-400 mb-2 pl-10">{blend.peptides?.join(' • ')}</p>
       {blend.tags?.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pl-10">
           {blend.tags.map(tag => (
