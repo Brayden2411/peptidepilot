@@ -16,14 +16,13 @@ import { useAppSync } from '@/components/core/useAppSync';
 import { logDoseUnified } from '@/components/core/logDoseUnified';
 import PeptideSelector from '@/components/peptide/PeptideSelector';
 import CycleSuggestionCard from '@/components/logpeptide/CycleSuggestionCard';
-import ScheduledQuickLog from '@/components/logpeptide/ScheduledQuickLog';
 
 export default function LogPeptide() {
   const navigate = useNavigate();
   useAppSync();
   const [showSuccess, setShowSuccess] = useState(false);
-  const [cycleSuggestion, setCycleSuggestion] = useState(null);
-  const { isPremium } = useSubscription();
+  const [cycleSuggestion, setCycleSuggestion] = useState(null); // { peptide_name, dosage, unit, time }
+  useSubscription(); // keep hook for potential future use
 
   const [formData, setFormData] = useState({
     peptide_name: '',
@@ -132,14 +131,7 @@ export default function LogPeptide() {
           <span>Back to Dashboard</span>
         </Link>
 
-        {/* Schedule-driven Quick Log — only shows active cycle cards */}
-        <ScheduledQuickLog
-          isPremium={isPremium}
-          activeCycles={activeCycles}
-          userGoals={userGoals}
-        />
-
-        <div className="bg-slate-900 rounded-3xl shadow-sm border border-slate-800 overflow-hidden mt-6">
+        <div className="bg-slate-900 rounded-3xl shadow-sm border border-slate-800 overflow-hidden">
           <div className="bg-gradient-to-br from-violet-500 to-purple-600 p-8 text-white">
             <div className="flex items-center gap-3 mb-2">
               <Pill className="w-6 h-6" />
