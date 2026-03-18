@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -27,6 +27,7 @@ const PRESET_TEMPLATES = [
 
 export default function BlendLibrary() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [showForm, setShowForm] = useState(false);
   const [editingBlend, setEditingBlend] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
@@ -127,6 +128,7 @@ export default function BlendLibrary() {
                 blend={blend}
                 onEdit={() => { setEditingBlend(blend); setShowForm(true); }}
                 onDelete={() => setDeleteConfirm(blend.id)}
+                onLog={() => navigate(createPageUrl('LogPeptide') + '?blend=' + blend.id)}
               />
             ))}
           </div>
@@ -142,6 +144,7 @@ export default function BlendLibrary() {
                 blend={blend}
                 onEdit={() => { setEditingBlend(blend); setShowForm(true); }}
                 onDelete={() => setDeleteConfirm(blend.id)}
+                onLog={() => navigate(createPageUrl('LogPeptide') + '?blend=' + blend.id)}
                 isTemplate
               />
             ))}
@@ -212,7 +215,7 @@ export default function BlendLibrary() {
   );
 }
 
-function BlendCard({ blend, onEdit, onDelete, isTemplate }) {
+function BlendCard({ blend, onEdit, onDelete, onLog, isTemplate }) {
   return (
     <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
       <div className="flex items-start justify-between">
@@ -252,9 +255,17 @@ function BlendCard({ blend, onEdit, onDelete, isTemplate }) {
         </div>
       )}
       {blend.notes && <p className="text-xs text-slate-500 mt-2 pl-10">{blend.notes}</p>}
-      {blend.use_count > 0 && (
-        <p className="text-xs text-slate-600 mt-1 pl-10">Used {blend.use_count}×</p>
-      )}
+      <div className="flex items-center justify-between mt-3 pl-10">
+        {blend.use_count > 0 && (
+          <p className="text-xs text-slate-600">Used {blend.use_count}×</p>
+        )}
+        <button
+          onClick={onLog}
+          className="ml-auto flex items-center gap-1.5 bg-teal-500 text-slate-950 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-teal-400 transition-colors shadow-[0_0_8px_rgba(45,212,191,0.35)]"
+        >
+          <Zap className="w-3 h-3" /> Log Now
+        </button>
+      </div>
     </div>
   );
 }
