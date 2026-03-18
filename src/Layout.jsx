@@ -28,7 +28,7 @@ const navItems = [
   { name: 'Wellness', icon: Activity, page: 'WellnessCheck' },
   { name: 'Cycle Schedule', icon: Calendar, page: 'Schedule', pro: true },
   { name: 'Library', icon: Book, page: 'PeptideLibrary' },
-  { name: 'Blend Library', icon: Layers, page: 'BlendLibrary' },
+
   { name: 'AI Assessment', icon: Brain, page: 'Assessment', pro: true },
   { name: 'Analytics', icon: BarChart3, page: 'Analytics', pro: true },
   { name: 'Premium', icon: Crown, page: 'Premium', pro: true },
