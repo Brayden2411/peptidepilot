@@ -10,6 +10,7 @@ import { useSubscription } from '@/components/premium/useSubscription';
 import { useAppSync } from '@/components/core/useAppSync';
 import PremiumBadge from '@/components/premium/PremiumBadge';
 import MonthDetailView from '@/components/analytics/MonthDetailView';
+import BlendAnalytics from '@/components/blend/BlendAnalytics';
 
 function groupByMonth(logs) {
   const map = {};
@@ -190,6 +191,11 @@ export default function Analytics() {
           <Button variant="ghost" onClick={handleExport} className="text-slate-500 hover:text-slate-300 gap-2">
             <Download className="w-4 h-4" />Export
           </Button>
+        </div>
+
+        {/* Blend Analytics section */}
+        <div className="mb-6">
+          <BlendAnalytics />
         </div>
 
         {allMonths.length === 0 ? (
