@@ -200,6 +200,21 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
     setExpanded(false);
   };
 
+  const ModeToggle = () => (
+    <div className="flex gap-2 bg-slate-800 rounded-xl p-1 mb-2">
+      <button type="button" onClick={() => setCycleMode('peptide')}
+        className={cn('flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-colors',
+          cycleMode === 'peptide' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white')}>
+        <Plus className="w-3 h-3" /> Single Peptide
+      </button>
+      <button type="button" onClick={() => setCycleMode('blend')}
+        className={cn('flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-colors',
+          cycleMode === 'blend' ? 'bg-teal-500 text-slate-950' : 'text-slate-400 hover:text-white')}>
+        <Layers className="w-3 h-3" /> Blend
+      </button>
+    </div>
+  );
+
   if (inlineMode) {
     // When embedded in the unified builder, skip the outer card + toggle button
     return (
@@ -224,12 +239,17 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
                 className="bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-slate-300 text-sm">Peptide</Label>
-              <PeptideSelector
-                value={form.peptide_name}
-                onChange={(v) => setForm(f => ({ ...f, peptide_name: v }))}
-                placeholder="Search peptide..."
-              />
+              <Label className="text-slate-300 text-sm">Peptide or Blend</Label>
+              <ModeToggle />
+              {cycleMode === 'peptide' ? (
+                <PeptideSelector
+                  value={form.peptide_name}
+                  onChange={(v) => setForm(f => ({ ...f, peptide_name: v }))}
+                  placeholder="Search peptide..."
+                />
+              ) : (
+                <BlendSelector value={selectedBlendId} onChange={setSelectedBlendId} placeholder="Select blend..." />
+              )}
             </div>
             <div className="space-y-1.5">
               <Label className="text-slate-300 text-sm">Cycle Length</Label>
