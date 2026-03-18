@@ -22,9 +22,12 @@ import LogBlendForm from '@/components/blend/LogBlendForm';
 export default function LogPeptide() {
   const navigate = useNavigate();
   useAppSync();
+  const urlParams = new URLSearchParams(window.location.search);
+  const preselectedBlendId = urlParams.get('blend');
+
   const [showSuccess, setShowSuccess] = useState(false);
   const [cycleSuggestion, setCycleSuggestion] = useState(null);
-  const [activeTab, setActiveTab] = useState('peptide'); // 'peptide' | 'blend'
+  const [activeTab, setActiveTab] = useState(preselectedBlendId ? 'blend' : 'peptide');
   const [blendSuccess, setBlendSuccess] = useState(null);
   const { isPremium } = useSubscription();
 
