@@ -20,9 +20,10 @@ export function usePeptideLibrary({ includeInactive = false } = {}) {
 
   // Base44 SDK returns entity records — data lives in the top-level fields
   // but isActive may be stored differently; treat missing isActive as active
-  const rawList = includeInactive ? data : data.filter(p => p.isActive !== false);
-  // Deduplicate by name — keep first occurrence (sorted by name from API)
-  const peptides = Array.from(new Map(rawList.map(p => [p.name.toLowerCase(), p])).values());
+  const peptides = (includeInactive
+    ? data
+    : data.filter(p => p.isActive !== false)
+  );
 
   console.log('[PeptideLibrary] total fetched:', data?.length, '| active:', peptides.length, '| sample:', peptides[0]);
 

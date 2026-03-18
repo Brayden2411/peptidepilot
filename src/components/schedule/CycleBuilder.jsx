@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { format, addWeeks, addDays, parseISO } from 'date-fns';
 import { requestNotificationPermission, getNotificationPermission } from './useNotificationScheduler';
-import { Plus, ChevronDown, Zap, Bell, BellOff, AlertCircle, Layers } from 'lucide-react';
+import { Plus, ChevronDown, Zap, Bell, BellOff, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,8 +10,6 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import MedicalDisclaimer from '../legal/MedicalDisclaimer';
 import PeptideSelector from '../peptide/PeptideSelector';
-import BlendSelector from '../blend/BlendSelector';
-import { useBlendLibrary } from '../blend/useBlendLibrary';
 
 const CYCLE_LENGTHS = [
   { label: '4 Weeks', value: 4 },
@@ -119,9 +117,6 @@ function NotificationToggle({ enabled, onChange }) {
 
 export default function CycleBuilder({ onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange, inlineMode = false, prefillPeptide = '', prefillDosage = '', prefillUnit = 'mcg', prefillTime = '' }) {
   const [expanded, setExpanded] = useState(inlineMode);
-  const [cycleMode, setCycleMode] = useState('peptide'); // 'peptide' | 'blend'
-  const [selectedBlendId, setSelectedBlendId] = useState(null);
-  const { blends } = useBlendLibrary();
 
   React.useEffect(() => {
     if (forceExpand) {
@@ -165,14 +160,12 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
     custom: `Every ${form.custom_every_days} Days`,
   }[form.frequency];
 
-  const selectedBlend = blends.find(b => b.id === selectedBlendId) || null;
-  const isFormValid = (cycleMode === 'peptide' ? form.peptide_name : selectedBlendId) && form.dosage && effectiveWeeks >= 1 && form.start_date && form.time;
+  const isFormValid = form.peptide_name && form.dosage && effectiveWeeks >= 1 && form.start_date && form.time;
 
   const handlePreview = (e) => {
     e.preventDefault();
     setValidationError('');
-    if (cycleMode === 'blend' && !selectedBlendId) { setValidationError('Please select a blend.'); return; }
-    if (cycleMode === 'peptide' && !form.peptide_name) { setValidationError('Please select a peptide.'); return; }
+    if (!form.peptide_name) { setValidationError('Please select a peptide.'); return; }
     if (!form.dosage) { setValidationError('Please enter a dosage.'); return; }
     if (effectiveWeeks < 1) { setValidationError('Please select a cycle duration.'); return; }
     if (!form.start_date) { setValidationError('Please select a start date.'); return; }
@@ -182,12 +175,8 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
 
   const handleConfirm = async () => {
     setValidationError('');
-    const blendFields = cycleMode === 'blend' && selectedBlend
-      ? { blend_id: selectedBlend.id, peptide_name: selectedBlend.name, cycle_name: form.cycle_name || selectedBlend.name }
-      : {};
     await onCreateCycle({
       ...form,
-      ...blendFields,
       cycle_length_weeks: effectiveWeeks,
       end_date: endDate,
       dosage: parseFloat(form.dosage),
@@ -199,21 +188,6 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
     setShowPreview(false);
     setExpanded(false);
   };
-
-  const ModeToggle = () => (
-    <div className="flex gap-2 bg-slate-800 rounded-xl p-1 mb-2">
-      <button type="button" onClick={() => setCycleMode('peptide')}
-        className={cn('flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-colors',
-          cycleMode === 'peptide' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white')}>
-        <Plus className="w-3 h-3" /> Single Peptide
-      </button>
-      <button type="button" onClick={() => setCycleMode('blend')}
-        className={cn('flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-colors',
-          cycleMode === 'blend' ? 'bg-teal-500 text-slate-950' : 'text-slate-400 hover:text-white')}>
-        <Layers className="w-3 h-3" /> Blend
-      </button>
-    </div>
-  );
 
   if (inlineMode) {
     // When embedded in the unified builder, skip the outer card + toggle button
@@ -239,17 +213,12 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
                 className="bg-slate-800 border-slate-700 text-white rounded-xl placeholder:text-slate-500" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-slate-300 text-sm">Peptide or Blend</Label>
-              <ModeToggle />
-              {cycleMode === 'peptide' ? (
-                <PeptideSelector
-                  value={form.peptide_name}
-                  onChange={(v) => setForm(f => ({ ...f, peptide_name: v }))}
-                  placeholder="Search peptide..."
-                />
-              ) : (
-                <BlendSelector value={selectedBlendId} onChange={setSelectedBlendId} placeholder="Select blend..." />
-              )}
+              <Label className="text-slate-300 text-sm">Peptide</Label>
+              <PeptideSelector
+                value={form.peptide_name}
+                onChange={(v) => setForm(f => ({ ...f, peptide_name: v }))}
+                placeholder="Search peptide..."
+              />
             </div>
             <div className="space-y-1.5">
               <Label className="text-slate-300 text-sm">Cycle Length</Label>
@@ -347,7 +316,7 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
                 <p className="text-slate-200 font-semibold text-sm">Cycle Preview</p>
               </div>
               <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                <span className="text-teal-400 font-bold">{doseDates.length} scheduled doses</span> for <span className="text-slate-200 font-medium">{cycleMode === 'blend' ? (selectedBlend?.name || 'Blend') : form.peptide_name}</span> from <span className="text-emerald-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>{' → '}<span className="text-emerald-300">{endDate && format(parseISO(endDate), 'MMM d, yyyy')}</span>
+                <span className="text-teal-400 font-bold">{doseDates.length} scheduled doses</span> for <span className="text-slate-200 font-medium">{form.peptide_name}</span> from <span className="text-emerald-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>{' → '}<span className="text-emerald-300">{endDate && format(parseISO(endDate), 'MMM d, yyyy')}</span>
               </p>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="bg-slate-800 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Frequency</p><p className="text-slate-200 font-medium">{freqLabel}</p></div>
@@ -414,19 +383,14 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
             />
           </div>
 
-          {/* Peptide or Blend */}
+          {/* Peptide */}
           <div className="space-y-1.5">
-            <Label className="text-slate-300 text-sm">Peptide or Blend</Label>
-            <ModeToggle />
-            {cycleMode === 'peptide' ? (
-              <PeptideSelector
-                value={form.peptide_name}
-                onChange={(v) => setForm(f => ({ ...f, peptide_name: v }))}
-                placeholder="Search peptide..."
-              />
-            ) : (
-              <BlendSelector value={selectedBlendId} onChange={setSelectedBlendId} placeholder="Select blend..." />
-            )}
+            <Label className="text-slate-300 text-sm">Peptide</Label>
+            <PeptideSelector
+              value={form.peptide_name}
+              onChange={(v) => setForm(f => ({ ...f, peptide_name: v }))}
+              placeholder="Search peptide..."
+            />
           </div>
 
           {/* Cycle Length */}
@@ -549,7 +513,7 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
             <p className="text-slate-400 text-sm leading-relaxed mb-4">
               This cycle will generate{' '}
               <span className="text-teal-400 font-bold">{doseDates.length} scheduled doses</span>{' '}
-              for <span className="text-slate-200 font-medium">{cycleMode === 'blend' ? (selectedBlend?.name || 'Blend') : form.peptide_name}</span>{' '}
+              for <span className="text-slate-200 font-medium">{form.peptide_name}</span>{' '}
               from{' '}
               <span className="text-emerald-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>
               {' → '}
