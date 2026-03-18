@@ -77,7 +77,7 @@ export default function ScheduledQuickLog({ isPremium, activeCycles, userGoals }
     const today = format(new Date(), 'yyyy-MM-dd');
     const now = format(new Date(), 'HH:mm');
 
-    // Log each peptide in the blend
+    // Log each peptide in the blend individually (so analytics counts each one)
     for (const peptide_name of (blend.peptides || [])) {
       await logDoseUnified({
         peptide_name,
@@ -85,8 +85,8 @@ export default function ScheduledQuickLog({ isPremium, activeCycles, userGoals }
         unit: cycle.unit || 'mcg',
         date: today,
         time: cycle.time || now,
-        notes: `[Blend: ${blend.name}]`,
-        source: 'blendSchedule',
+        notes: '',
+        source: 'blend',
         cycle_id: cycle.id,
         activeCycles: [cycle],
         userGoals: userGoals || [],
