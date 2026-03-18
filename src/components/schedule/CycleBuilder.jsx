@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { format, addWeeks, addDays, parseISO } from 'date-fns';
 import { requestNotificationPermission, getNotificationPermission } from './useNotificationScheduler';
-import { Plus, ChevronDown, Zap, Bell, BellOff, AlertCircle } from 'lucide-react';
+import { Plus, ChevronDown, Zap, Bell, BellOff, AlertCircle, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,6 +10,8 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import MedicalDisclaimer from '../legal/MedicalDisclaimer';
 import PeptideSelector from '../peptide/PeptideSelector';
+import BlendSelector from '../blend/BlendSelector';
+import { useBlendLibrary } from '../blend/useBlendLibrary';
 
 const CYCLE_LENGTHS = [
   { label: '4 Weeks', value: 4 },
@@ -117,6 +119,9 @@ function NotificationToggle({ enabled, onChange }) {
 
 export default function CycleBuilder({ onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange, inlineMode = false, prefillPeptide = '', prefillDosage = '', prefillUnit = 'mcg', prefillTime = '' }) {
   const [expanded, setExpanded] = useState(inlineMode);
+  const [cycleMode, setCycleMode] = useState('peptide'); // 'peptide' | 'blend'
+  const [selectedBlendId, setSelectedBlendId] = useState(null);
+  const { blends } = useBlendLibrary();
 
   React.useEffect(() => {
     if (forceExpand) {
