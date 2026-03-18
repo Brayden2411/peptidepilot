@@ -174,7 +174,7 @@ export default function ScheduledQuickLog({ isPremium, activeCycles, userGoals }
                 </div>
               </div>
               {blend?.peptides && (
-                <p className="text-xs text-slate-500 mb-1">{blend.peptides.join(' + ')}</p>
+                <p className="text-xs text-slate-500 mb-1">{blend.peptides.join(' • ')}</p>
               )}
               <p className="text-slate-400 text-sm mb-3">
                 {cycle.dosage} {cycle.unit || 'mcg'}
