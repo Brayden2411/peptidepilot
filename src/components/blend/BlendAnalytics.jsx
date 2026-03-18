@@ -132,8 +132,10 @@ export default function BlendAnalytics() {
                 </div>
               </div>
 
-              {blend?.peptides && (
-                <p className="text-xs text-slate-500 mb-3 pl-9">{blend.peptides.join(' + ')}</p>
+              {(blend?.peptides || logs[0]?.peptides) && (
+                <p className="text-xs text-slate-500 mb-3 pl-9">
+                  {(blend?.peptides || logs[0]?.peptides).join(' • ')}
+                </p>
               )}
 
               <div className="grid grid-cols-3 gap-2 text-center">

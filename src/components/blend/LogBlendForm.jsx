@@ -104,7 +104,7 @@ export default function LogBlendForm({ activeCycles = [], userGoals = [], onSucc
         <BlendSelector value={selectedBlendId} onChange={setSelectedBlendId} placeholder="Choose a blend..." />
         {selectedBlend && (
           <p className="text-xs text-slate-500 pt-1">
-            Logs: {selectedBlend.peptides?.join(', ')}
+            Logs: {selectedBlend.peptides?.join(' • ')}
           </p>
         )}
       </div>
