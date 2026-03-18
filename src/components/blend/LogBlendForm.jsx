@@ -13,10 +13,10 @@ import { useBlendLibrary } from './useBlendLibrary';
 import { logDoseUnified } from '@/components/core/logDoseUnified';
 import { EventBus } from '@/components/core/eventBus';
 
-export default function LogBlendForm({ activeCycles = [], userGoals = [], onSuccess }) {
+export default function LogBlendForm({ activeCycles = [], userGoals = [], onSuccess, preselectedBlendId = null }) {
   const queryClient = useQueryClient();
   const { blends } = useBlendLibrary();
-  const [selectedBlendId, setSelectedBlendId] = useState(null);
+  const [selectedBlendId, setSelectedBlendId] = useState(preselectedBlendId);
   const [form, setForm] = useState({
     dosage: '',
     unit: 'mcg',
