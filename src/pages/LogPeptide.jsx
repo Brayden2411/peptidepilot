@@ -190,6 +190,7 @@ export default function LogPeptide() {
               <LogBlendForm
                 activeCycles={activeCycles}
                 userGoals={userGoals}
+                preselectedBlendId={preselectedBlendId}
                 onSuccess={(blend) => {
                   setBlendSuccess(blend);
                   setActiveTab('peptide');
