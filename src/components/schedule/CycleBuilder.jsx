@@ -165,12 +165,14 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
     custom: `Every ${form.custom_every_days} Days`,
   }[form.frequency];
 
-  const isFormValid = form.peptide_name && form.dosage && effectiveWeeks >= 1 && form.start_date && form.time;
+  const selectedBlend = blends.find(b => b.id === selectedBlendId) || null;
+  const isFormValid = (cycleMode === 'peptide' ? form.peptide_name : selectedBlendId) && form.dosage && effectiveWeeks >= 1 && form.start_date && form.time;
 
   const handlePreview = (e) => {
     e.preventDefault();
     setValidationError('');
-    if (!form.peptide_name) { setValidationError('Please select a peptide.'); return; }
+    if (cycleMode === 'blend' && !selectedBlendId) { setValidationError('Please select a blend.'); return; }
+    if (cycleMode === 'peptide' && !form.peptide_name) { setValidationError('Please select a peptide.'); return; }
     if (!form.dosage) { setValidationError('Please enter a dosage.'); return; }
     if (effectiveWeeks < 1) { setValidationError('Please select a cycle duration.'); return; }
     if (!form.start_date) { setValidationError('Please select a start date.'); return; }
@@ -180,8 +182,12 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
 
   const handleConfirm = async () => {
     setValidationError('');
+    const blendFields = cycleMode === 'blend' && selectedBlend
+      ? { blend_id: selectedBlend.id, peptide_name: selectedBlend.name, cycle_name: form.cycle_name || selectedBlend.name }
+      : {};
     await onCreateCycle({
       ...form,
+      ...blendFields,
       cycle_length_weeks: effectiveWeeks,
       end_date: endDate,
       dosage: parseFloat(form.dosage),
