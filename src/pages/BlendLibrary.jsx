@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Layers, Plus, Pencil, Trash2, Tag } from 'lucide-react';
+import { ArrowLeft, Layers, Plus, Pencil, Trash2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import BlendFormModal from '@/components/blend/BlendFormModal';
@@ -18,10 +18,11 @@ const TAG_COLORS = {
 };
 
 const PRESET_TEMPLATES = [
-  { name: 'Recovery Stack', peptides: ['BPC-157', 'TB-500'], tags: ['Recovery'], default_dosage: 500, unit: 'mcg', default_time: '08:00', notes: 'Classic recovery combo.', is_template: true },
-  { name: 'Sleep Stack', peptides: ['Epitalon', 'DSIP'], tags: ['Sleep'], default_dosage: 200, unit: 'mcg', default_time: '21:00', notes: 'Evening sleep optimization.', is_template: true },
-  { name: 'Fat Loss Stack', peptides: ['AOD-9604', 'CJC-1295'], tags: ['Fat Loss'], default_dosage: 300, unit: 'mcg', default_time: '07:00', notes: 'Morning fat loss protocol.', is_template: true },
-  { name: 'Longevity Stack', peptides: ['Epitalon', 'Selank'], tags: ['Longevity'], default_dosage: 200, unit: 'mcg', default_time: '08:00', notes: 'Anti-aging & neuroprotection.', is_template: true },
+  { name: 'Recovery Stack', peptides: ['BPC-157', 'TB-500'], tags: ['Recovery'], default_dosage: 500, unit: 'mcg', default_time: '08:00', notes: 'BPC-157 accelerates healing; TB-500 promotes tissue repair and flexibility.', is_template: true },
+  { name: 'Sleep Stack', peptides: ['CJC-1295', 'Epitalon'], tags: ['Sleep'], default_dosage: 200, unit: 'mcg', default_time: '21:00', notes: 'CJC-1295 boosts GH release during sleep; Epitalon regulates circadian rhythm.', is_template: true },
+  { name: 'Fat Loss Stack', peptides: ['AOD-9604', 'MOTS-C'], tags: ['Fat Loss'], default_dosage: 300, unit: 'mcg', default_time: '07:00', notes: 'AOD-9604 targets adipose tissue; MOTS-C improves metabolic flexibility.', is_template: true },
+  { name: 'Longevity Stack', peptides: ['Epitalon', 'FOXO4-DRI'], tags: ['Longevity'], default_dosage: 200, unit: 'mcg', default_time: '08:00', notes: 'Epitalon extends telomeres; FOXO4-DRI clears senescent cells.', is_template: true },
+  { name: 'Muscle Growth Stack', peptides: ['IGF-1 LR3', 'CJC-1295', 'Ipamorelin'], tags: ['Performance'], default_dosage: 400, unit: 'mcg', default_time: '07:30', notes: 'IGF-1 LR3 drives muscle hypertrophy; CJC-1295 + Ipamorelin maximize GH pulse.', is_template: true },
 ];
 
 export default function BlendLibrary() {
