@@ -165,8 +165,9 @@ export default function BlendAnalytics() {
             <p className="text-slate-300 font-semibold text-sm">Top Peptides via Blends</p>
           </div>
           <div className="space-y-2">
-            {topPeptides.map(([name, count]) => {
-              const pct = Math.round((count / blendLogs.length) * 100);
+            {topPeptides.map(([name, count], idx) => {
+              const maxCount = topPeptides[0]?.[1] || 1;
+              const pct = Math.round((count / maxCount) * 100);
               return (
                 <div key={name}>
                   <div className="flex justify-between text-xs text-slate-400 mb-1">
@@ -176,7 +177,7 @@ export default function BlendAnalytics() {
                   <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-teal-500 rounded-full transition-all"
-                      style={{ width: `${Math.min(100, pct * 2)}%` }}
+                      style={{ width: `${pct}%` }}
                     />
                   </div>
                 </div>
