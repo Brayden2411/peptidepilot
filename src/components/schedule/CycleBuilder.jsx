@@ -549,7 +549,7 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
             <p className="text-slate-400 text-sm leading-relaxed mb-4">
               This cycle will generate{' '}
               <span className="text-teal-400 font-bold">{doseDates.length} scheduled doses</span>{' '}
-              for <span className="text-slate-200 font-medium">{form.peptide_name}</span>{' '}
+              for <span className="text-slate-200 font-medium">{cycleMode === 'blend' ? (selectedBlend?.name || 'Blend') : form.peptide_name}</span>{' '}
               from{' '}
               <span className="text-emerald-300">{form.start_date && format(parseISO(form.start_date), 'MMM d')}</span>
               {' → '}
