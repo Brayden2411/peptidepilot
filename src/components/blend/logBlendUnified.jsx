@@ -14,25 +14,27 @@ export async function logBlendUnified({
   notes = '',
   activeCycles = [],
   userGoals = [],
+  peptideDoses = {}, // map of peptide_name -> { dosage, unit }
 }) {
   const logDate = date || format(new Date(), 'yyyy-MM-dd');
   const logTime = time || format(new Date(), 'HH:mm');
 
-  // Log each peptide individually (tagged with blend info via notes)
+  // Log each peptide individually with their specific dosages
   const results = await Promise.all(
-    (blend.peptides || []).map((peptide_name) =>
-      logDoseUnified({
+    (blend.peptides || []).map((peptide_name) => {
+      const doseInfo = peptideDoses[peptide_name] || {};
+      return logDoseUnified({
         peptide_name,
-        dosage: 1,          // placeholder dosage — user can edit per-peptide dosages later
-        unit: 'mcg',
+        dosage: parseFloat(doseInfo.dosage) || 1,
+        unit: doseInfo.unit || 'mcg',
         date: logDate,
         time: logTime,
         notes: notes || `Part of ${blend.name}`,
         source: 'blend',
         activeCycles,
         userGoals,
-      })
-    )
+      });
+    })
   );
 
   // Increment blend use_count
