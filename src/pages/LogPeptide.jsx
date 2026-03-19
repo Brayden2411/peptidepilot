@@ -247,6 +247,20 @@ export default function LogPeptide() {
               {mutation.isPending ? 'Saving...' : 'Log Peptide'}
             </Button>
           </form>
+
+          {/* ── Blends Section ── */}
+          <div className="border-t border-slate-800 p-8 pt-6">
+            <BlendSection
+              date={formData.date}
+              time={formData.time}
+              activeCycles={activeCycles}
+              userGoals={userGoals}
+              onLogSuccess={() => {
+                setShowSuccess(true);
+                setTimeout(() => navigate(createPageUrl('Home')), 2000);
+              }}
+            />
+          </div>
         </div>
       </div>
     </div>
