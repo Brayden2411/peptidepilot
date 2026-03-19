@@ -513,8 +513,6 @@ export default function DayDetailSheet({
                      const isPast = date < new Date(new Date().setHours(0, 0, 0, 0));
                      const effectiveStatus = (log.status === 'scheduled' && isPast) ? 'missed' : log.status;
                      const isMissed = effectiveStatus === 'missed';
-                     const matchedCycle = activeCycles?.find(c => c.id === log.cycle_id);
-                     const gcalUrl = buildGoogleCalendarUrl(log, date, matchedCycle);
                      return (
                        <div key={i} className={cn(
                          "rounded-xl px-4 py-3 border transition-all",
