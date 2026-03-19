@@ -191,6 +191,47 @@ export default function BlendCycleForm({ onCreateCycle, isCreating, createError,
           )}
         </div>
 
+        {/* Per-peptide dosages */}
+        {selectedBlend && selectedBlend.peptides?.length > 0 && (
+          <div className="space-y-2">
+            <Label className="text-slate-300 text-sm">Dosages per Peptide</Label>
+            {selectedBlend.peptides.map(peptide => {
+              const doseInfo = form.peptideDoses[peptide] || { dosage: '', unit: 'mcg' };
+              return (
+                <div key={peptide} className="bg-slate-800 rounded-xl px-3 py-2.5">
+                  <p className="text-xs font-medium text-slate-300 mb-2">{peptide}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input
+                      type="number" step="0.1" min="0"
+                      placeholder="Dose"
+                      value={doseInfo.dosage}
+                      onChange={e => setForm(f => ({
+                        ...f,
+                        peptideDoses: { ...f.peptideDoses, [peptide]: { ...doseInfo, dosage: e.target.value } }
+                      }))}
+                      className="bg-slate-700 border-slate-600 text-white rounded-lg h-8 text-sm"
+                    />
+                    <Select
+                      value={doseInfo.unit}
+                      onValueChange={v => setForm(f => ({
+                        ...f,
+                        peptideDoses: { ...f.peptideDoses, [peptide]: { ...doseInfo, unit: v } }
+                      }))}
+                    >
+                      <SelectTrigger className="bg-slate-700 border-slate-600 text-white rounded-lg h-8 text-sm"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                        <SelectItem value="mcg" className="focus:bg-slate-700">mcg</SelectItem>
+                        <SelectItem value="mg" className="focus:bg-slate-700">mg</SelectItem>
+                        <SelectItem value="IU" className="focus:bg-slate-700">IU</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         {/* Cycle Length */}
         <div className="space-y-1.5">
           <Label className="text-slate-300 text-sm">Cycle Length</Label>
