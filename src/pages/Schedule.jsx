@@ -203,7 +203,7 @@ export default function Schedule() {
       });
 
       // 2. Bulk-create PeptideLogs for every scheduled dose date
-      // For blends: one entry per date (blend logs at runtime will fan out to individual peptides)
+      // For blends: one entry per date — notes field carries the encoded blend+doses string
       if (doseDates.length > 0) {
         const logs = doseDates.map(date => ({
           peptide_name: cycleData.peptide_name,
@@ -211,9 +211,9 @@ export default function Schedule() {
           unit: cycleData.unit || 'mcg',
           date,
           time: cycleData.time || '08:00',
-          notes: isBlend
-            ? `blend:${cycleData.blend_id}|${(cycleData.blend_peptides || []).join(',')}`
-            : (cycleData.notes || ''),
+          // For blends: notes is the encoded string from BlendCycleForm (blend:<id>|BPC-157:250mcg,TB-500:2mg)
+          // For peptides: plain notes
+          notes: isBlend ? (cycleData.notes || `blend:${cycleData.blend_id}|${(cycleData.blend_peptides || []).join(',')}`) : (cycleData.notes || ''),
           status: 'scheduled',
           cycle_id: cycle.id,
         }));
