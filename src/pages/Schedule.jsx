@@ -317,8 +317,19 @@ export default function Schedule() {
       const blendMatch = payload.notes?.match(/^blend:([^|]+)\|(.+)$/);
       if (blendMatch) {
         const blendId = blendMatch[1];
-        const blendPeptides = blendMatch[2].split(',');
-        const fakeBlend = { id: blendId, name: payload.peptide_name, peptides: blendPeptides };
+        const dosesPart = blendMatch[2];
+        const peptideDoses = {};
+        const peptideNames = [];
+        dosesPart.split(',').forEach(entry => {
+          const match = entry.match(/^(.+):(\d+\.?\d*)(mcg|mg|IU)$/);
+          if (match) {
+            peptideDoses[match[1]] = { dosage: match[2], unit: match[3] };
+            peptideNames.push(match[1]);
+          } else {
+            peptideNames.push(entry);
+          }
+        });
+        const fakeBlend = { id: blendId, name: payload.peptide_name, peptides: peptideNames };
         return logBlendUnified({
           blend: fakeBlend,
           date: payload.date,
@@ -326,6 +337,7 @@ export default function Schedule() {
           notes: payload.userNotes || '',
           activeCycles: cycles.filter(c => c.status === 'active' || c.status === 'paused'),
           userGoals: [],
+          peptideDoses,
         });
       }
       return logDoseUnified({
