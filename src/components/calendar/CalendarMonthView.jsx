@@ -132,9 +132,14 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                         : resolvedStatus === 'missed' ? 'Missed'
                         : resolvedStatus === 'paused' ? 'Paused'
                         : 'Pending';
-                      // Detect blend logs
+                      // Detect blend logs — parse dose-annotated format "BPC-157:250mcg,TB-500:2mg" or plain "BPC-157,TB-500"
                       const blendMatch = log.notes?.match(/^blend:[^|]+\|(.+)$/);
-                      const blendIngredients = blendMatch ? blendMatch[1].replace(/,/g, ' • ') : null;
+                      const blendIngredients = blendMatch
+                        ? blendMatch[1].split(',').map(entry => {
+                            const m = entry.match(/^(.+):(\d+\.?\d*)(mcg|mg|IU)$/);
+                            return m ? `${m[1]}: ${m[2]}${m[3]}` : entry;
+                          }).join(' • ')
+                        : null;
                       return (
                         <div key={li} className="flex items-center gap-0.5 w-full">
                           <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotColor)} />
