@@ -319,13 +319,17 @@ export default function DayDetailSheet({
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-white">{log.peptide_name}</p>
-                            <p className="text-xs text-slate-400">{log.dosage} {log.unit}</p>
+                            {log.notes?.startsWith('blend:') ? (
+                              <p className="text-xs text-teal-400/70">{log.notes.split('|')[1]?.replace(/,/g, ' • ')}</p>
+                            ) : (
+                              <p className="text-xs text-slate-400">{log.dosage} {log.unit}</p>
+                            )}
                             {log.time && (
                               <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                                 <Clock className="w-3 h-3" />{log.time}
                               </p>
                             )}
-                            {log.notes && <p className="text-xs text-slate-500 mt-0.5">{log.notes}</p>}
+                            {log.notes && !log.notes.startsWith('blend:') && <p className="text-xs text-slate-500 mt-0.5">{log.notes}</p>}
                             <p className="text-xs text-emerald-400 mt-0.5">✓ Logged</p>
                           </div>
                           <div className="flex flex-col gap-1 shrink-0">
