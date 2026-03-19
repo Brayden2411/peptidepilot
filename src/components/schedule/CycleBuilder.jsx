@@ -389,7 +389,36 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
         </div>
       )}
 
-      {expanded && !showPreview && (
+      {/* Mode toggle */}
+      {expanded && (
+        <div className="flex gap-2 px-5 pb-3">
+          <button type="button" onClick={() => setMode('peptide')}
+            className={cn('flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all',
+              mode === 'peptide' ? 'bg-violet-600/20 text-violet-300 border border-violet-600/40' : 'bg-slate-800 text-slate-400 hover:bg-slate-700 border border-transparent'
+            )}>
+            <Pill className="w-4 h-4" /> Add Peptide
+          </button>
+          <button type="button" onClick={() => setMode('blend')}
+            className={cn('flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all',
+              mode === 'blend' ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40' : 'bg-slate-800 text-slate-400 hover:bg-slate-700 border border-transparent'
+            )}>
+            <Layers className="w-4 h-4" /> Add Blend
+          </button>
+        </div>
+      )}
+
+      {expanded && mode === 'blend' && (
+        <div className="px-5 pb-5 border-t border-slate-800 pt-4">
+          <BlendCycleForm
+            onCreateCycle={onCreateCycle}
+            isCreating={isCreating}
+            createError={createError}
+            createSuccess={createSuccess}
+          />
+        </div>
+      )}
+
+      {expanded && mode === 'peptide' && !showPreview && (
         <form onSubmit={handlePreview} className="px-5 pb-5 space-y-4 border-t border-slate-800 pt-4">
           {validationError && (
             <div className="bg-red-950/40 border border-red-700/50 rounded-xl px-4 py-3 text-sm text-red-300">
