@@ -138,7 +138,7 @@ export default function LogPeptide() {
               <Pill className="w-6 h-6" />
               <h1 className="text-2xl font-semibold">Log Peptide</h1>
             </div>
-            <p className="text-violet-100">Record your peptide administration</p>
+            <p className="text-violet-100">Log a single peptide or tap a blend below</p>
           </div>
 
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
