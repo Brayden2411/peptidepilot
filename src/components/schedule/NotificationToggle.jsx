@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Bell, BellOff, AlertCircle } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { requestNotificationPermission, getNotificationPermission } from './useNotificationScheduler';
