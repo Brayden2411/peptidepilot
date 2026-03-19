@@ -337,7 +337,7 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
             </Button>
           </form>
         )}
-        {showPreview && (
+        {mode === 'peptide' && showPreview && (
           <div className="px-5 pb-5 pt-4 space-y-4">
             <div className="bg-teal-500/10 border border-teal-500/30 rounded-2xl p-5">
               <div className="flex items-center gap-2 mb-3">
