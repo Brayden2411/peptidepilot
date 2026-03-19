@@ -17,6 +17,8 @@ import { useSubscription } from '../components/premium/useSubscription';
 import { useAppSync } from '../components/core/useAppSync';
 import { EventBus } from '../components/core/eventBus';
 import { logDoseUnified } from '../components/core/logDoseUnified';
+import { logBlendUnified } from '../components/blend/logBlendUnified';
+import { formatBlendPeptides } from '../components/blend/blendUtils';
 import {
   requestNotificationPermission, getNotificationPermission, registerServiceWorker,
   scheduleCycleNotifications, cancelCycleNotifications, cancelAllNotifications,
