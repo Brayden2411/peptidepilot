@@ -277,11 +277,28 @@ export default function Schedule() {
   });
 
   const quickLogMutation = useMutation({
-    mutationFn: (payload) => logDoseUnified({
-      ...payload,
-      source: 'cycleSchedule',
-      activeCycles: cycles.filter(c => c.status === 'active' || c.status === 'paused'),
-    }),
+    mutationFn: async (payload) => {
+      // Detect blend scheduled doses (notes encoded as "blend:<id>|peptide1,peptide2")
+      const blendMatch = payload.notes?.match(/^blend:([^|]+)\|(.+)$/);
+      if (blendMatch) {
+        const blendId = blendMatch[1];
+        const blendPeptides = blendMatch[2].split(',');
+        const fakeBlend = { id: blendId, name: payload.peptide_name, peptides: blendPeptides };
+        return logBlendUnified({
+          blend: fakeBlend,
+          date: payload.date,
+          time: payload.time,
+          notes: payload.userNotes || '',
+          activeCycles: cycles.filter(c => c.status === 'active' || c.status === 'paused'),
+          userGoals: [],
+        });
+      }
+      return logDoseUnified({
+        ...payload,
+        source: 'cycleSchedule',
+        activeCycles: cycles.filter(c => c.status === 'active' || c.status === 'paused'),
+      });
+    },
     onSuccess: () => invalidateAll()
   });
 
