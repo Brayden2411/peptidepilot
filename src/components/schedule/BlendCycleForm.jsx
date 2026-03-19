@@ -45,7 +45,30 @@ const emptyBlendForm = {
   time: '08:00',
   notes: '',
   notifications_enabled: true,
+  peptideDoses: {}, // { peptide_name: { dosage: string, unit: string } }
 };
+
+// Encode peptide doses into the notes field for storage
+// Format: blend:<id>|BPC-157:250mcg,TB-500:2mg
+export function encodeBlenNotes(blendId, peptideDoses) {
+  const parts = Object.entries(peptideDoses)
+    .map(([name, d]) => `${name}:${d.dosage || ''}${d.unit || 'mcg'}`)
+    .join(',');
+  return `blend:${blendId}|${parts}`;
+}
+
+// Parse encoded notes back to peptideDoses map
+export function decodeBlenNotes(notes) {
+  if (!notes?.startsWith('blend:')) return null;
+  const [blendPart, dosesPart] = notes.slice(6).split('|');
+  if (!dosesPart) return { blendId: blendPart, peptideDoses: {} };
+  const peptideDoses = {};
+  dosesPart.split(',').forEach(entry => {
+    const match = entry.match(/^(.+):(\d+\.?\d*)(mcg|mg|IU)$/);
+    if (match) peptideDoses[match[1]] = { dosage: match[2], unit: match[3] };
+  });
+  return { blendId: blendPart, peptideDoses };
+}
 
 export default function BlendCycleForm({ onCreateCycle, isCreating, createError, createSuccess }) {
   const [form, setForm] = React.useState(emptyBlendForm);
