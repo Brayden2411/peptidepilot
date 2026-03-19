@@ -369,7 +369,8 @@ export default function DayDetailSheet({
 
   const handleEdit = (log) => {
     setEditingLog(log);
-    setPanel('edit');
+    // Use blend edit panel for blend logs
+    setPanel(log.notes?.startsWith('blend:') ? 'editBlend' : 'edit');
   };
 
   const handleSave = async (id, data) => {
