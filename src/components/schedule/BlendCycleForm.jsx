@@ -330,7 +330,16 @@ export default function BlendCycleForm({ onCreateCycle, isCreating, createError,
           <span className="text-slate-200 font-medium">{selectedBlend?.name}</span>
         </p>
         {selectedBlend && (
-          <p className="text-xs text-slate-500 mb-4">{formatBlendPeptides(selectedBlend)}</p>
+          <div className="mb-4">
+            {selectedBlend.peptides?.map(p => {
+              const d = form.peptideDoses[p];
+              return (
+                <p key={p} className="text-xs text-slate-500">
+                  {p}{d?.dosage ? `: ${d.dosage}${d.unit}` : ''}
+                </p>
+              );
+            })}
+          </div>
         )}
         <div className="grid grid-cols-2 gap-3 text-xs">
           <div className="bg-slate-800 rounded-xl p-3"><p className="text-slate-500 mb-0.5">Frequency</p><p className="text-slate-200 font-medium">{freqLabel}</p></div>
