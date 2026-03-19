@@ -13,52 +13,6 @@ import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
-// ─── Build Google Calendar event URL ─────────────────────────────────────────
-function buildGoogleCalendarUrl(log, date, cycle) {
-  const dateStr = format(date, 'yyyyMMdd');
-  const timeStr = (log.time || '08:00').replace(':', '');
-  const startDT = `${dateStr}T${timeStr}00`;
-  // end = start + 30 min
-  const [hh, mm] = (log.time || '08:00').split(':').map(Number);
-  const endMins = hh * 60 + mm + 30;
-  const endHH = String(Math.floor(endMins / 60) % 24).padStart(2, '0');
-  const endMM = String(endMins % 60).padStart(2, '0');
-  const endDT = `${dateStr}T${endHH}${endMM}00`;
-
-  const isBlend = log.notes?.startsWith('blend:');
-  const parsed = isBlend ? parseBlendNotes(log.notes) : null;
-
-  let description = '';
-  if (isBlend && parsed) {
-    description = parsed.peptideNames.map(name => {
-      const d = parsed.peptideDoses[name];
-      return d ? `${name}: ${d.dosage}${d.unit}` : name;
-    }).join(' • ');
-  } else if (log.notes && !isBlend) {
-    description = log.notes;
-  } else {
-    description = `${log.dosage || ''} ${log.unit || ''}`.trim();
-  }
-
-  // Recurrence rule from cycle frequency
-  let recur = '';
-  if (cycle) {
-    const freqMap = { daily: 'DAILY', weekly: 'WEEKLY', every_other_day: 'DAILY;INTERVAL=2', custom: '' };
-    const freq = freqMap[cycle.frequency];
-    if (freq) recur = `RRULE:FREQ=${freq}`;
-  }
-
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: log.peptide_name,
-    details: description,
-    dates: `${startDT}/${endDT}`,
-  });
-  if (recur) params.set('recur', recur);
-
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
-
 const fallbackPeptides = [
   "BPC-157", "TB-500", "Ipamorelin", "CJC-1295", "Sermorelin",
   "Tesamorelin", "GHK-Cu", "Epithalon", "DSIP", "Selank"
