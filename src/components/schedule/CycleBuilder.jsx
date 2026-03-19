@@ -195,7 +195,34 @@ export default function CycleBuilder({ onCreateCycle, isCreating, createError, c
     // When embedded in the unified builder, skip the outer card + toggle button
     return (
       <div>
-        {!showPreview && (
+        {/* Mode Toggle */}
+        <div className="flex gap-2 px-5 pt-4 pb-2">
+          <button type="button" onClick={() => setMode('peptide')}
+            className={cn('flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all',
+              mode === 'peptide' ? 'bg-violet-600/20 text-violet-300 border border-violet-600/40' : 'bg-slate-800 text-slate-400 hover:bg-slate-700 border border-transparent'
+            )}>
+            <Pill className="w-4 h-4" /> Add Peptide
+          </button>
+          <button type="button" onClick={() => setMode('blend')}
+            className={cn('flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all',
+              mode === 'blend' ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40' : 'bg-slate-800 text-slate-400 hover:bg-slate-700 border border-transparent'
+            )}>
+            <Layers className="w-4 h-4" /> Add Blend
+          </button>
+        </div>
+
+        {mode === 'blend' && (
+          <div className="px-5 pb-5">
+            <BlendCycleForm
+              onCreateCycle={onCreateCycle}
+              isCreating={isCreating}
+              createError={createError}
+              createSuccess={createSuccess}
+            />
+          </div>
+        )}
+
+        {mode === 'peptide' && !showPreview && (
           <form onSubmit={handlePreview} className="px-5 pb-5 space-y-4 pt-4">
             <MedicalDisclaimer compact />
             {validationError && (
