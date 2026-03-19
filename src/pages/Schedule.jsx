@@ -271,12 +271,24 @@ export default function Schedule() {
       const log = allLogs[0];
       if (!log) return;
 
-      // If it's a blend scheduled log, fan out to individual peptide logs
+      // If it's a blend scheduled log, fan out to individual peptide logs with their doses
       const blendMatch = log.notes?.match(/^blend:([^|]+)\|(.+)$/);
       if (blendMatch) {
         const blendId = blendMatch[1];
-        const blendPeptides = blendMatch[2].split(',');
-        const fakeBlend = { id: blendId, name: log.peptide_name, peptides: blendPeptides };
+        const dosesPart = blendMatch[2];
+        // Parse: "BPC-157:250mcg,TB-500:2mg" OR "BPC-157,TB-500" (legacy)
+        const peptideDoses = {};
+        const peptideNames = [];
+        dosesPart.split(',').forEach(entry => {
+          const match = entry.match(/^(.+):(\d+\.?\d*)(mcg|mg|IU)$/);
+          if (match) {
+            peptideDoses[match[1]] = { dosage: match[2], unit: match[3] };
+            peptideNames.push(match[1]);
+          } else {
+            peptideNames.push(entry); // legacy plain name
+          }
+        });
+        const fakeBlend = { id: blendId, name: log.peptide_name, peptides: peptideNames };
         await logBlendUnified({
           blend: fakeBlend,
           date: log.date,
@@ -284,6 +296,7 @@ export default function Schedule() {
           notes: '',
           activeCycles: cycles.filter(c => c.status === 'active' || c.status === 'paused'),
           userGoals: [],
+          peptideDoses,
         });
       }
 
