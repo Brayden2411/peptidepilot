@@ -219,6 +219,112 @@ function EditDoseForm({ log, onSave, onBack, isSaving }) {
   );
 }
 
+// ─── Parse blend notes into a peptide doses map ──────────────────────────────
+function parseBlendNotes(notes) {
+  if (!notes?.startsWith('blend:')) return null;
+  const [blendPart, dosesPart] = notes.slice(6).split('|');
+  if (!dosesPart) return { blendId: blendPart, peptideDoses: {}, peptideNames: [] };
+  const peptideDoses = {};
+  const peptideNames = [];
+  dosesPart.split(',').forEach(entry => {
+    const match = entry.match(/^(.+):(\d+\.?\d*)(mcg|mg|IU)$/);
+    if (match) {
+      peptideDoses[match[1]] = { dosage: match[2], unit: match[3] };
+      peptideNames.push(match[1]);
+    } else {
+      peptideNames.push(entry);
+    }
+  });
+  return { blendId: blendPart, peptideDoses, peptideNames };
+}
+
+// ─── Blend dose detail rows ───────────────────────────────────────────────────
+function BlendDoseRows({ notes }) {
+  const parsed = parseBlendNotes(notes);
+  if (!parsed) return null;
+  const { peptideNames, peptideDoses } = parsed;
+  return (
+    <div className="mt-1.5 space-y-1">
+      {peptideNames.map(name => {
+        const d = peptideDoses[name];
+        return (
+          <div key={name} className="flex items-center justify-between text-xs">
+            <span className="text-teal-300/80">{name}</span>
+            {d ? <span className="text-slate-400">{d.dosage}{d.unit}</span> : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Edit Blend Dose Form ────────────────────────────────────────────────────
+function EditBlendDoseForm({ log, onSave, onBack, isSaving }) {
+  const parsed = parseBlendNotes(log.notes);
+  const [time, setTime] = useState(log.time || '08:00');
+  const [doses, setDoses] = useState(() => {
+    const init = {};
+    (parsed?.peptideNames || []).forEach(name => {
+      const d = parsed?.peptideDoses?.[name];
+      init[name] = { dosage: d?.dosage || '', unit: d?.unit || 'mcg' };
+    });
+    return init;
+  });
+
+  const handleSave = () => {
+    // Re-encode notes with updated doses
+    const parts = Object.entries(doses)
+      .map(([name, d]) => `${name}:${d.dosage || '0'}${d.unit}`)
+      .join(',');
+    const newNotes = `blend:${parsed?.blendId}|${parts}`;
+    onSave(log.id, { time, notes: newNotes });
+  };
+
+  return (
+    <div className="space-y-3">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors mb-1">
+        <ArrowLeft className="w-3.5 h-3.5" /> Back
+      </button>
+      <p className="text-sm font-semibold text-white">{log.peptide_name}</p>
+      <p className="text-xs text-teal-400 mb-2">{parsed?.peptideNames?.join(' • ')}</p>
+
+      <div className="space-y-1">
+        <Label className="text-slate-300 text-xs">Time</Label>
+        <Input type="time" value={time} onChange={e => setTime(e.target.value)}
+          className="bg-slate-800 border-slate-700 text-white rounded-xl h-9 text-sm" />
+      </div>
+
+      <p className="text-xs font-medium text-slate-400 pt-1">Dosages per Peptide</p>
+      {(parsed?.peptideNames || []).map(name => (
+        <div key={name} className="bg-slate-800 rounded-xl px-3 py-2.5">
+          <p className="text-xs font-medium text-slate-300 mb-2">{name}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Input type="number" step="0.1" min="0" placeholder="Dose"
+              value={doses[name]?.dosage || ''}
+              onChange={e => setDoses(d => ({ ...d, [name]: { ...d[name], dosage: e.target.value } }))}
+              className="bg-slate-700 border-slate-600 text-white rounded-lg h-8 text-sm"
+            />
+            <Select value={doses[name]?.unit || 'mcg'}
+              onValueChange={v => setDoses(d => ({ ...d, [name]: { ...d[name], unit: v } }))}>
+              <SelectTrigger className="bg-slate-700 border-slate-600 text-white rounded-lg h-8 text-sm"><SelectValue /></SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                <SelectItem value="mcg" className="focus:bg-slate-700">mcg</SelectItem>
+                <SelectItem value="mg" className="focus:bg-slate-700">mg</SelectItem>
+                <SelectItem value="IU" className="focus:bg-slate-700">IU</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      ))}
+
+      <Button disabled={isSaving} onClick={handleSave}
+        className="w-full rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 font-medium">
+        {isSaving ? 'Saving...' : 'Save Changes'}
+      </Button>
+    </div>
+  );
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function DayDetailSheet({
   date, logs, scheduledReminders, activeCycles,
