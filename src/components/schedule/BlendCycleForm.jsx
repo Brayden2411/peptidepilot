@@ -3,7 +3,7 @@
  * Mirrors the peptide form but replaces the peptide selector with a blend picker.
  * No dosage/unit fields — those are per-peptide at log time.
  */
-import React, { useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { format, addWeeks, parseISO } from 'date-fns';
