@@ -192,19 +192,28 @@ export default function Schedule() {
 
   const createCycleMutation = useMutation({
     mutationFn: async (cycleData) => {
-      const { doseDates = [], notifications_enabled = true, ...rest } = cycleData;
+      const { doseDates = [], notifications_enabled = true, isBlend = false, ...rest } = cycleData;
       // 1. Create the cycle record
-      const cycle = await base44.entities.PeptideCycle.create({ ...rest, notifications_enabled, status: 'active' });
+      const cycle = await base44.entities.PeptideCycle.create({
+        ...rest,
+        blend_id: cycleData.blend_id || undefined,
+        blend_peptides: cycleData.blend_peptides || undefined,
+        notifications_enabled,
+        status: 'active',
+      });
 
       // 2. Bulk-create PeptideLogs for every scheduled dose date
+      // For blends: one entry per date (blend logs at runtime will fan out to individual peptides)
       if (doseDates.length > 0) {
         const logs = doseDates.map(date => ({
           peptide_name: cycleData.peptide_name,
-          dosage: cycleData.dosage,
-          unit: cycleData.unit,
+          dosage: isBlend ? 1 : cycleData.dosage,
+          unit: cycleData.unit || 'mcg',
           date,
           time: cycleData.time || '08:00',
-          notes: cycleData.notes || '',
+          notes: isBlend
+            ? `blend:${cycleData.blend_id}|${(cycleData.blend_peptides || []).join(',')}`
+            : (cycleData.notes || ''),
           status: 'scheduled',
           cycle_id: cycle.id,
         }));
@@ -223,8 +232,8 @@ export default function Schedule() {
           peptide_name: cycleData.peptide_name,
           time: cycleData.time,
           days: freqToDays[cycleData.frequency] || [],
-          dosage: cycleData.dosage,
-          unit: cycleData.unit,
+          dosage: isBlend ? 1 : cycleData.dosage,
+          unit: cycleData.unit || 'mcg',
           is_active: true,
           notification_tag: `cycle-${cycleData.peptide_name}-${Date.now()}`
         });
