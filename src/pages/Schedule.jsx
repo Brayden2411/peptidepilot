@@ -716,6 +716,17 @@ export default function Schedule() {
         {/* ── CYCLE BUILDER ── */}
         <PremiumGate isPremium={isPremium}>
           <div className="bg-slate-900 border border-slate-800 rounded-2xl mb-6 overflow-hidden">
+            {activeCycles.length > 0 && (
+              <div className="flex justify-end px-5 pt-4">
+                <button
+                  onClick={() => downloadIcs(activeCycles)}
+                  className="flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 border border-blue-800/50 hover:border-blue-600/50 bg-blue-950/20 hover:bg-blue-950/40 rounded-xl px-3 py-1.5 transition-all"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export to Google Calendar
+                </button>
+              </div>
+            )}
             <CycleBuilder
               onCreateCycle={(data) => createCycleMutation.mutateAsync(data)}
               isCreating={createCycleMutation.isPending}
