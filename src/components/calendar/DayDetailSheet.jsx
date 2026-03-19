@@ -409,7 +409,12 @@ export default function DayDetailSheet({
                             <p className={cn("text-sm font-medium", isMissed ? "text-red-300" : "text-amber-300")}>
                               {log.peptide_name}
                             </p>
-                            <p className="text-xs text-slate-500">{log.dosage} {log.unit}{log.time ? ` · ${log.time}` : ''}</p>
+                            {log.notes?.startsWith('blend:') && (
+                              <p className="text-xs text-teal-400/70">
+                                {log.notes.split('|')[1]?.replace(/,/g, ' • ')}
+                              </p>
+                            )}
+                            <p className="text-xs text-slate-500">{log.time ? `${log.time}` : ''}</p>
                             <span className={cn(
                               "inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full",
                               isMissed ? "bg-red-500/20 text-red-400" : "bg-amber-500/20 text-amber-400"
