@@ -406,6 +406,14 @@ export default function DayDetailSheet({
               isSaving={isSaving}
             />
           )}
+          {panel === 'editBlend' && editingLog && (
+            <EditBlendDoseForm
+              log={editingLog}
+              onSave={handleSave}
+              onBack={() => { setPanel('main'); setEditingLog(null); }}
+              isSaving={isSaving}
+            />
+          )}
 
           {/* ── MAIN PANEL ── */}
           {panel === 'main' && (
