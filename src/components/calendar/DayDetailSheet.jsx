@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Clock, Trash2, CheckCircle2, Lock,
-  ArrowLeft, Edit2, Zap, ChevronRight, Layers, CalendarPlus
+  ArrowLeft, Edit2, Zap, ChevronRight, Layers
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
