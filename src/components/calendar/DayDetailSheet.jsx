@@ -435,7 +435,7 @@ export default function DayDetailSheet({
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-white">{log.peptide_name}</p>
                             {log.notes?.startsWith('blend:') ? (
-                              <p className="text-xs text-teal-400/70">{log.notes.split('|')[1]?.replace(/,/g, ' • ')}</p>
+                              <BlendDoseRows notes={log.notes} />
                             ) : (
                               <p className="text-xs text-slate-400">{log.dosage} {log.unit}</p>
                             )}
