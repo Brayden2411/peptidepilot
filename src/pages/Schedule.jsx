@@ -266,12 +266,34 @@ export default function Schedule() {
 
   const markCompletedMutation = useMutation({
     mutationFn: async (id) => {
-      const log = await base44.entities.PeptideLog.update(id, { status: 'logged' });
-      if (log?.cycle_id && log?.date) {
-        const notif_id = `cycle-${log.cycle_id}-${log.date}-${(log.time || '08:00').replace(':', '')}`;
+      // Fetch the log first to check if it's a blend
+      const allLogs = await base44.entities.PeptideLog.filter({ id });
+      const log = allLogs[0];
+      if (!log) return;
+
+      // If it's a blend scheduled log, fan out to individual peptide logs
+      const blendMatch = log.notes?.match(/^blend:([^|]+)\|(.+)$/);
+      if (blendMatch) {
+        const blendId = blendMatch[1];
+        const blendPeptides = blendMatch[2].split(',');
+        const fakeBlend = { id: blendId, name: log.peptide_name, peptides: blendPeptides };
+        await logBlendUnified({
+          blend: fakeBlend,
+          date: log.date,
+          time: log.time,
+          notes: '',
+          activeCycles: cycles.filter(c => c.status === 'active' || c.status === 'paused'),
+          userGoals: [],
+        });
+      }
+
+      // Mark the scheduled log as logged
+      const updated = await base44.entities.PeptideLog.update(id, { status: 'logged' });
+      if (updated?.cycle_id && updated?.date) {
+        const notif_id = `cycle-${updated.cycle_id}-${updated.date}-${(updated.time || '08:00').replace(':', '')}`;
         cancelDoseNotification(notif_id);
       }
-      return log;
+      return updated;
     },
     onSuccess: () => invalidateAll()
   });
