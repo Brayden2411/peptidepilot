@@ -34,7 +34,7 @@ function QuickLogScheduled({ scheduledReminders, onLog, onBack, isLogging }) {
           className="w-full flex items-center gap-3 bg-slate-800 hover:bg-teal-500/10 border border-slate-700 hover:border-teal-500/40 rounded-xl px-4 py-3 transition-all text-left"
         >
           <div className="w-9 h-9 rounded-lg bg-teal-500/20 flex items-center justify-center shrink-0">
-            <Syringe className="w-4 h-4 text-teal-400" />
+            <Layers className="w-4 h-4 text-teal-400" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-white">{r.peptide_name}</p>
