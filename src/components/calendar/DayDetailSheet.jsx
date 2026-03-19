@@ -556,54 +556,68 @@ export default function DayDetailSheet({
                   <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Scheduled Doses</p>
                   <div className="space-y-2">
                     {logs.filter(l => l.status === 'scheduled' || l.status === 'missed').map((log, i) => {
-                      const isPast = date < new Date(new Date().setHours(0, 0, 0, 0));
-                      const effectiveStatus = (log.status === 'scheduled' && isPast) ? 'missed' : log.status;
-                      const isMissed = effectiveStatus === 'missed';
-                      return (
-                        <div key={i} className={cn(
-                          "rounded-xl px-4 py-3 flex items-center gap-3 border transition-all",
-                          isMissed ? "bg-red-950/30 border-red-800/40" : "bg-amber-950/20 border-amber-800/30"
-                        )}>
-                          <div className={cn(
-                            "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                            isMissed ? "bg-red-500/20" : "bg-amber-500/20"
-                          )}>
-                            <Clock className={cn("w-4 h-4", isMissed ? "text-red-400" : "text-amber-400")} />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className={cn("text-sm font-medium", isMissed ? "text-red-300" : "text-amber-300")}>
-                              {log.peptide_name}
-                            </p>
-                            {log.notes?.startsWith('blend:') && (
-                              <BlendDoseRows notes={log.notes} />
-                            )}
-                            <p className="text-xs text-slate-500">{log.time ? `${log.time}` : ''}</p>
-                            <span className={cn(
-                              "inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full",
-                              isMissed ? "bg-red-500/20 text-red-400" : "bg-amber-500/20 text-amber-400"
-                            )}>
-                              {isMissed ? "Missed Dose" : "Not Logged Yet"}
-                            </span>
-                          </div>
-                          <div className="shrink-0">
-                            {isPremium ? (
-                              <button
-                                disabled={isLogging}
-                                onClick={() => handleLogExisting(log)}
-                                className="bg-teal-500 text-slate-950 rounded-xl px-3 py-2 font-semibold text-xs shadow-[0_0_12px_rgba(45,212,191,0.35)] hover:bg-teal-400 transition-colors disabled:opacity-60"
-                              >
-                                {isLogging ? '...' : 'Quick Log'}
-                              </button>
-                            ) : (
-                              <Link to={createPageUrl('Premium')}>
-                                <div className="flex items-center gap-1 h-7 px-2 text-[10px] rounded-lg border border-amber-500/30 text-amber-500 hover:bg-amber-500/10 transition-colors">
-                                  <Lock className="w-3 h-3" /> Upgrade
-                                </div>
-                              </Link>
-                            )}
-                          </div>
-                        </div>
-                      );
+                     const isPast = date < new Date(new Date().setHours(0, 0, 0, 0));
+                     const effectiveStatus = (log.status === 'scheduled' && isPast) ? 'missed' : log.status;
+                     const isMissed = effectiveStatus === 'missed';
+                     const matchedCycle = activeCycles?.find(c => c.id === log.cycle_id);
+                     const gcalUrl = buildGoogleCalendarUrl(log, date, matchedCycle);
+                     return (
+                       <div key={i} className={cn(
+                         "rounded-xl px-4 py-3 border transition-all",
+                         isMissed ? "bg-red-950/30 border-red-800/40" : "bg-amber-950/20 border-amber-800/30"
+                       )}>
+                         <div className="flex items-center gap-3">
+                           <div className={cn(
+                             "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
+                             isMissed ? "bg-red-500/20" : "bg-amber-500/20"
+                           )}>
+                             <Clock className={cn("w-4 h-4", isMissed ? "text-red-400" : "text-amber-400")} />
+                           </div>
+                           <div className="flex-1 min-w-0">
+                             <p className={cn("text-sm font-medium", isMissed ? "text-red-300" : "text-amber-300")}>
+                               {log.peptide_name}
+                             </p>
+                             {log.notes?.startsWith('blend:') && (
+                               <BlendDoseRows notes={log.notes} />
+                             )}
+                             <p className="text-xs text-slate-500">{log.time ? `${log.time}` : ''}</p>
+                             <span className={cn(
+                               "inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full",
+                               isMissed ? "bg-red-500/20 text-red-400" : "bg-amber-500/20 text-amber-400"
+                             )}>
+                               {isMissed ? "Missed Dose" : "Not Logged Yet"}
+                             </span>
+                           </div>
+                           <div className="shrink-0">
+                             {isPremium ? (
+                               <button
+                                 disabled={isLogging}
+                                 onClick={() => handleLogExisting(log)}
+                                 className="bg-teal-500 text-slate-950 rounded-xl px-3 py-2 font-semibold text-xs shadow-[0_0_12px_rgba(45,212,191,0.35)] hover:bg-teal-400 transition-colors disabled:opacity-60"
+                               >
+                                 {isLogging ? '...' : 'Quick Log'}
+                               </button>
+                             ) : (
+                               <Link to={createPageUrl('Premium')}>
+                                 <div className="flex items-center gap-1 h-7 px-2 text-[10px] rounded-lg border border-amber-500/30 text-amber-500 hover:bg-amber-500/10 transition-colors">
+                                   <Lock className="w-3 h-3" /> Upgrade
+                                 </div>
+                               </Link>
+                             )}
+                           </div>
+                         </div>
+                         {/* Add to Google Calendar */}
+                         <a
+                           href={gcalUrl}
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           className="mt-2.5 flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors w-fit"
+                         >
+                           <CalendarPlus className="w-3.5 h-3.5" />
+                           Add to Google Calendar
+                         </a>
+                       </div>
+                     );
                     })}
                   </div>
                 </div>
