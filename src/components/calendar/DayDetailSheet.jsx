@@ -529,9 +529,7 @@ export default function DayDetailSheet({
                               {log.peptide_name}
                             </p>
                             {log.notes?.startsWith('blend:') && (
-                              <p className="text-xs text-teal-400/70">
-                                {log.notes.split('|')[1]?.replace(/,/g, ' • ')}
-                              </p>
+                              <BlendDoseRows notes={log.notes} />
                             )}
                             <p className="text-xs text-slate-500">{log.time ? `${log.time}` : ''}</p>
                             <span className={cn(
