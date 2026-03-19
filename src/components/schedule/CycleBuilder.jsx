@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { format, addWeeks, addDays, parseISO } from 'date-fns';
 import { requestNotificationPermission, getNotificationPermission } from './useNotificationScheduler';
-import { Plus, ChevronDown, Zap, Bell, BellOff, AlertCircle } from 'lucide-react';
+import { Plus, ChevronDown, Zap, Bell, BellOff, AlertCircle, Pill, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import MedicalDisclaimer from '../legal/MedicalDisclaimer';
 import PeptideSelector from '../peptide/PeptideSelector';
+import BlendCycleForm from './BlendCycleForm';
 
 const CYCLE_LENGTHS = [
   { label: '4 Weeks', value: 4 },
