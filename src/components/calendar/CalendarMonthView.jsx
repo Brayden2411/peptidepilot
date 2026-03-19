@@ -132,11 +132,17 @@ export default function CalendarMonthView({ currentDate, peptideLogs, reminders,
                         : resolvedStatus === 'missed' ? 'Missed'
                         : resolvedStatus === 'paused' ? 'Paused'
                         : 'Pending';
+                      // Detect blend logs
+                      const blendMatch = log.notes?.match(/^blend:[^|]+\|(.+)$/);
+                      const blendIngredients = blendMatch ? blendMatch[1].replace(/,/g, ' • ') : null;
                       return (
                         <div key={li} className="flex items-center gap-0.5 w-full">
                           <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotColor)} />
                           <div className="flex flex-col min-w-0 flex-1">
                             <span className="text-[8px] text-slate-300 truncate leading-none">{log.peptide_name}</span>
+                            {blendIngredients && (
+                              <span className="text-[6px] text-teal-400/70 truncate leading-none">{blendIngredients}</span>
+                            )}
                             <div className="flex items-center gap-0.5">
                               <span className={cn('text-[7px] font-bold leading-none', statusColor)}>{statusText}</span>
                               {log.time && <span className="text-[6px] text-slate-500 leading-none">· {log.time}</span>}
