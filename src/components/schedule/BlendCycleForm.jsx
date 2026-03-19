@@ -122,6 +122,8 @@ export default function BlendCycleForm({ onCreateCycle, isCreating, createError,
 
   const handleConfirm = async () => {
     setValidationError('');
+    // Encode peptide doses into notes for storage and retrieval
+    const encodedNotes = encodeBlenNotes(form.blend_id, form.peptideDoses);
     await onCreateCycle({
       ...form,
       peptide_name: selectedBlend?.name || '',
@@ -135,6 +137,8 @@ export default function BlendCycleForm({ onCreateCycle, isCreating, createError,
       doseDates,
       notifications_enabled: form.notifications_enabled,
       isBlend: true,
+      // Store encoded doses in notes — decoded at log time
+      notes: encodedNotes,
     });
     setForm(emptyBlendForm);
     setShowPreview(false);
