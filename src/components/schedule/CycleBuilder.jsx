@@ -118,6 +118,7 @@ function NotificationToggle({ enabled, onChange }) {
 
 export default function CycleBuilder({ onCreateCycle, isCreating, createError, createSuccess, forceExpand, onExpandChange, inlineMode = false, prefillPeptide = '', prefillDosage = '', prefillUnit = 'mcg', prefillTime = '' }) {
   const [expanded, setExpanded] = useState(inlineMode);
+  const [mode, setMode] = useState('peptide'); // 'peptide' | 'blend'
 
   React.useEffect(() => {
     if (forceExpand) {
