@@ -558,17 +558,7 @@ export default function DayDetailSheet({
                              )}
                            </div>
                          </div>
-                         {/* Add to Google Calendar */}
-                         <a
-                           href={gcalUrl}
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           className="mt-2.5 flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors w-fit"
-                         >
-                           <CalendarPlus className="w-3.5 h-3.5" />
-                           Add to Google Calendar
-                         </a>
-                       </div>
+                         </div>
                      );
                     })}
                   </div>
