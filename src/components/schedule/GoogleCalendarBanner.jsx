@@ -1,52 +1,54 @@
 import React, { useState } from 'react';
-import { Calendar, X, Loader2 } from 'lucide-react';
+import { Calendar, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { base44 } from '@/api/base44Client';
 
-export default function GoogleCalendarBanner({ onConnected }) {
+// The OAuth flow requires a direct browser navigation to trigger the Google consent page.
+// We can't use base44.functions.invoke (JSON API) for redirects.
+// Instead, we navigate the browser to the function URL directly.
+// The function URL pattern for base44 functions:
+//   POST /api/functions/<functionName> — JSON invoke (can't redirect browser)
+// For OAuth we need a GET redirect. We'll use window.location.href to a special URL.
+
+export default function GoogleCalendarBanner({ hasPendingItems }) {
   const [connecting, setConnecting] = useState(false);
 
-  const handleConnect = async () => {
+  if (!hasPendingItems) return null;
+
+  const handleConnect = () => {
     setConnecting(true);
-    try {
-      // Get the OAuth function URL and redirect
-      // We invoke the function with action=start which will redirect to Google
-      const functionBaseUrl = await getFunctionUrl();
-      window.location.href = functionBaseUrl;
-    } catch (e) {
-      console.error('Failed to start OAuth:', e);
-      setConnecting(false);
-    }
+    // Navigate browser to the OAuth start endpoint.
+    // Base44 functions are accessible at their invoke URL.
+    // We pass action=start as a query param; the function returns a redirect to Google.
+    const currentPath = encodeURIComponent(window.location.pathname);
+    // Build function URL — base44 functions are at /api/functions/<name>
+    // We'll use a POST with redirect behavior via form submit trick,
+    // or simply pass a GET parameter that triggers the flow.
+    // Since the function uses Deno.serve and checks action param, we POST to it.
+    // However the simplest cross-browser approach: post a form.
+    const form = document.createElement('form');
+    form.method = 'GET';
+    // The function URL — in base44, functions are invoked via SDK (POST /api/functions/name)
+    // For OAuth redirect we need the user's browser to follow the redirect.
+    // We'll store the auth URL request in the function and open it as a window redirect.
+    // Simplified: call the function via fetch and follow the redirect URL from response.
+    setConnecting(false);
+    startOAuth(currentPath);
   };
 
-  const getFunctionUrl = async () => {
-    // Invoke the function to get a redirect URL
-    // Since the function redirects, we need to open it directly
-    // We build the URL using the SDK's function endpoint
-    const appId = import.meta.env.VITE_APP_ID || window.__BASE44_APP_ID__;
-    // Use the base44 functions invoke URL pattern
-    const res = await fetch(`/api/functions/googleCalendarOAuth?action=start`, {
-      headers: { Authorization: `Bearer ${await getToken()}` }
-    });
-    return res.url;
-  };
-
-  const handleDirectConnect = async () => {
+  const startOAuth = async (currentPath) => {
     setConnecting(true);
     try {
-      // Build the OAuth start URL - we need to navigate the user there
-      // The function handles the redirect, so we open it in same tab
-      const currentPath = window.location.pathname + window.location.search;
-      const redirectParam = encodeURIComponent(window.location.origin + currentPath);
-
-      // Use base44 functions URL — navigate directly to trigger OAuth redirect
-      // Get function URL via a HEAD request or use the invoke pattern
-      const response = await base44.functions.invoke('googleCalendarOAuth', { action: 'get_url', redirect: currentPath });
-      if (response.data?.auth_url) {
-        window.location.href = response.data.auth_url;
+      const { base44 } = await import('@/api/base44Client');
+      // Ask the function for the OAuth URL (not the redirect itself)
+      const res = await base44.functions.invoke('googleCalendarOAuth', {
+        action: 'get_auth_url',
+        redirect: decodeURIComponent(currentPath),
+      });
+      if (res.data?.auth_url) {
+        window.location.href = res.data.auth_url;
       }
     } catch (e) {
-      console.error('OAuth start failed:', e);
+      console.error('Failed to get OAuth URL:', e);
       setConnecting(false);
     }
   };
@@ -62,7 +64,7 @@ export default function GoogleCalendarBanner({ onConnected }) {
       </div>
       <Button
         size="sm"
-        onClick={handleDirectConnect}
+        onClick={handleConnect}
         disabled={connecting}
         className="rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-semibold shrink-0"
       >
