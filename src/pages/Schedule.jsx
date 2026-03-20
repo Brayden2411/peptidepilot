@@ -244,6 +244,10 @@ export default function Schedule() {
     },
     onSuccess: async (cycle, cycleData) => {
       invalidateAll(EventBus.events.CYCLE_CREATED);
+      // Sync new scheduled logs to Google Calendar
+      if (gcalConnected && cycleData.doseDates?.length > 0) {
+        triggerFullSync();
+      }
       // Schedule per-dose notifications if enabled
       if (cycleData.notifications_enabled && cycleData.doseDates?.length > 0) {
         const doses = cycleData.doseDates.map(date => ({
@@ -664,6 +668,14 @@ export default function Schedule() {
             />
           </div>
         </PremiumGate>
+
+        {/* ── GOOGLE CALENDAR BANNER ── */}
+        {!gcalLoading && (
+          <GoogleCalendarBanner
+            hasPendingItems={hasPendingScheduledItems}
+            connected={gcalConnected}
+          />
+        )}
 
         {/* ── NOTIFICATION BANNERS ── */}
         {notifPermission === 'denied' && (
