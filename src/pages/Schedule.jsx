@@ -37,6 +37,8 @@ import DayDetailSheet from '../components/calendar/DayDetailSheet.jsx';
 
 import { format, addMonths, subMonths, addDays, parseISO } from 'date-fns';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import GoogleCalendarBanner from '../components/schedule/GoogleCalendarBanner';
+import { useGoogleCalendar } from '../hooks/useGoogleCalendar';
 
 const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -552,6 +554,21 @@ export default function Schedule() {
   });
 
   const activeCycles = React.useMemo(() => cycles.filter(c => c.status === 'active' || c.status === 'paused'), [cycles]);
+
+  // Google Calendar integration
+  const { connected: gcalConnected, loading: gcalLoading, syncing: gcalSyncing, triggerFullSync, syncCreate, syncDeleteCycle, syncDeleteLog } = useGoogleCalendar();
+
+  // Show banner when there are scheduled items and not connected
+  const hasPendingScheduledItems = React.useMemo(() =>
+    peptideLogs.some(l => l.status === 'scheduled'), [peptideLogs]);
+
+  // Handle gcal_connected param after OAuth callback
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('gcal_connected') === '1') {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-950">
