@@ -553,9 +553,10 @@ export default function Schedule() {
       // 4. Delete the cycle itself
       await base44.entities.PeptideCycle.delete(cycle.id);
     },
-    onSuccess: () => {
+    onSuccess: (_, cycle) => {
       invalidateAll(EventBus.events.CYCLE_DELETED);
       setSelectedDay(null);
+      syncDeleteCycle(cycle?.id);
     }
   });
 
