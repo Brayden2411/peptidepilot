@@ -426,6 +426,8 @@ export default function Schedule() {
     onSuccess: async (_, { cycle, formData }) => {
       invalidateAll();
       setEditingCycle(null);
+      // Re-sync Google Calendar after edit
+      if (gcalConnected) triggerFullSync();
       // Re-schedule notifications for the updated cycle
       const notifEnabled = formData.notifications_enabled !== undefined
         ? formData.notifications_enabled
