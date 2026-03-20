@@ -553,13 +553,13 @@ export default function Schedule() {
     }
   });
 
-  const activeCycles = React.useMemo(() => cycles.filter(c => c.status === 'active' || c.status === 'paused'), [cycles]);
+  const activeCycles = useMemo(() => cycles.filter(c => c.status === 'active' || c.status === 'paused'), [cycles]);
 
   // Google Calendar integration
   const { connected: gcalConnected, loading: gcalLoading, syncing: gcalSyncing, triggerFullSync, syncCreate, syncDeleteCycle, syncDeleteLog } = useGoogleCalendar();
 
   // Show banner when there are scheduled items and not connected
-  const hasPendingScheduledItems = React.useMemo(() =>
+  const hasPendingScheduledItems = useMemo(() =>
     peptideLogs.some(l => l.status === 'scheduled'), [peptideLogs]);
 
   // Handle gcal_connected param after OAuth callback
