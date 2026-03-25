@@ -7,7 +7,6 @@ import {
   Pill, 
   Activity, 
   Calendar, 
-  
   Book, 
   Brain,
   Menu,
@@ -15,7 +14,8 @@ import {
   LogOut,
   User,
   Crown,
-  Settings
+  Settings,
+  ShoppingBag
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,7 @@ const navItems = [
   { name: 'AI Assessment', icon: Brain, page: 'Assessment', pro: true },
   { name: 'Analytics', icon: BarChart3, page: 'Analytics', pro: true },
   { name: 'Premium', icon: Crown, page: 'Premium', pro: true },
+  { name: 'Shop', icon: ShoppingBag, page: 'Shop' },
   { name: 'Settings', icon: Settings, page: 'Settings' },
 ];
 
