@@ -84,11 +84,7 @@ export default function Referral() {
 
   const shareViaText = () => {
     const msg = `Hey! I've been using PeptidePilot to track my peptide cycles and wellness — it's legit. Sign up with my link and we both get a free month: ${myLink}`;
-    if (navigator.share) {
-      navigator.share({ title: "Join PeptidePilot", text: msg, url: myLink });
-    } else {
-      window.open(`sms:?body=${encodeURIComponent(msg)}`);
-    }
+    window.open(`sms:?body=${encodeURIComponent(msg)}`);
   };
 
   const shareViaTwitter = () => {
