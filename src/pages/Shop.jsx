@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 
 const FUNCTIONS_BASE = "https://developer-b270d036.base44.app/functions";
+const REFERRAL_BASE = "https://developer-b270d036.base44.app/functions";
 
 async function fetchVendors() {
   const res = await fetch(`${FUNCTIONS_BASE}/getVendors`);
@@ -15,6 +16,16 @@ async function submitReview(data) {
     body: JSON.stringify(data),
   });
   return res.ok;
+}
+
+async function trackVendorClick(vendor_id, vendor_name) {
+  try {
+    await fetch(`${REFERRAL_BASE}/getReferral`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "track_click", vendor_id, vendor_name, source_page: "Shop" }),
+    });
+  } catch (_) {}
 }
 
 const priceColor = { "$": "text-emerald-400", "$$": "text-yellow-400", "$$$": "text-red-400" };
@@ -147,12 +158,18 @@ function VendorModal({ vendor, reviews, onClose }) {
   const [tab, setTab] = useState("info");
   const vendorReviews = reviews.filter(r => r.vendor_id === vendor.id && r.status === "Approved");
 
+  const handleVisit = () => {
+    trackVendorClick(vendor.id, vendor.name);
+    window.open(vendor.website, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div className="bg-gray-900 border border-gray-800 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-lg max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex justify-center pt-3 pb-1 sm:hidden">
           <div className="w-10 h-1 bg-gray-700 rounded-full" />
         </div>
+
         <div className="p-5 pb-2">
           <div className="flex items-start justify-between mb-1">
             <div>
@@ -161,11 +178,11 @@ function VendorModal({ vendor, reviews, onClose }) {
                 {vendor.verified && <span className="text-emerald-400 text-lg">✓</span>}
                 {vendor.featured && <span className="text-amber-400">⭐</span>}
               </div>
-              <a href={vendor.website} target="_blank" rel="noopener noreferrer"
-                className="text-cyan-400 text-sm hover:underline mt-0.5 block">{vendor.website}</a>
+              <p className="text-cyan-400 text-sm mt-0.5">{vendor.website}</p>
             </div>
             <button onClick={onClose} className="text-gray-600 hover:text-white text-2xl leading-none ml-4 transition">×</button>
           </div>
+
           <div className="flex gap-1 mt-4 bg-gray-800 p-1 rounded-xl">
             {[["Info", "info"], [`Reviews (${vendorReviews.length})`, "reviews"], ["Write Review", "write"]].map(([label, key]) => (
               <button key={key} onClick={() => setTab(key)}
@@ -175,10 +192,12 @@ function VendorModal({ vendor, reviews, onClose }) {
             ))}
           </div>
         </div>
+
         <div className="px-5 pb-6">
           {tab === "info" && (
             <div>
               <p className="text-gray-300 text-sm leading-relaxed mb-5 mt-2">{vendor.description}</p>
+
               <div className="grid grid-cols-2 gap-3 mb-5">
                 {[
                   ["Rating", <StarDisplay rating={vendor.average_rating} />],
@@ -192,6 +211,7 @@ function VendorModal({ vendor, reviews, onClose }) {
                   </div>
                 ))}
               </div>
+
               {vendor.peptides_offered?.length > 0 && (
                 <div className="mb-4">
                   <p className="text-gray-500 text-xs uppercase tracking-wider mb-2">Peptides Offered</p>
@@ -200,6 +220,7 @@ function VendorModal({ vendor, reviews, onClose }) {
                   </div>
                 </div>
               )}
+
               {vendor.ships_to?.length > 0 && (
                 <div className="mb-4">
                   <p className="text-gray-500 text-xs uppercase tracking-wider mb-2">Ships To</p>
@@ -208,6 +229,7 @@ function VendorModal({ vendor, reviews, onClose }) {
                   </div>
                 </div>
               )}
+
               {vendor.payment_methods?.length > 0 && (
                 <div className="mb-5">
                   <p className="text-gray-500 text-xs uppercase tracking-wider mb-2">Payment Methods</p>
@@ -216,6 +238,7 @@ function VendorModal({ vendor, reviews, onClose }) {
                   </div>
                 </div>
               )}
+
               {vendor.discount_code && (
                 <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4 mb-5 flex items-center justify-between">
                   <div>
@@ -226,13 +249,15 @@ function VendorModal({ vendor, reviews, onClose }) {
                     className="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg hover:bg-emerald-500/30 transition">Copy</button>
                 </div>
               )}
-              <a href={vendor.website} target="_blank" rel="noopener noreferrer"
+
+              <button onClick={handleVisit}
                 className="flex items-center justify-center gap-2 w-full bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-bold py-3.5 rounded-xl transition">
                 Visit {vendor.name} →
-              </a>
+              </button>
               <p className="text-gray-700 text-xs text-center mt-3">For research purposes only. Not for human use.</p>
             </div>
           )}
+
           {tab === "reviews" && (
             <div className="mt-2">
               {vendorReviews.length === 0 ? (
@@ -260,6 +285,7 @@ function VendorModal({ vendor, reviews, onClose }) {
               )}
             </div>
           )}
+
           {tab === "write" && (
             <div className="mt-2">
               <ReviewForm vendor={vendor} onClose={() => setTab("reviews")} />
@@ -355,6 +381,7 @@ export default function Shop() {
             className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-cyan-500 transition" />
         </div>
       </div>
+
       <div className="max-w-2xl mx-auto px-4 py-5">
         <div className="flex gap-2 overflow-x-auto pb-2 mb-5">
           {filters.map(f => (
@@ -364,10 +391,12 @@ export default function Shop() {
             </button>
           ))}
         </div>
+
         <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 mb-5 flex gap-2.5 items-start">
           <span className="text-amber-400 text-sm mt-0.5">⚠️</span>
           <p className="text-gray-500 text-xs leading-relaxed">Vendors listed sell research-grade compounds not intended for human use. Always consult a physician.</p>
         </div>
+
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-cyan-500" />
@@ -401,6 +430,7 @@ export default function Shop() {
           </div>
         )}
       </div>
+
       {selected && <VendorModal vendor={selected} reviews={reviews} onClose={() => setSelected(null)} />}
     </div>
   );
