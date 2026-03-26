@@ -8,6 +8,7 @@ import PageNotFound from './lib/PageNotFound';
 import GoogleCalendarCallback from './pages/GoogleCalendarCallback';
 import Shop from './pages/Shop';
 import Referral from './pages/Referral';
+import CommunityStacks from './pages/CommunityStacks';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
@@ -64,6 +65,7 @@ const AuthenticatedApp = () => {
       <Route path="/GoogleCalendarCallback" element={<GoogleCalendarCallback />} />
       <Route path="/Shop" element={<LayoutWrapper currentPageName="Shop"><Shop /></LayoutWrapper>} />
       <Route path="/Referral" element={<LayoutWrapper currentPageName="Referral"><Referral /></LayoutWrapper>} />
+      <Route path="/CommunityStacks" element={<LayoutWrapper currentPageName="CommunityStacks"><CommunityStacks /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

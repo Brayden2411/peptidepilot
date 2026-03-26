@@ -16,7 +16,8 @@ import {
   Crown,
   Settings,
   ShoppingBag,
-  Gift
+  Gift,
+  Users
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ const navItems = [
   { name: 'Analytics', icon: BarChart3, page: 'Analytics', pro: true },
   { name: 'Premium', icon: Crown, page: 'Premium', pro: true },
   { name: 'Shop', icon: ShoppingBag, page: 'Shop' },
+  { name: 'Community Stacks', icon: Users, page: 'CommunityStacks' },
   { name: 'Refer & Earn', icon: Gift, page: 'Referral' },
   { name: 'Settings', icon: Settings, page: 'Settings' },
 ];

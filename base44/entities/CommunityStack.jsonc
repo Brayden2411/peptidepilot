@@ -1,0 +1,96 @@
+{
+  "name": "CommunityStack",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Stack name"
+    },
+    "goal": {
+      "type": "string",
+      "enum": [
+        "Recovery",
+        "Performance",
+        "Fat Loss",
+        "Sleep",
+        "Cognitive",
+        "Anti-Aging",
+        "Hormonal",
+        "General Wellness"
+      ],
+      "description": "Primary goal of the stack"
+    },
+    "experience_level": {
+      "type": "string",
+      "enum": [
+        "Beginner",
+        "Intermediate",
+        "Advanced"
+      ],
+      "default": "Beginner"
+    },
+    "peptides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of peptides in this stack"
+    },
+    "dosages": {
+      "type": "string",
+      "description": "Dosage protocol text"
+    },
+    "cycle_length": {
+      "type": "string",
+      "description": "e.g. 8 weeks"
+    },
+    "frequency": {
+      "type": "string",
+      "description": "e.g. Daily, EOD"
+    },
+    "description": {
+      "type": "string",
+      "description": "About this stack"
+    },
+    "results": {
+      "type": "string",
+      "description": "Results reported by the author"
+    },
+    "author_display": {
+      "type": "string",
+      "default": "Anonymous"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "likes": {
+      "type": "number",
+      "default": 0
+    },
+    "clone_count": {
+      "type": "number",
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Approved",
+        "Rejected"
+      ],
+      "default": "Pending"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "title",
+    "peptides",
+    "goal"
+  ]
+}
