@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
@@ -20,6 +20,7 @@ import BlendSection from '@/components/blend/BlendSection';
 
 export default function LogPeptide() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   useAppSync();
   const [showSuccess, setShowSuccess] = useState(false);
   const [cycleSuggestion, setCycleSuggestion] = useState(null); // { peptide_name, dosage, unit, time }
@@ -57,21 +58,39 @@ export default function LogPeptide() {
 
   const mutation = useMutation({
     mutationFn: async (data) => {
-      // Check if this peptide already has an active cycle
       const hasActiveCycle = activeCycles.some(
         c => (c.status === 'active' || c.status === 'paused') &&
              c.peptide_name?.toLowerCase() === data.peptide_name?.toLowerCase()
       );
-
-      // Check prior logs for this peptide (before creating new log)
       const priorLogs = recentLogs.filter(
         l => l.peptide_name?.toLowerCase() === data.peptide_name?.toLowerCase() && !l.cycle_id
       );
       const isFirstEverLog = priorLogs.length === 0;
-
       await logDoseUnified({ ...data, source: 'manual', activeCycles, userGoals });
-
       return { data, hasActiveCycle, isFirstEverLog };
+    },
+    onMutate: async (data) => {
+      // Optimistic: immediately prepend the new log to the recent list
+      await queryClient.cancelQueries({ queryKey: ['peptideLogs', 'recent'] });
+      const previous = queryClient.getQueryData(['peptideLogs', 'recent']);
+      const optimisticLog = {
+        id: `optimistic-${Date.now()}`,
+        peptide_name: data.peptide_name,
+        dosage: data.dosage,
+        unit: data.unit,
+        date: data.date,
+        time: data.time,
+        injection_site: data.injection_site,
+        notes: data.notes,
+        status: 'logged',
+      };
+      queryClient.setQueryData(['peptideLogs', 'recent'], old => [optimisticLog, ...(old || [])]);
+      return { previous };
+    },
+    onError: (_err, _data, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['peptideLogs', 'recent'], context.previous);
+      }
     },
     onSuccess: ({ data, hasActiveCycle, isFirstEverLog }) => {
       // Show cycle suggestion if: no active cycle AND (first log OR logged before without active cycle)

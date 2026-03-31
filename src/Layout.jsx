@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import RouteTransition from '@/components/core/RouteTransition';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
@@ -51,12 +52,31 @@ export default function Layout({ children }) {
   const [user, setUser] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
   }, []);
 
   const currentPath = location.pathname;
+
+  // Persist last visited sub-route per bottom tab
+  useEffect(() => {
+    const tab = bottomTabs.find(t => {
+      const p = createPageUrl(t.page);
+      return currentPath === p || (t.page === 'Home' && currentPath === '/');
+    });
+    if (tab) {
+      sessionStorage.setItem(`tab_last_${tab.page}`, currentPath);
+    }
+  }, [currentPath]);
+
+  const handleTabClick = useCallback((tab, e) => {
+    e.preventDefault();
+    const saved = sessionStorage.getItem(`tab_last_${tab.page}`);
+    const dest = saved || createPageUrl(tab.page);
+    navigate(dest);
+  }, [navigate]);
 
   return (
     <div className="min-h-screen bg-slate-950">
@@ -249,25 +269,29 @@ export default function Layout({ children }) {
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900 border-t border-slate-800 flex"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {bottomTabs.map(tab => {
-          const isActive = currentPath === createPageUrl(tab.page) || (tab.page === 'Home' && currentPath === '/');
+          const tabPath = createPageUrl(tab.page);
+          const isActive = currentPath === tabPath || (tab.page === 'Home' && currentPath === '/');
           return (
-            <Link
+            <a
               key={tab.page}
-              to={createPageUrl(tab.page)}
+              href={tabPath}
+              onClick={(e) => handleTabClick(tab, e)}
               className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 min-h-[56px] transition-colors ${
                 isActive ? 'text-violet-400' : 'text-slate-500'
               }`}
             >
               <tab.icon className="w-5 h-5" />
               <span className="text-[10px] font-medium">{tab.name}</span>
-            </Link>
+            </a>
           );
         })}
       </nav>
 
       {/* Main Content */}
-      <main className="lg:pl-72 pt-16 lg:pt-0 pb-20 lg:pb-0">
-        {children}
+      <main className="lg:pl-72 pt-16 lg:pt-0 pb-20 lg:pb-0 overflow-hidden">
+        <RouteTransition>
+          {children}
+        </RouteTransition>
       </main>
     </div>
   );

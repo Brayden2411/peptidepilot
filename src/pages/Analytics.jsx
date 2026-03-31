@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import PullToRefresh from '@/components/core/PullToRefresh';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ArrowLeft, Crown, Lock, Download, ChevronRight } from 'lucide-react';
@@ -94,7 +95,16 @@ function MonthCard({ monthKey, peptideLogs, wellnessLogs, prevWellnessLogs, onCl
 export default function Analytics() {
   const { isPremium, isLoading: subLoading } = useSubscription();
   const [selectedMonth, setSelectedMonth] = useState(null);
+  const queryClient = useQueryClient();
   useAppSync();
+
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['wellnessLogs', 'all'] }),
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs', 'all'] }),
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] }),
+    ]);
+  }, [queryClient]);
 
   const { data: wellnessLogs } = useQuery({
     queryKey: ['wellnessLogs', 'all'],
@@ -173,6 +183,7 @@ export default function Analytics() {
   }
 
   return (
+    <PullToRefresh onRefresh={handleRefresh}>
     <div className="min-h-screen bg-slate-950">
       <div className="max-w-4xl mx-auto px-4 py-8">
         <Link to={createPageUrl('Home')} className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-300 mb-6">
@@ -215,5 +226,6 @@ export default function Analytics() {
         )}
       </div>
     </div>
+    </PullToRefresh>
   );
 }

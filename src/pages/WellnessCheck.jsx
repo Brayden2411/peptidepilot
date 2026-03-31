@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { format as dateFnsFormat } from 'date-fns';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
 import {
@@ -110,6 +111,21 @@ export default function WellnessCheck() {
         return base44.entities.WellnessLog.update(todayLog.id, payload);
       }
       return base44.entities.WellnessLog.create(payload);
+    },
+    onMutate: async (data) => {
+      await queryClient.cancelQueries({ queryKey: ['wellnessLogs'] });
+      const previous = queryClient.getQueryData(['wellnessLogs']);
+      const optimistic = { id: todayLog?.id || `optimistic-${Date.now()}`, ...data, date: today };
+      queryClient.setQueryData(['wellnessLogs'], old => {
+        const filtered = (old || []).filter(l => l.date?.substring(0, 10) !== today);
+        return [optimistic, ...filtered];
+      });
+      return { previous };
+    },
+    onError: (_err, _data, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['wellnessLogs'], context.previous);
+      }
     },
     onSuccess: () => {
       EventBus.emit(EventBus.events.LOG_WELLNESS);

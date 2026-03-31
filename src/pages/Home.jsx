@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import PullToRefresh from '@/components/core/PullToRefresh';
 import WelcomeHeader from '../components/dashboard/WelcomeHeader';
 import QuickActions from '../components/dashboard/QuickActions';
 import TodaysActionCard from '../components/dashboard/TodaysActionCard';
@@ -14,6 +15,7 @@ import { useAppSync } from '../components/core/useAppSync';
 export default function Home() {
   const [user, setUser] = useState(null);
   const { isPremium } = useSubscription();
+  const queryClient = useQueryClient();
   useAppSync(); // global real-time sync — updates any query on log/edit/delete events
 
   useEffect(() => {
@@ -41,7 +43,16 @@ export default function Home() {
     staleTime: 30_000,
   });
 
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] }),
+      queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] }),
+      queryClient.invalidateQueries({ queryKey: ['peptideCycles'] }),
+    ]);
+  }, [queryClient]);
+
   return (
+    <PullToRefresh onRefresh={handleRefresh}>
     <div className="min-h-screen bg-slate-950">
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
 
@@ -68,5 +79,6 @@ export default function Home() {
 
       </div>
     </div>
+    </PullToRefresh>
   );
 }
