@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
+import { Heart } from "lucide-react";
 
 const goalColors = {
   "Recovery":        "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
@@ -20,11 +21,34 @@ const levelColors = {
 
 const goals = ["All", "Recovery", "Performance", "Fat Loss", "Sleep", "Cognitive", "Anti-Aging", "Hormonal", "General Wellness"];
 
+// Persist liked stack IDs in localStorage
+function getLikedIds() {
+  try { return new Set(JSON.parse(localStorage.getItem("liked_stacks") || "[]")); }
+  catch { return new Set(); }
+}
+function saveLikedIds(set) {
+  localStorage.setItem("liked_stacks", JSON.stringify([...set]));
+}
+
 function Badge({ children, className = "" }) {
   return <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium border ${className}`}>{children}</span>;
 }
 
-function StackModal({ stack, onClose, onClone }) {
+function LikeButton({ stack, likedIds, onLike, size = "md" }) {
+  const liked = likedIds.has(stack.id);
+  const isLg = size === "lg";
+  return (
+    <button
+      onClick={e => { e.stopPropagation(); onLike(stack); }}
+      className={`flex items-center gap-1.5 transition ${liked ? "text-rose-400" : "text-gray-500 hover:text-rose-400"}`}
+    >
+      <Heart className={`${isLg ? "w-5 h-5" : "w-3.5 h-3.5"} ${liked ? "fill-rose-400" : ""} transition`} />
+      <span className={isLg ? "text-sm font-semibold" : "text-xs"}>{stack.likes || 0}</span>
+    </button>
+  );
+}
+
+function StackModal({ stack, onClose, onClone, likedIds, onLike }) {
   const [cloned, setCloned] = useState(false);
   const [cloning, setCloning] = useState(false);
 
@@ -94,16 +118,13 @@ function StackModal({ stack, onClose, onClone }) {
             </div>
           )}
 
-          <div className="flex gap-4 mb-5">
-            <div className="text-center">
-              <p className="text-white font-bold text-lg">{stack.likes || 0}</p>
-              <p className="text-gray-500 text-xs">Likes</p>
-            </div>
+          <div className="flex items-center gap-6 mb-5">
+            <LikeButton stack={stack} likedIds={likedIds} onLike={onLike} size="lg" />
             <div className="text-center">
               <p className="text-white font-bold text-lg">{stack.clone_count || 0}</p>
               <p className="text-gray-500 text-xs">Clones</p>
             </div>
-            <div className="text-center">
+            <div>
               <p className="text-gray-400 text-sm font-medium">by {stack.author_display || "Anonymous"}</p>
               <p className="text-gray-600 text-xs">Author</p>
             </div>
@@ -255,7 +276,8 @@ function SubmitModal({ onClose, onSubmit }) {
   );
 }
 
-function StackCard({ stack, onClick }) {
+function StackCard({ stack, onClick, likedIds, onLike }) {
+  const liked = likedIds.has(stack.id);
   return (
     <div onClick={onClick} className="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-2xl p-4 cursor-pointer transition group">
       <div className="flex items-start justify-between mb-2">
@@ -269,9 +291,9 @@ function StackCard({ stack, onClick }) {
             <span className={`text-xs font-medium ${levelColors[stack.experience_level]}`}>{stack.experience_level}</span>
           </div>
         </div>
-        <div className="text-right ml-2 flex-shrink-0">
-          <p className="text-gray-500 text-xs">❤️ {stack.likes || 0}</p>
-          <p className="text-gray-600 text-xs mt-0.5">🔁 {stack.clone_count || 0}</p>
+        <div className="ml-2 flex-shrink-0 flex flex-col items-end gap-1">
+          <LikeButton stack={stack} likedIds={likedIds} onLike={onLike} />
+          <p className="text-gray-600 text-xs">🔁 {stack.clone_count || 0}</p>
         </div>
       </div>
 
@@ -301,12 +323,32 @@ export default function CommunityStacks() {
   const [goalFilter, setGoalFilter] = useState("All");
   const [levelFilter, setLevelFilter] = useState("All");
   const [search, setSearch]         = useState("");
+  const [likedIds, setLikedIds]     = useState(() => getLikedIds());
 
   useEffect(() => {
     base44.entities.CommunityStack.filter({ status: "Approved" })
       .then(data => { setStacks(data); setLoading(false); })
       .catch(() => setLoading(false));
   }, []);
+
+  const handleLike = useCallback(async (stack) => {
+    const alreadyLiked = likedIds.has(stack.id);
+    const newCount = alreadyLiked
+      ? Math.max(0, (stack.likes || 0) - 1)
+      : (stack.likes || 0) + 1;
+
+    // Optimistic update
+    const newLikedIds = new Set(likedIds);
+    if (alreadyLiked) newLikedIds.delete(stack.id);
+    else newLikedIds.add(stack.id);
+    setLikedIds(newLikedIds);
+    saveLikedIds(newLikedIds);
+
+    setStacks(prev => prev.map(s => s.id === stack.id ? { ...s, likes: newCount } : s));
+    if (selected?.id === stack.id) setSelected(s => ({ ...s, likes: newCount }));
+
+    await base44.entities.CommunityStack.update(stack.id, { likes: newCount });
+  }, [likedIds, selected]);
 
   const handleClone = async (stack) => {
     await base44.entities.Blend.create({
@@ -316,7 +358,9 @@ export default function CommunityStacks() {
       use_count: 0,
       notes: `Cloned from Community: ${stack.description || ""}`.trim(),
     });
-    await base44.entities.CommunityStack.update(stack.id, { clone_count: (stack.clone_count || 0) + 1 });
+    const newCount = (stack.clone_count || 0) + 1;
+    await base44.entities.CommunityStack.update(stack.id, { clone_count: newCount });
+    setStacks(prev => prev.map(s => s.id === stack.id ? { ...s, clone_count: newCount } : s));
   };
 
   const handleSubmit = async (data) => {
@@ -344,6 +388,7 @@ export default function CommunityStacks() {
             <div className="flex items-center gap-2">
               <span className="text-xl">🧬</span>
               <h1 className="text-lg font-bold">Community Stacks</h1>
+              {!loading && <span className="text-gray-600 text-xs">{stacks.length} stacks</span>}
             </div>
             <button onClick={() => setShowSubmit(true)}
               className="bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-bold px-4 py-2 rounded-xl text-sm transition">
@@ -384,11 +429,11 @@ export default function CommunityStacks() {
             {featured.length > 0 && (
               <>
                 <p className="text-xs text-amber-400 font-semibold uppercase tracking-wider">⭐ Featured</p>
-                {featured.map(s => <StackCard key={s.id} stack={s} onClick={() => setSelected(s)} />)}
+                {featured.map(s => <StackCard key={s.id} stack={s} onClick={() => setSelected(s)} likedIds={likedIds} onLike={handleLike} />)}
                 {rest.length > 0 && <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider pt-2">All Stacks</p>}
               </>
             )}
-            {rest.map(s => <StackCard key={s.id} stack={s} onClick={() => setSelected(s)} />)}
+            {rest.map(s => <StackCard key={s.id} stack={s} onClick={() => setSelected(s)} likedIds={likedIds} onLike={handleLike} />)}
             {filtered.length === 0 && (
               <div className="text-center py-16 text-gray-600">
                 <p className="text-4xl mb-3">🔍</p>
@@ -405,7 +450,7 @@ export default function CommunityStacks() {
         </div>
       </div>
 
-      {selected && <StackModal stack={selected} onClose={() => setSelected(null)} onClone={handleClone} />}
+      {selected && <StackModal stack={selected} onClose={() => setSelected(null)} onClone={handleClone} likedIds={likedIds} onLike={handleLike} />}
       {showSubmit && <SubmitModal onClose={() => setShowSubmit(false)} onSubmit={handleSubmit} />}
     </div>
   );
