@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
   ArrowLeft, Bell, Crown, LogOut, ChevronRight, 
-  Shield, Download, ExternalLink, Receipt, Bug, RefreshCw, RotateCcw, BellRing
+  Shield, Download, ExternalLink, Receipt, Bug, RefreshCw, RotateCcw, BellRing, Trash2
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -73,6 +73,22 @@ export default function Settings() {
   };
 
   const [exportLoading, setExportLoading] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    setDeleteLoading(true);
+    try {
+      const u = await base44.auth.me();
+      await base44.entities.User.delete(u.id);
+      base44.auth.logout();
+    } catch (e) {
+      alert('Failed to delete account. Please contact support.');
+    } finally {
+      setDeleteLoading(false);
+      setShowDeleteConfirm(false);
+    }
+  };
 
   const handleExportData = async () => {
     setExportLoading(true);
@@ -437,6 +453,39 @@ export default function Settings() {
               </div>
               <span className="text-sm font-medium text-red-500">Sign Out</span>
             </button>
+
+            {/* Delete Account */}
+            {!showDeleteConfirm ? (
+              <button
+                onClick={() => setShowDeleteConfirm(true)}
+                className="w-full flex items-center gap-3 px-5 py-4 bg-slate-900 rounded-2xl border border-red-900/40 text-left hover:bg-red-500/10 transition-colors"
+              >
+                <div className="p-2 bg-red-500/10 rounded-lg">
+                  <Trash2 className="w-4 h-4 text-red-500" />
+                </div>
+                <span className="text-sm font-medium text-red-500">Delete Account</span>
+              </button>
+            ) : (
+              <div className="bg-red-950/40 border border-red-800/60 rounded-2xl px-5 py-4 space-y-3">
+                <p className="text-sm font-semibold text-red-400">Are you sure you want to delete your account?</p>
+                <p className="text-xs text-red-300/70">This is permanent and cannot be undone. All your data will be removed.</p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setShowDeleteConfirm(false)}
+                    className="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-medium hover:bg-slate-700 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleDeleteAccount}
+                    disabled={deleteLoading}
+                    className="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors disabled:opacity-50"
+                  >
+                    {deleteLoading ? 'Deleting...' : 'Yes, Delete'}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
         </div>

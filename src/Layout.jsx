@@ -17,7 +17,8 @@ import {
   Settings,
   ShoppingBag,
   Gift,
-  Users
+  Users,
+  ArrowLeft
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -37,6 +38,13 @@ const navItems = [
   { name: 'Community Stacks', icon: Users, page: 'CommunityStacks' },
   { name: 'Refer & Earn', icon: Gift, page: 'Referral' },
   { name: 'Settings', icon: Settings, page: 'Settings' },
+];
+
+const bottomTabs = [
+  { name: 'Home', icon: Home, page: 'Home' },
+  { name: 'Schedule', icon: Calendar, page: 'Schedule' },
+  { name: 'Library', icon: Book, page: 'PeptideLibrary' },
+  { name: 'Wellness', icon: Activity, page: 'WellnessCheck' },
 ];
 
 export default function Layout({ children }) {
@@ -130,12 +138,19 @@ export default function Layout({ children }) {
       </aside>
 
       {/* Mobile Header */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-slate-900 border-b border-slate-800">
+      <header className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-slate-900 border-b border-slate-800"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="flex items-center justify-between px-4 h-16">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
-              <Pill className="w-4 h-4 text-white" />
-            </div>
+            {currentPath !== '/' && currentPath !== createPageUrl('Home') ? (
+              <button onClick={() => window.history.back()} className="p-2 -ml-2 text-slate-400 hover:text-white">
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+            ) : (
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+                <Pill className="w-4 h-4 text-white" />
+              </div>
+            )}
             <span className="font-semibold text-white">PeptideTrack</span>
           </div>
           <button
@@ -230,8 +245,28 @@ export default function Layout({ children }) {
         )}
       </div>
 
+      {/* Bottom Tab Bar — mobile only */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900 border-t border-slate-800 flex"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        {bottomTabs.map(tab => {
+          const isActive = currentPath === createPageUrl(tab.page) || (tab.page === 'Home' && currentPath === '/');
+          return (
+            <Link
+              key={tab.page}
+              to={createPageUrl(tab.page)}
+              className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 min-h-[56px] transition-colors ${
+                isActive ? 'text-violet-400' : 'text-slate-500'
+              }`}
+            >
+              <tab.icon className="w-5 h-5" />
+              <span className="text-[10px] font-medium">{tab.name}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
       {/* Main Content */}
-      <main className="lg:pl-72 pt-16 lg:pt-0">
+      <main className="lg:pl-72 pt-16 lg:pt-0 pb-20 lg:pb-0">
         {children}
       </main>
     </div>
