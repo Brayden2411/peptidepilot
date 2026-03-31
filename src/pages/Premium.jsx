@@ -91,12 +91,42 @@ export default function Premium() {
   const [selectedInterval, setSelectedInterval] = React.useState('yearly');
 
   // Pick up referral code from URL (?ref=CODE) or sessionStorage
-  const refCode = React.useMemo(() => {
+  const initialCode = React.useMemo(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const fromUrl = urlParams.get('ref');
     if (fromUrl) { sessionStorage.setItem('referral_code', fromUrl); return fromUrl; }
     return sessionStorage.getItem('referral_code') || '';
   }, []);
+
+  const [refCode, setRefCode] = React.useState(initialCode);
+  const [refInput, setRefInput] = React.useState(initialCode);
+  const [refStatus, setRefStatus] = React.useState(initialCode ? 'valid' : null); // null | 'valid' | 'invalid' | 'used' | 'checking'
+
+  const validateCode = async () => {
+    const code = refInput.trim().toUpperCase();
+    if (!code) return;
+    setRefStatus('checking');
+    const records = await base44.entities.Referral.filter({ referral_code: code });
+    // Find the "own code" record (no referred_email = it's the referrer's own code record)
+    const ownerRecord = records.find(r => !r.referred_email);
+    if (!ownerRecord) {
+      setRefStatus('invalid');
+      setRefCode('');
+      sessionStorage.removeItem('referral_code');
+      return;
+    }
+    // Check if already used by the current user
+    const me = await base44.auth.me().catch(() => null);
+    if (me) {
+      const alreadyUsed = records.find(r => r.referred_email === me.email);
+      if (alreadyUsed) { setRefStatus('used'); setRefCode(''); sessionStorage.removeItem('referral_code'); return; }
+      // Can't use your own code
+      if (ownerRecord.referrer_email === me.email) { setRefStatus('invalid'); setRefCode(''); return; }
+    }
+    setRefCode(code);
+    sessionStorage.setItem('referral_code', code);
+    setRefStatus('valid');
+  };
 
   const subscribeMutation = useMutation({
     mutationFn: async (interval) => {
@@ -198,9 +228,9 @@ export default function Premium() {
           <p className="text-slate-400 text-lg max-w-2xl mx-auto mb-8">
             Upgrade to Pro and access intelligent insights, personalized cycles, and advanced analytics designed to elevate your wellness.
           </p>
-          {refCode && (
+          {refStatus === 'valid' && (
             <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
-              🎁 Referral applied — you'll get your first month free when you subscribe!
+              🎁 Referral code applied — you'll get your first month free!
             </div>
           )}
           <UpgradeButton
@@ -275,6 +305,37 @@ export default function Premium() {
           <p className="text-slate-400 max-w-2xl mx-auto">
             Pro gives you the tools to optimize your performance, recovery, mood, and long-term wellness with intelligent guidance.
           </p>
+        </div>
+
+        {/* Referral Code Entry */}
+        <div className="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <h3 className="text-slate-200 font-semibold mb-1">Have a referral code?</h3>
+          <p className="text-slate-500 text-xs mb-3">Enter it below to get your first month free.</p>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={refInput}
+              onChange={e => { setRefInput(e.target.value.toUpperCase()); setRefStatus(null); }}
+              placeholder="e.g. PP-JOHN-XY12"
+              className="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white placeholder-slate-500 text-sm font-mono focus:outline-none focus:border-teal-500 transition uppercase"
+            />
+            <button
+              onClick={validateCode}
+              disabled={refStatus === 'checking' || !refInput.trim()}
+              className="px-5 py-2.5 bg-teal-500 hover:bg-teal-400 disabled:opacity-40 text-slate-950 font-bold rounded-xl text-sm transition"
+            >
+              {refStatus === 'checking' ? '...' : 'Apply'}
+            </button>
+          </div>
+          {refStatus === 'valid' && (
+            <p className="mt-2 text-emerald-400 text-sm font-medium flex items-center gap-1.5">✅ Code applied! You'll receive 1 free month when you subscribe.</p>
+          )}
+          {refStatus === 'invalid' && (
+            <p className="mt-2 text-red-400 text-sm flex items-center gap-1.5">❌ Invalid code. Please check and try again.</p>
+          )}
+          {refStatus === 'used' && (
+            <p className="mt-2 text-amber-400 text-sm flex items-center gap-1.5">⚠️ This code has already been used by your account.</p>
+          )}
         </div>
 
         {/* Pricing */}
