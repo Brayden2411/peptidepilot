@@ -144,26 +144,34 @@ export default function BlendSection({ date, time, activeCycles, userGoals, onLo
   const queryClient = useQueryClient();
   const [showCreate, setShowCreate] = useState(false);
   const [justLogged, setJustLogged] = useState(null);
-  const [seeded, setSeeded] = useState(false);
+  const [user, setUser] = useState(null);
 
-  // Seed presets once
   useEffect(() => {
-    if (!seeded) {
-      setSeeded(true);
-      seedPresetsIfNeeded();
-    }
+    base44.auth.me().then(u => {
+      setUser(u);
+      // Seed presets for this user only
+      base44.entities.Blend.filter({ is_preset: true, created_by: u.email }).then(existing => {
+        const existingNames = new Set(existing.map(b => b.name));
+        for (const preset of PRESET_BLENDS) {
+          if (!existingNames.has(preset.name)) {
+            base44.entities.Blend.create({ ...preset, use_count: 0 });
+          }
+        }
+      });
+    }).catch(() => {});
   }, []);
 
   const { data: blends = [] } = useQuery({
-    queryKey: ['blends'],
-    queryFn: () => base44.entities.Blend.list('-created_date', 50),
+    queryKey: ['blends', user?.email],
+    queryFn: () => user ? base44.entities.Blend.filter({ created_by: user.email }, '-created_date', 50) : [],
+    enabled: !!user,
     staleTime: 30_000,
   });
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Blend.create({ ...data, is_preset: false, use_count: 0 }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['blends'] });
+      queryClient.invalidateQueries({ queryKey: ['blends', user?.email] });
       setShowCreate(false);
     },
   });
