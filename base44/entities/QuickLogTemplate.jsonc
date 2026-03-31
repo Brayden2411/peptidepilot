@@ -1,0 +1,56 @@
+{
+  "name": "QuickLogTemplate",
+  "type": "object",
+  "properties": {
+    "peptide_name": {
+      "type": "string",
+      "description": "Name of the peptide"
+    },
+    "peptide_id": {
+      "type": "string",
+      "description": "Optional ID from Peptide library"
+    },
+    "dosage": {
+      "type": "number",
+      "description": "Dosage amount"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "mcg",
+        "mg",
+        "IU"
+      ],
+      "default": "mcg"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional notes for this template"
+    },
+    "cycle_association": {
+      "type": "string",
+      "description": "Optional cycle or reminder this is associated with"
+    },
+    "use_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of times this template has been used"
+    }
+  },
+  "required": [
+    "peptide_name",
+    "dosage"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -23,15 +23,21 @@ export default function CycleCalendar() {
   const queryClient = useQueryClient();
   const { isPremium } = useSubscription();
   useAppSync();
+  const [user, setUser] = React.useState(null);
 
   const [view, setView] = useState('month'); // 'month' | 'week' | 'list'
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  React.useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => {});
+  }, []);
+
   const { data: peptideLogs } = useQuery({
-    queryKey: ['peptideLogs'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 2000),
+    queryKey: ['peptideLogs', user?.email],
+    queryFn: () => user ? base44.entities.PeptideLog.filter({ created_by: user.email }, '-date', 2000) : [],
+    enabled: !!user,
     initialData: [],
     staleTime: 0,
     refetchOnMount: true,
@@ -39,8 +45,9 @@ export default function CycleCalendar() {
   });
 
   const { data: reminders } = useQuery({
-    queryKey: ['reminders'],
-    queryFn: () => base44.entities.Reminder.list(),
+    queryKey: ['reminders', user?.email],
+    queryFn: () => user ? base44.entities.Reminder.filter({ created_by: user.email }) : [],
+    enabled: !!user,
     initialData: [],
     staleTime: 0,
     refetchOnMount: true,
@@ -48,8 +55,9 @@ export default function CycleCalendar() {
   });
 
   const { data: cycles } = useQuery({
-    queryKey: ['peptideCycles'],
-    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 100),
+    queryKey: ['peptideCycles', user?.email],
+    queryFn: () => user ? base44.entities.PeptideCycle.filter({ created_by: user.email }, '-start_date', 100) : [],
+    enabled: !!user,
     initialData: [],
     staleTime: 0,
     refetchOnMount: true,

@@ -1,0 +1,136 @@
+{
+  "name": "UserGoal",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Custom title for this goal"
+    },
+    "goal_type": {
+      "type": "string",
+      "enum": [
+        "sleep",
+        "recovery",
+        "energy",
+        "mood",
+        "focus",
+        "performance",
+        "body_composition",
+        "weight",
+        "consistency",
+        "cycle_completion",
+        "education"
+      ],
+      "description": "Type of goal"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "Recovery",
+        "Performance",
+        "Sleep",
+        "Mood",
+        "Weight",
+        "Consistency",
+        "Cycle Completion",
+        "Education"
+      ],
+      "description": "Display category"
+    },
+    "target_value": {
+      "type": "number",
+      "description": "Target value to achieve (days, doses, sessions, etc.)"
+    },
+    "current_value": {
+      "type": "number",
+      "description": "Current progress value"
+    },
+    "unit_label": {
+      "type": "string",
+      "description": "Label for the unit (e.g. days, doses, sessions)"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "default": "medium"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "achieved",
+        "paused"
+      ],
+      "default": "active"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "linked_peptide": {
+      "type": "string",
+      "description": "Peptide name this goal auto-tracks from logs"
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "description": "Milestone checkpoints"
+    },
+    "streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Current daily streak"
+    },
+    "longest_streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Longest streak achieved"
+    },
+    "missed_days": {
+      "type": "number",
+      "default": 0
+    },
+    "last_logged_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Last date a log was counted toward this goal"
+    },
+    "achieved_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the goal was completed"
+    }
+  },
+  "required": [
+    "goal_type",
+    "target_value"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

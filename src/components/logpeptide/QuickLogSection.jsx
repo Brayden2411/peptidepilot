@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Zap, Plus, Lock, Crown, Pencil, Trash2, Check } from 'lucide-react';
@@ -23,12 +23,17 @@ export default function QuickLogSection({ isPremium }) {
   const [editing, setEditing] = useState(null); // null = add new, object = edit
   const [form, setForm] = useState(emptyTemplate);
   const [loggedId, setLoggedId] = useState(null); // id of last tapped card (for brief success state)
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => {});
+  }, []);
 
   const { data: templates } = useQuery({
-    queryKey: ['quickLogTemplates'],
-    queryFn: () => base44.entities.QuickLogTemplate.list('-created_date', 20),
+    queryKey: ['quickLogTemplates', user?.email],
+    queryFn: () => user ? base44.entities.QuickLogTemplate.filter({ created_by: user.email }, '-created_date', 20) : [],
     initialData: [],
-    enabled: isPremium
+    enabled: isPremium && !!user
   });
 
   const saveMutation = useMutation({
@@ -36,7 +41,7 @@ export default function QuickLogSection({ isPremium }) {
       ? base44.entities.QuickLogTemplate.update(editing.id, data)
       : base44.entities.QuickLogTemplate.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['quickLogTemplates'] });
+      queryClient.invalidateQueries({ queryKey: ['quickLogTemplates', user?.email] });
       setModalOpen(false);
       setEditing(null);
       setForm(emptyTemplate);
@@ -45,7 +50,7 @@ export default function QuickLogSection({ isPremium }) {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.QuickLogTemplate.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['quickLogTemplates'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['quickLogTemplates', user?.email] })
   });
 
   const logMutation = useMutation({

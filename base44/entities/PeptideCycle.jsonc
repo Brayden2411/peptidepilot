@@ -1,0 +1,120 @@
+{
+  "name": "PeptideCycle",
+  "type": "object",
+  "properties": {
+    "cycle_name": {
+      "type": "string",
+      "description": "Custom name for this cycle (e.g. 'Summer Recovery Cycle')"
+    },
+    "peptide_name": {
+      "type": "string",
+      "description": "Name of the peptide (or blend name if blend_id is set)"
+    },
+    "blend_id": {
+      "type": "string",
+      "description": "If set, this cycle is for a blend. References Blend entity ID."
+    },
+    "blend_peptides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Snapshot of peptide names in the blend at time of creation (for display/logging)"
+    },
+    "cycle_length_weeks": {
+      "type": "number",
+      "description": "Cycle length in weeks"
+    },
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly",
+        "every_other_day",
+        "custom"
+      ],
+      "description": "Dosing frequency"
+    },
+    "custom_every_days": {
+      "type": "number",
+      "description": "For custom frequency: dose every X days"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Cycle start date"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Auto-calculated end date"
+    },
+    "dosage": {
+      "type": "number",
+      "description": "Dosage amount (not used for blends)"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "mcg",
+        "mg",
+        "IU"
+      ],
+      "default": "mcg"
+    },
+    "time": {
+      "type": "string",
+      "description": "Preferred dose time HH:MM"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "completed",
+        "paused",
+        "ended"
+      ],
+      "default": "active"
+    },
+    "notifications_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether reminders are generated for this cycle's doses"
+    },
+    "total_doses_logged": {
+      "type": "number",
+      "default": 0
+    },
+    "paused_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the cycle was paused"
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the cycle was ended early"
+    }
+  },
+  "required": [
+    "peptide_name",
+    "start_date",
+    "cycle_length_weeks",
+    "frequency"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

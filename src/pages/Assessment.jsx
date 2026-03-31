@@ -39,15 +39,23 @@ export default function Assessment() {
   const [insights, setInsights] = useState(null);
   const { isPremium, isLoading: subLoading } = useSubscription();
 
+  const [user, setUser] = React.useState(null);
+
+  React.useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => {});
+  }, []);
+
   const { data: wellnessLogs } = useQuery({
-    queryKey: ['wellnessLogs'],
-    queryFn: () => base44.entities.WellnessLog.list('-date', 7),
+    queryKey: ['wellnessLogs', user?.email],
+    queryFn: () => user ? base44.entities.WellnessLog.filter({ created_by: user.email }, '-date', 7) : [],
+    enabled: !!user,
     initialData: []
   });
 
   const { data: peptideLogs } = useQuery({
-    queryKey: ['peptideLogs'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 30),
+    queryKey: ['peptideLogs', user?.email],
+    queryFn: () => user ? base44.entities.PeptideLog.filter({ created_by: user.email }, '-date', 30) : [],
+    enabled: !!user,
     initialData: []
   });
 

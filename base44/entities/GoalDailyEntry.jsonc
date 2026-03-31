@@ -1,0 +1,62 @@
+{
+  "name": "GoalDailyEntry",
+  "type": "object",
+  "properties": {
+    "goal_id": {
+      "type": "string",
+      "description": "ID of the associated UserGoal"
+    },
+    "goal_name": {
+      "type": "string",
+      "description": "Name/title of the goal (for display)"
+    },
+    "goal_type": {
+      "type": "string",
+      "description": "Type of goal (recovery, sleep, etc.)"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of this entry YYYY-MM-DD"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "logged",
+        "missed"
+      ],
+      "default": "pending",
+      "description": "Entry status"
+    },
+    "logged_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO timestamp when logged"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "goal"
+      ],
+      "default": "goal"
+    }
+  },
+  "required": [
+    "goal_id",
+    "date",
+    "status"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

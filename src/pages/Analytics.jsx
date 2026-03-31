@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import PullToRefresh from '@/components/core/PullToRefresh';
@@ -95,32 +95,40 @@ function MonthCard({ monthKey, peptideLogs, wellnessLogs, prevWellnessLogs, onCl
 export default function Analytics() {
   const { isPremium, isLoading: subLoading } = useSubscription();
   const [selectedMonth, setSelectedMonth] = useState(null);
+  const [user, setUser] = useState(null);
   const queryClient = useQueryClient();
   useAppSync();
 
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => {});
+  }, []);
+
   const handleRefresh = useCallback(async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['wellnessLogs', 'all'] }),
-      queryClient.invalidateQueries({ queryKey: ['peptideLogs', 'all'] }),
+      queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] }),
+      queryClient.invalidateQueries({ queryKey: ['peptideLogs'] }),
       queryClient.invalidateQueries({ queryKey: ['peptideCycles'] }),
     ]);
   }, [queryClient]);
 
   const { data: wellnessLogs } = useQuery({
-    queryKey: ['wellnessLogs', 'all'],
-    queryFn: () => base44.entities.WellnessLog.list('-date', 200),
+    queryKey: ['wellnessLogs', user?.email],
+    queryFn: () => user ? base44.entities.WellnessLog.filter({ created_by: user.email }, '-date', 200) : [],
+    enabled: !!user,
     initialData: []
   });
 
   const { data: peptideLogs } = useQuery({
-    queryKey: ['peptideLogs', 'all'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 500),
+    queryKey: ['peptideLogs', user?.email],
+    queryFn: () => user ? base44.entities.PeptideLog.filter({ created_by: user.email }, '-date', 500) : [],
+    enabled: !!user,
     initialData: []
   });
 
   const { data: cycles } = useQuery({
-    queryKey: ['peptideCycles'],
-    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 50),
+    queryKey: ['peptideCycles', user?.email],
+    queryFn: () => user ? base44.entities.PeptideCycle.filter({ created_by: user.email }, '-start_date', 50) : [],
+    enabled: !!user,
     initialData: []
   });
 

@@ -1,0 +1,47 @@
+{
+  "name": "Blend",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Blend name (e.g. 'Recovery Stack')"
+    },
+    "peptides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of peptide names in this blend"
+    },
+    "is_preset": {
+      "type": "boolean",
+      "default": false,
+      "description": "True for system pre-built blends, false for user-created"
+    },
+    "use_count": {
+      "type": "number",
+      "default": 0,
+      "description": "How many times this blend has been logged"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional notes about this blend"
+    }
+  },
+  "required": [
+    "name",
+    "peptides"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

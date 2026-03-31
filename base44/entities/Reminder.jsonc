@@ -1,0 +1,62 @@
+{
+  "name": "Reminder",
+  "type": "object",
+  "properties": {
+    "peptide_name": {
+      "type": "string",
+      "description": "Display name of the peptide"
+    },
+    "peptide_id": {
+      "type": "string",
+      "description": "ID of the peptide from the Peptide entity (if from library)"
+    },
+    "time": {
+      "type": "string",
+      "description": "Reminder time in HH:MM format"
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Days of week (Mon, Tue, Wed, Thu, Fri, Sat, Sun). Empty = every day."
+    },
+    "dosage": {
+      "type": "number",
+      "description": "Dosage amount"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "mcg",
+        "mg",
+        "IU"
+      ],
+      "default": "mcg"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    },
+    "notification_tag": {
+      "type": "string",
+      "description": "Unique tag used to identify and cancel the browser notification"
+    }
+  },
+  "required": [
+    "peptide_name",
+    "time"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

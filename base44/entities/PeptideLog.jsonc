@@ -1,0 +1,81 @@
+{
+  "name": "PeptideLog",
+  "type": "object",
+  "properties": {
+    "peptide_name": {
+      "type": "string",
+      "description": "Name of peptide taken"
+    },
+    "dosage": {
+      "type": "number",
+      "description": "Dosage amount in mcg"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "mcg",
+        "mg",
+        "IU"
+      ],
+      "default": "mcg"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of administration"
+    },
+    "time": {
+      "type": "string",
+      "description": "Time of administration"
+    },
+    "injection_site": {
+      "type": "string",
+      "enum": [
+        "abdomen",
+        "thigh",
+        "deltoid",
+        "glute",
+        "subcutaneous",
+        "other"
+      ],
+      "description": "Administration site"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional notes"
+    },
+    "cycle_id": {
+      "type": "string",
+      "description": "ID of the associated PeptideCycle (if any)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "logged",
+        "missed",
+        "canceled",
+        "paused"
+      ],
+      "default": "scheduled",
+      "description": "Dose status"
+    }
+  },
+  "required": [
+    "peptide_name",
+    "dosage",
+    "date"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
