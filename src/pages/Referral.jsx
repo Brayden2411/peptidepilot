@@ -57,7 +57,7 @@ export default function Referral() {
         }
 
         setMyCode(own.referral_code);
-        setMyLink(`https://peptidepilot.org?ref=${own.referral_code}`);
+        setMyLink(`${window.location.origin}/Premium?ref=${own.referral_code}`);
 
         const sent = all.filter(r => r.referred_email);
         setSentReferrals(sent);

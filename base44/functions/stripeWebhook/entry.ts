@@ -116,6 +116,70 @@ Deno.serve(async (req) => {
         stripe_subscription_id: stripeSubscriptionId,
         features: ['ai_insights', 'analytics', 'education', 'priority_updates', 'integrations']
       });
+
+      // --- Referral reward logic ---
+      const referralCode = session.metadata?.referral_code;
+      if (referralCode && stripeSubscriptionId) {
+        console.log('Processing referral code:', referralCode, 'for new subscriber:', userEmail);
+        // Find the referrer's own-code record (no referred_email set)
+        const referrerRecords = await base44.asServiceRole.entities.Referral.filter({ referral_code: referralCode });
+        const referrerOwn = referrerRecords.find(r => !r.referred_email);
+
+        if (referrerOwn && referrerOwn.referrer_email !== userEmail) {
+          const referrerEmail = referrerOwn.referrer_email;
+          console.log('Referrer found:', referrerEmail);
+
+          // Check if this referred user already has a referral record to avoid double rewards
+          const existingRef = referrerRecords.find(r => r.referred_email === userEmail);
+          if (!existingRef || existingRef.status !== 'Rewarded') {
+            // Create or update the referred record
+            if (existingRef) {
+              await base44.asServiceRole.entities.Referral.update(existingRef.id, {
+                status: 'Rewarded',
+                reward_applied_referrer: true,
+                reward_applied_referred: true,
+                referred_signed_up_at: new Date().toISOString(),
+              });
+            } else {
+              await base44.asServiceRole.entities.Referral.create({
+                referrer_email: referrerEmail,
+                referrer_user_id: referrerOwn.referrer_user_id || '',
+                referred_email: userEmail,
+                referral_code: referralCode,
+                status: 'Rewarded',
+                reward_applied_referrer: true,
+                reward_applied_referred: true,
+                reward_type: '1 month free',
+                referred_signed_up_at: new Date().toISOString(),
+              });
+            }
+
+            // Extend referred user's current subscription by 1 month
+            const trialEnd = periodEndTs
+              ? periodEndTs + 30 * 24 * 60 * 60  // add 30 days to current period end
+              : Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+            await stripe.subscriptions.update(stripeSubscriptionId, { trial_end: trialEnd, proration_behavior: 'none' });
+            console.log('Extended referred user subscription by 1 month:', userEmail);
+
+            // Find and extend referrer's subscription by 1 month
+            const referrerSubs = await base44.asServiceRole.entities.Subscription.filter({ user_email: referrerEmail });
+            const referrerSub = referrerSubs.find(s => s.stripe_subscription_id);
+            if (referrerSub?.stripe_subscription_id) {
+              const refStripeSubId = referrerSub.stripe_subscription_id;
+              const refStripeSub = await stripe.subscriptions.retrieve(refStripeSubId);
+              const refNewEnd = refStripeSub.current_period_end + 30 * 24 * 60 * 60;
+              await stripe.subscriptions.update(refStripeSubId, { trial_end: refNewEnd, proration_behavior: 'none' });
+              console.log('Extended referrer subscription by 1 month:', referrerEmail);
+            } else {
+              console.log('Referrer has no active Stripe subscription to extend yet:', referrerEmail);
+            }
+          } else {
+            console.log('Referral already rewarded for:', userEmail);
+          }
+        } else {
+          console.log('Referral code not found or self-referral, skipping reward.');
+        }
+      }
     }
 
     if (event.type === 'customer.subscription.updated') {

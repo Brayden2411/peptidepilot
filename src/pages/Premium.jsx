@@ -90,6 +90,14 @@ export default function Premium() {
   const { subscription, isPremium, isLoading, stripe_period_end, planLabel } = useSubscription();
   const [selectedInterval, setSelectedInterval] = React.useState('yearly');
 
+  // Pick up referral code from URL (?ref=CODE) or sessionStorage
+  const refCode = React.useMemo(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const fromUrl = urlParams.get('ref');
+    if (fromUrl) { sessionStorage.setItem('referral_code', fromUrl); return fromUrl; }
+    return sessionStorage.getItem('referral_code') || '';
+  }, []);
+
   const subscribeMutation = useMutation({
     mutationFn: async (interval) => {
       const isInIframe = window.self !== window.top;
@@ -100,7 +108,8 @@ export default function Premium() {
       const response = await base44.functions.invoke('stripeCheckout', {
         success_url: `${window.location.origin}${createPageUrl('Premium')}?success=true&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${window.location.origin}${createPageUrl('Premium')}`,
-        interval: interval || selectedInterval
+        interval: interval || selectedInterval,
+        referral_code: refCode || ''
       });
       const url = response?.data?.url;
       if (!url) throw new Error('No checkout URL returned from Stripe');
@@ -189,6 +198,11 @@ export default function Premium() {
           <p className="text-slate-400 text-lg max-w-2xl mx-auto mb-8">
             Upgrade to Pro and access intelligent insights, personalized cycles, and advanced analytics designed to elevate your wellness.
           </p>
+          {refCode && (
+            <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
+              🎁 Referral applied — you'll get your first month free when you subscribe!
+            </div>
+          )}
           <UpgradeButton
             onClick={() => subscribeMutation.mutate('yearly')}
             disabled={subscribeMutation.isPending}

@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { success_url, cancel_url, interval } = await req.json();
+    const { success_url, cancel_url, interval, referral_code } = await req.json();
 
     const priceId = interval === 'yearly'
       ? Deno.env.get('STRIPE_PRICE_ID_YEARLY')
@@ -34,7 +34,8 @@ Deno.serve(async (req) => {
       metadata: {
         base44_app_id: Deno.env.get('BASE44_APP_ID'),
         user_id: user.id,
-        user_email: user.email
+        user_email: user.email,
+        referral_code: referral_code || ''
       }
     });
 
