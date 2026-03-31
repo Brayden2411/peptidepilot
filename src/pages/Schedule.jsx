@@ -96,8 +96,9 @@ export default function Schedule() {
   const [showCycleBuilder, setShowCycleBuilder] = useState(openBuilder);
 
   const { data: reminders } = useQuery({
-    queryKey: ['reminders'],
-    queryFn: () => base44.entities.Reminder.list(),
+    queryKey: ['reminders', user?.email],
+    queryFn: () => user ? base44.entities.Reminder.filter({ created_by: user.email }) : [],
+    enabled: !!user,
     initialData: [],
     staleTime: 0,
     refetchOnMount: true,
@@ -105,8 +106,9 @@ export default function Schedule() {
   });
 
   const { data: peptideLogs } = useQuery({
-    queryKey: ['peptideLogs'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 2000),
+    queryKey: ['peptideLogs', user?.email],
+    queryFn: () => user ? base44.entities.PeptideLog.filter({ created_by: user.email }, '-date', 2000) : [],
+    enabled: !!user,
     initialData: [],
     staleTime: 0,
     refetchOnMount: true,
@@ -114,8 +116,9 @@ export default function Schedule() {
   });
 
   const { data: cycles } = useQuery({
-    queryKey: ['peptideCycles'],
-    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 100),
+    queryKey: ['peptideCycles', user?.email],
+    queryFn: () => user ? base44.entities.PeptideCycle.filter({ created_by: user.email }, '-start_date', 100) : [],
+    enabled: !!user,
     initialData: [],
     staleTime: 0,
     refetchOnMount: true,

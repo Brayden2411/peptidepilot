@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format as dateFnsFormat } from 'date-fns';
@@ -77,24 +77,32 @@ export default function WellnessCheck() {
   const { isPremium } = useSubscription();
   const queryClient = useQueryClient();
   useAppSync();
+  const [user, setUser] = useState(null);
 
   const [assessmentOpen, setAssessmentOpen] = useState(false);
 
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => {});
+  }, []);
+
   const { data: wellnessLogs } = useQuery({
-    queryKey: ['wellnessLogs'],
-    queryFn: () => base44.entities.WellnessLog.list('-date', 30),
+    queryKey: ['wellnessLogs', user?.email],
+    queryFn: () => user ? base44.entities.WellnessLog.filter({ created_by: user.email }, '-date', 30) : [],
+    enabled: !!user,
     initialData: []
   });
 
   const { data: peptideLogs } = useQuery({
-    queryKey: ['peptideLogs'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 200),
+    queryKey: ['peptideLogs', user?.email],
+    queryFn: () => user ? base44.entities.PeptideLog.filter({ created_by: user.email }, '-date', 200) : [],
+    enabled: !!user,
     initialData: []
   });
 
   const { data: cycles } = useQuery({
-    queryKey: ['peptideCycles'],
-    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 20),
+    queryKey: ['peptideCycles', user?.email],
+    queryFn: () => user ? base44.entities.PeptideCycle.filter({ created_by: user.email }, '-start_date', 20) : [],
+    enabled: !!user,
     initialData: []
   });
 

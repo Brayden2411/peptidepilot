@@ -23,22 +23,25 @@ export default function Home() {
   }, []);
 
   const { data: peptideLogs } = useQuery({
-    queryKey: ['peptideLogs'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 200),
+    queryKey: ['peptideLogs', user?.email],
+    queryFn: () => user ? base44.entities.PeptideLog.filter({ created_by: user.email }, '-date', 200) : [],
+    enabled: !!user,
     initialData: [],
     staleTime: 30_000,
   });
 
   const { data: wellnessLogs } = useQuery({
-    queryKey: ['wellnessLogs'],
-    queryFn: () => base44.entities.WellnessLog.list('-date', 14),
+    queryKey: ['wellnessLogs', user?.email],
+    queryFn: () => user ? base44.entities.WellnessLog.filter({ created_by: user.email }, '-date', 14) : [],
+    enabled: !!user,
     initialData: [],
     staleTime: 30_000,
   });
 
   const { data: cycles } = useQuery({
-    queryKey: ['peptideCycles'],
-    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 50),
+    queryKey: ['peptideCycles', user?.email],
+    queryFn: () => user ? base44.entities.PeptideCycle.filter({ created_by: user.email }, '-start_date', 50) : [],
+    enabled: !!user,
     initialData: [],
     staleTime: 30_000,
   });

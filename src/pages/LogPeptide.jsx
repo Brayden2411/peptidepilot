@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -24,7 +24,12 @@ export default function LogPeptide() {
   useAppSync();
   const [showSuccess, setShowSuccess] = useState(false);
   const [cycleSuggestion, setCycleSuggestion] = useState(null); // { peptide_name, dosage, unit, time }
+  const [user, setUser] = useState(null);
   useSubscription(); // keep hook for potential future use
+
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => {});
+  }, []);
 
   const [formData, setFormData] = useState({
     peptide_name: '',
@@ -37,20 +42,23 @@ export default function LogPeptide() {
   });
 
   const { data: recentLogs } = useQuery({
-    queryKey: ['peptideLogs', 'recent'],
-    queryFn: () => base44.entities.PeptideLog.list('-date', 50),
+    queryKey: ['peptideLogs', 'recent', user?.email],
+    queryFn: () => user ? base44.entities.PeptideLog.filter({ created_by: user.email }, '-date', 50) : [],
+    enabled: !!user,
     initialData: []
   });
 
   const { data: activeCycles } = useQuery({
-    queryKey: ['peptideCycles'],
-    queryFn: () => base44.entities.PeptideCycle.list('-start_date', 100),
+    queryKey: ['peptideCycles', user?.email],
+    queryFn: () => user ? base44.entities.PeptideCycle.filter({ created_by: user.email }, '-start_date', 100) : [],
+    enabled: !!user,
     initialData: []
   });
 
   const { data: userGoals } = useQuery({
-    queryKey: ['userGoals'],
-    queryFn: () => base44.entities.UserGoal.list(),
+    queryKey: ['userGoals', user?.email],
+    queryFn: () => user ? base44.entities.UserGoal.filter({ created_by: user.email }) : [],
+    enabled: !!user,
     initialData: []
   });
 
