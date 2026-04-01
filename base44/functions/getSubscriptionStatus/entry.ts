@@ -19,8 +19,12 @@ Deno.serve(async (req) => {
     const subs = all.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; });
 
     const sub = subs[0];
-    if (!sub || !sub.stripe_subscription_id) {
-      return Response.json({ subscription: sub || null, stripe_period_end: null });
+    if (!sub) {
+      return Response.json({ subscription: null, stripe_period_end: null });
+    }
+    if (!sub.stripe_subscription_id) {
+      // Dev/manual subscription — trust the stored stripe_period_end directly
+      return Response.json({ subscription: sub, stripe_period_end: sub.stripe_period_end || null, plan_type: 'month' });
     }
 
     // Fetch live data from Stripe

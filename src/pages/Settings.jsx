@@ -34,6 +34,7 @@ export default function Settings() {
   const [invoicesLoading, setInvoicesLoading] = useState(false);
   const [devResetLoading, setDevResetLoading] = useState(false);
   const [devRefreshLoading, setDevRefreshLoading] = useState(false);
+  const [devGrantLoading, setDevGrantLoading] = useState(false);
   const [devResetMsg, setDevResetMsg] = useState('');
   const [devRawData, setDevRawData] = useState(null);
   const [notifPermission, setNotifPermission] = useState(
@@ -181,6 +182,34 @@ export default function Settings() {
     setProfileSaving(false);
     setProfileSaved(true);
     setTimeout(() => setProfileSaved(false), 2500);
+  };
+
+  const handleGrantDevPremium = async () => {
+    if (!user) return;
+    setDevGrantLoading(true);
+    setDevResetMsg('');
+    try {
+      // Remove any existing subscription records first
+      const existing = await base44.entities.Subscription.filter({ user_email: user.email });
+      await Promise.all(existing.map(s => base44.entities.Subscription.delete(s.id)));
+      // Create a dev premium subscription (no Stripe ID — expires far in the future)
+      const farFuture = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365 * 5; // 5 years
+      await base44.entities.Subscription.create({
+        user_email: user.email,
+        plan: 'premium',
+        status: 'active',
+        start_date: new Date().toISOString().split('T')[0],
+        end_date: new Date(farFuture * 1000).toISOString().split('T')[0],
+        stripe_period_end: farFuture,
+      });
+      queryClient.removeQueries({ queryKey: ['subscription'] });
+      queryClient.refetchQueries({ queryKey: ['subscription'] });
+      setDevResetMsg('✓ Dev premium granted!');
+    } catch (e) {
+      setDevResetMsg('Error: ' + (e?.response?.data?.error || e.message));
+    } finally {
+      setDevGrantLoading(false);
+    }
   };
 
   const handleSignOut = () => {
@@ -454,6 +483,14 @@ export default function Settings() {
               <div className="px-5 py-4 space-y-3">
                 <p className="text-xs text-slate-500">Use these tools to reset and retest the full subscription flow without creating a new account.</p>
                 <div className="flex gap-2 flex-wrap">
+                  <button
+                    onClick={handleGrantDevPremium}
+                    disabled={devGrantLoading}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/20 text-amber-400 text-sm font-medium hover:bg-amber-500/30 transition-colors disabled:opacity-50 border border-amber-500/30"
+                  >
+                    <Crown className="w-4 h-4" />
+                    {devGrantLoading ? 'Granting...' : isPremium ? '✓ Premium Active' : 'Grant Dev Premium'}
+                  </button>
                   <button
                     onClick={handleDevReset}
                     disabled={devResetLoading}
