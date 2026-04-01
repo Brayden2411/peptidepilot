@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
   ArrowLeft, Bell, Crown, LogOut, ChevronRight, 
-  Shield, Download, ExternalLink, Receipt, Bug, RefreshCw, RotateCcw, BellRing, Trash2, User
+  Shield, Download, ExternalLink, Receipt, Bug, RefreshCw, RotateCcw, BellRing, Trash2, User, ScrollText
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -485,10 +485,40 @@ export default function Settings() {
 
           {/* Legal */}
           <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
-            <div className="px-5 py-4 flex flex-wrap gap-x-4 gap-y-1">
-              <Link to={createPageUrl('TermsOfService')} className="text-sm text-slate-400 hover:text-teal-400 transition-colors">Terms of Service</Link>
-              <Link to={createPageUrl('PrivacyPolicy')} className="text-sm text-slate-400 hover:text-teal-400 transition-colors">Privacy Policy</Link>
-              <Link to={createPageUrl('HealthDisclaimer')} className="text-sm text-slate-400 hover:text-amber-400 transition-colors">Health Disclaimer</Link>
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-800">
+              <div className="p-2 bg-teal-500/10 rounded-lg">
+                <ScrollText className="w-4 h-4 text-teal-400" />
+              </div>
+              <span className="font-medium text-slate-200">Legal</span>
+            </div>
+            <div className="divide-y divide-slate-800">
+              <a
+                href="/TermsOfService"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-800 transition-colors"
+              >
+                <span className="text-sm font-medium text-slate-300">Terms & Conditions</span>
+                <ExternalLink className="w-4 h-4 text-slate-500" />
+              </a>
+              <a
+                href="/PrivacyPolicy"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-800 transition-colors"
+              >
+                <span className="text-sm font-medium text-slate-300">Privacy Policy</span>
+                <ExternalLink className="w-4 h-4 text-slate-500" />
+              </a>
+              <a
+                href="/HealthDisclaimer"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-800 transition-colors"
+              >
+                <span className="text-sm font-medium text-slate-300">Health Disclaimer</span>
+                <ExternalLink className="w-4 h-4 text-slate-500" />
+              </a>
             </div>
           </div>
 

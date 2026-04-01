@@ -54,8 +54,8 @@ const AuthenticatedApp = () => {
     }
   }
 
-  // Show onboarding if user hasn't completed it
-  if (user && !user.onboarding_completed) {
+  // Show onboarding if user hasn't completed it OR hasn't accepted terms
+  if (user && (!user.onboarding_completed || !user.acceptedTerms)) {
     return <Onboarding onComplete={() => base44.auth.me().then(setUser)} />;
   }
 

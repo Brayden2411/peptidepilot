@@ -12,7 +12,7 @@
     },
     "firstName": {
       "type": "string",
-      "description": "User's first name"
+      "description": "User's preferred first name"
     },
     "experienceLevel": {
       "type": "string",
@@ -27,6 +27,11 @@
       "type": "boolean",
       "default": false,
       "description": "Whether the user has completed onboarding"
+    },
+    "acceptedTerms": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the user has accepted the Terms & Conditions and Privacy Policy"
     }
   }
 }
