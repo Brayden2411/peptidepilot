@@ -39,6 +39,7 @@ import { format, addMonths, subMonths, addDays, parseISO } from 'date-fns';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import GoogleCalendarBanner from '../components/schedule/GoogleCalendarBanner';
 import { useGoogleCalendar } from '../hooks/useGoogleCalendar';
+import TodayCycleSchedule from '../components/dashboard/TodayCycleSchedule';
 
 const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -599,6 +600,11 @@ export default function Schedule() {
           <p className="text-slate-400 text-sm ml-[52px]">
             Build, track, and manage your peptide cycles.
           </p>
+        </div>
+
+        {/* ── TODAY'S CYCLE SCHEDULE ── */}
+        <div className="mb-6">
+          <TodayCycleSchedule reminders={reminders} peptideLogs={peptideLogs} />
         </div>
 
         {/* ── CYCLE CALENDAR (First for premium, blurred for non-premium) ── */}
