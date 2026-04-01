@@ -161,7 +161,7 @@ export default function Analytics() {
               <Link to={createPageUrl('Premium')} className="block">
                 <Button className="w-full sm:w-auto bg-teal-500 hover:bg-teal-600 text-slate-950 rounded-xl h-12 px-6 text-sm sm:text-base font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)]">
                   <Crown className="w-4 h-4 mr-2 shrink-0" />
-                  <span>Upgrade for $5.99/month</span>
+                  <span>Upgrade to Pro — $5.99/month</span>
                 </Button>
               </Link>
             </div>
