@@ -10,6 +10,7 @@ import QuickMetrics from '../components/dashboard/QuickMetrics';
 import ActiveCycleMiniHub from '../components/dashboard/ActiveCycleMiniHub';
 import PremiumInsightTeaser from '../components/dashboard/PremiumInsightTeaser';
 import TodayCycleSchedule from '../components/dashboard/TodayCycleSchedule';
+import InstallBanner from '../components/dashboard/InstallBanner';
 import { useSubscription } from '../components/premium/useSubscription';
 import { useAppSync } from '../components/core/useAppSync';
 
@@ -71,6 +72,9 @@ export default function Home() {
 
         {/* Greeting */}
         <WelcomeHeader user={user} />
+
+        {/* PWA install banner — only shown when installable */}
+        <InstallBanner />
 
         {/* Today's cycle reminders */}
         <TodayCycleSchedule reminders={reminders} peptideLogs={peptideLogs} />
