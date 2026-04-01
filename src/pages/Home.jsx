@@ -9,6 +9,7 @@ import MiniCalendarPreview from '../components/dashboard/MiniCalendarPreview';
 import QuickMetrics from '../components/dashboard/QuickMetrics';
 import ActiveCycleMiniHub from '../components/dashboard/ActiveCycleMiniHub';
 import PremiumInsightTeaser from '../components/dashboard/PremiumInsightTeaser';
+import TodayCycleSchedule from '../components/dashboard/TodayCycleSchedule';
 import { useSubscription } from '../components/premium/useSubscription';
 import { useAppSync } from '../components/core/useAppSync';
 
@@ -46,11 +47,20 @@ export default function Home() {
     staleTime: 30_000,
   });
 
+  const { data: reminders } = useQuery({
+    queryKey: ['reminders', user?.email],
+    queryFn: () => user ? base44.entities.Reminder.filter({ created_by: user.email }, 'time', 100) : [],
+    enabled: !!user,
+    initialData: [],
+    staleTime: 30_000,
+  });
+
   const handleRefresh = useCallback(async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['peptideLogs'] }),
       queryClient.invalidateQueries({ queryKey: ['wellnessLogs'] }),
       queryClient.invalidateQueries({ queryKey: ['peptideCycles'] }),
+      queryClient.invalidateQueries({ queryKey: ['reminders'] }),
     ]);
   }, [queryClient]);
 
@@ -61,6 +71,9 @@ export default function Home() {
 
         {/* Greeting */}
         <WelcomeHeader user={user} />
+
+        {/* Today's cycle reminders */}
+        <TodayCycleSchedule reminders={reminders} peptideLogs={peptideLogs} />
 
         {/* Quick action buttons */}
         <QuickActions />
