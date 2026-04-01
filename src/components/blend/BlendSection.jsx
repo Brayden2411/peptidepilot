@@ -5,7 +5,7 @@ import { Plus, Zap, Layers, X, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { PRESET_BLENDS, formatBlendPeptides } from './blendUtils';
+import { formatBlendPeptides } from './blendUtils';
 import { logBlendUnified } from './logBlendUnified';
 
 const PEPTIDE_SUGGESTIONS = [
@@ -13,17 +13,6 @@ const PEPTIDE_SUGGESTIONS = [
   'GHK-Cu','Epitalon','DSIP','Selank','AOD-9604','MOTS-C','IGF-1 LR3',
   'FOXO4-DRI','Hexarelin','GHRP-6','PT-141','Melanotan II',
 ];
-
-// ── Seed presets once per device session ─────────────────────────────────────
-async function seedPresetsIfNeeded() {
-  const existing = await base44.entities.Blend.filter({ is_preset: true });
-  const existingNames = new Set(existing.map(b => b.name));
-  for (const preset of PRESET_BLENDS) {
-    if (!existingNames.has(preset.name)) {
-      await base44.entities.Blend.create({ ...preset, use_count: 0 });
-    }
-  }
-}
 
 // ── Blend Card ────────────────────────────────────────────────────────────────
 function BlendCard({ blend, onLog, isLogging }) {
@@ -147,18 +136,7 @@ export default function BlendSection({ date, time, activeCycles, userGoals, onLo
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    base44.auth.me().then(u => {
-      setUser(u);
-      // Seed presets for this user only
-      base44.entities.Blend.filter({ is_preset: true, created_by: u.email }).then(existing => {
-        const existingNames = new Set(existing.map(b => b.name));
-        for (const preset of PRESET_BLENDS) {
-          if (!existingNames.has(preset.name)) {
-            base44.entities.Blend.create({ ...preset, use_count: 0 });
-          }
-        }
-      });
-    }).catch(() => {});
+    base44.auth.me().then(setUser).catch(() => {});
   }, []);
 
   const { data: blends = [] } = useQuery({
@@ -189,8 +167,7 @@ export default function BlendSection({ date, time, activeCycles, userGoals, onLo
     },
   });
 
-  const presets = blends.filter(b => b.is_preset);
-  const custom = blends.filter(b => !b.is_preset);
+  const customBlends = blends.filter(b => !b.is_preset);
 
   return (
     <div className="space-y-3">
@@ -223,24 +200,10 @@ export default function BlendSection({ date, time, activeCycles, userGoals, onLo
         />
       )}
 
-      {/* Pre-built blends */}
-      {presets.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs text-slate-500 uppercase tracking-wider font-medium">Pre-built</p>
-          {presets.map(blend => (
-            <BlendCard key={blend.id} blend={blend}
-              onLog={(b) => logMutation.mutate(b)}
-              isLogging={logMutation.isPending && logMutation.variables?.id === blend.id}
-            />
-          ))}
-        </div>
-      )}
-
       {/* User blends */}
-      {custom.length > 0 && (
+      {customBlends.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs text-slate-500 uppercase tracking-wider font-medium">My Blends</p>
-          {custom.map(blend => (
+          {customBlends.map(blend => (
             <BlendCard key={blend.id} blend={blend}
               onLog={(b) => logMutation.mutate(b)}
               isLogging={logMutation.isPending && logMutation.variables?.id === blend.id}
@@ -249,8 +212,8 @@ export default function BlendSection({ date, time, activeCycles, userGoals, onLo
         </div>
       )}
 
-      {blends.length === 0 && !showCreate && (
-        <p className="text-xs text-slate-500 text-center py-2">Loading blends...</p>
+      {customBlends.length === 0 && !showCreate && (
+        <p className="text-xs text-slate-500 text-center py-2">No blends yet. Create one above!</p>
       )}
     </div>
   );
