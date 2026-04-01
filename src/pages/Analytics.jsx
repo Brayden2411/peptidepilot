@@ -149,23 +149,24 @@ export default function Analytics() {
             <ArrowLeft className="w-4 h-4" />Back to Dashboard
           </Link>
           <div className="bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden">
-            <div className="p-12 text-center">
-              <div className="w-20 h-20 rounded-2xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center mx-auto mb-6">
-                <Lock className="w-10 h-10 text-teal-400" />
+            <div className="px-6 py-10 sm:p-12 text-center">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center mx-auto mb-6">
+                <Lock className="w-8 h-8 sm:w-10 sm:h-10 text-teal-400" />
               </div>
               <div className="flex items-center justify-center gap-2 mb-3">
-                <h1 className="text-3xl font-semibold text-slate-200">Analytics</h1>
+                <h1 className="text-2xl sm:text-3xl font-semibold text-slate-200">Analytics</h1>
                 <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold">PRO</span>
               </div>
-              <p className="text-slate-400 max-w-md mx-auto mb-8">Full peptide history, monthly analytics, impact insights, and more.</p>
-              <Link to={createPageUrl('Premium')}>
-                <Button className="bg-teal-500 hover:bg-teal-600 text-slate-950 rounded-xl h-12 px-8 text-base shadow-[0_0_12px_rgba(45,212,191,0.35)]">
-                  <Crown className="w-5 h-5 mr-2" />Get the edge. Upgrade for $5.99/month.
+              <p className="text-slate-400 max-w-md mx-auto mb-8 text-sm sm:text-base">Full peptide history, monthly analytics, impact insights, and more.</p>
+              <Link to={createPageUrl('Premium')} className="block">
+                <Button className="w-full sm:w-auto bg-teal-500 hover:bg-teal-600 text-slate-950 rounded-xl h-12 px-6 text-sm sm:text-base font-semibold shadow-[0_0_12px_rgba(45,212,191,0.35)]">
+                  <Crown className="w-4 h-4 mr-2 shrink-0" />
+                  <span>Upgrade for $5.99/month</span>
                 </Button>
               </Link>
             </div>
-            <div className="p-8 opacity-40 pointer-events-none space-y-4">
-              {[1,2,3].map(i => <div key={i} className="bg-slate-800 rounded-xl h-24 animate-pulse" />)}
+            <div className="px-6 pb-8 opacity-40 pointer-events-none space-y-4">
+              {[1,2,3].map(i => <div key={i} className="bg-slate-800 rounded-xl h-20 animate-pulse" />)}
             </div>
           </div>
         </div>
@@ -198,16 +199,16 @@ export default function Analytics() {
           <ArrowLeft className="w-4 h-4" />Back to Dashboard
         </Link>
 
-        <div className="flex items-start justify-between mb-8">
-          <div>
-            <div className="flex items-center gap-3 mb-1">
+        <div className="flex items-start justify-between gap-3 mb-8">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
               <h1 className="text-2xl font-semibold text-slate-200">Analytics</h1>
-              <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold">PRO</span>
+              <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold shrink-0">PRO</span>
             </div>
             <p className="text-slate-400 text-sm">History, patterns, and peptide intelligence by month</p>
           </div>
-          <Button variant="ghost" onClick={handleExport} className="text-slate-500 hover:text-slate-300 gap-2">
-            <Download className="w-4 h-4" />Export
+          <Button variant="ghost" onClick={handleExport} className="text-slate-500 hover:text-slate-300 gap-2 shrink-0">
+            <Download className="w-4 h-4" /><span className="hidden sm:inline">Export</span>
           </Button>
         </div>
 
