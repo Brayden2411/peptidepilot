@@ -1,11 +1,14 @@
+import React from 'react'
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
+import { base44 } from '@/api/base44Client'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import GoogleCalendarCallback from './pages/GoogleCalendarCallback';
+import Onboarding from './pages/Onboarding';
 import Shop from './pages/Shop';
 import Referral from './pages/Referral';
 import CommunityStacks from './pages/CommunityStacks';
@@ -22,9 +25,17 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const [user, setUser] = React.useState(null);
+  const [userLoaded, setUserLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!isLoadingAuth) {
+      base44.auth.me().then(u => { setUser(u); setUserLoaded(true); }).catch(() => setUserLoaded(true));
+    }
+  }, [isLoadingAuth]);
 
   // Show loading spinner while checking app public settings or auth
-  if (isLoadingPublicSettings || isLoadingAuth) {
+  if (isLoadingPublicSettings || isLoadingAuth || !userLoaded) {
     return (
       <div className="fixed inset-0 flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
@@ -41,6 +52,11 @@ const AuthenticatedApp = () => {
       navigateToLogin();
       return null;
     }
+  }
+
+  // Show onboarding if user hasn't completed it
+  if (user && !user.onboarding_completed) {
+    return <Onboarding onComplete={() => base44.auth.me().then(setUser)} />;
   }
 
   // Render the main app

@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { 
   ArrowLeft, Bell, Crown, LogOut, ChevronRight, 
-  Shield, Download, ExternalLink, Receipt, Bug, RefreshCw, RotateCcw, BellRing, Trash2
+  Shield, Download, ExternalLink, Receipt, Bug, RefreshCw, RotateCcw, BellRing, Trash2, User
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -13,10 +13,20 @@ import PremiumBadge from '@/components/premium/PremiumBadge';
 import LegalFooter from '@/components/legal/LegalFooter';
 import { useQueryClient } from '@tanstack/react-query';
 
+const experienceLevels = [
+  { id: 'beginner', label: 'Beginner', emoji: '🌱' },
+  { id: 'intermediate', label: 'Intermediate', emoji: '⚗️' },
+  { id: 'advanced', label: 'Advanced', emoji: '🔬' },
+];
+
 export default function Settings() {
   const [user, setUser] = useState(null);
   const [isDark, setIsDark] = useState(false);
   const [notifDaily, setNotifDaily] = useState(true);
+  const [profileFirstName, setProfileFirstName] = useState('');
+  const [profileExperience, setProfileExperience] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileSaved, setProfileSaved] = useState(false);
   const [notifPeptide, setNotifPeptide] = useState(true);
   const [notifCycle, setNotifCycle] = useState(true);
   const [portalLoading, setPortalLoading] = useState(false);
@@ -37,7 +47,11 @@ export default function Settings() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => {});
+    base44.auth.me().then(u => {
+      setUser(u);
+      setProfileFirstName(u?.firstName || '');
+      setProfileExperience(u?.experienceLevel || '');
+    }).catch(() => {});
     // Always force-refetch subscription when Settings page mounts
     queryClient.removeQueries({ queryKey: ['subscription'] });
     queryClient.refetchQueries({ queryKey: ['subscription'] });
@@ -160,6 +174,15 @@ export default function Settings() {
     }
   };
 
+  const handleSaveProfile = async () => {
+    if (!profileFirstName.trim() || profileFirstName.trim().length < 2) return;
+    setProfileSaving(true);
+    await base44.auth.updateMe({ firstName: profileFirstName.trim(), experienceLevel: profileExperience });
+    setProfileSaving(false);
+    setProfileSaved(true);
+    setTimeout(() => setProfileSaved(false), 2500);
+  };
+
   const handleSignOut = () => {
     base44.auth.logout(createPageUrl('Home'));
   };
@@ -179,6 +202,53 @@ export default function Settings() {
         <h1 className="text-2xl font-semibold text-slate-100 mb-8">Settings</h1>
 
         <div className="space-y-4">
+
+          {/* 0. Profile */}
+          <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-800">
+              <div className="p-2 bg-teal-500/10 rounded-lg">
+                <User className="w-4 h-4 text-teal-400" />
+              </div>
+              <span className="font-medium text-slate-200">Profile</span>
+            </div>
+            <div className="px-5 py-4 space-y-4">
+              <div>
+                <label className="text-sm font-medium text-slate-300 block mb-1.5">First Name</label>
+                <input
+                  type="text"
+                  value={profileFirstName}
+                  onChange={e => setProfileFirstName(e.target.value)}
+                  placeholder="Your first name"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-slate-300 block mb-2">Peptide Experience Level</label>
+                <div className="flex gap-2 flex-wrap">
+                  {experienceLevels.map(lvl => (
+                    <button
+                      key={lvl.id}
+                      onClick={() => setProfileExperience(lvl.id)}
+                      className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-all ${
+                        profileExperience === lvl.id
+                          ? 'border-teal-500 bg-teal-500/10 text-teal-300'
+                          : 'border-slate-700 bg-slate-800 text-slate-400 hover:border-slate-600'
+                      }`}
+                    >
+                      <span>{lvl.emoji}</span> {lvl.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                onClick={handleSaveProfile}
+                disabled={profileSaving || !profileFirstName.trim()}
+                className="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-sm font-semibold transition-colors disabled:opacity-50"
+              >
+                {profileSaved ? '✓ Saved!' : profileSaving ? 'Saving...' : 'Save Profile'}
+              </button>
+            </div>
+          </div>
 
           {/* 1. Membership Status */}
           <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">

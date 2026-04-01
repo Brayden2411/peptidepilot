@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { Sparkles } from "lucide-react";
 
 export default function WelcomeHeader({ user }) {
-  const firstName = user?.full_name?.split(' ')[0] || 'there';
+  const firstName = user?.firstName || user?.full_name?.split(' ')[0] || 'there';
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   

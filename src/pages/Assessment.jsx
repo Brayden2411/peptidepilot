@@ -42,7 +42,14 @@ export default function Assessment() {
   const [user, setUser] = React.useState(null);
 
   React.useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => {});
+    base44.auth.me().then(u => {
+      setUser(u);
+      // Pre-populate experience from user profile
+      if (u?.experienceLevel) {
+        const map = { beginner: 'beginner', intermediate: 'intermediate', advanced: 'advanced' };
+        if (map[u.experienceLevel]) setExperience(map[u.experienceLevel]);
+      }
+    }).catch(() => {});
   }, []);
 
   const { data: wellnessLogs } = useQuery({
@@ -187,7 +194,9 @@ Keep the response informative but accessible. Focus on education rather than med
                   <h1 className="text-xl font-semibold text-slate-200">AI Wellness Assessment</h1>
                   <span className="bg-teal-500 text-slate-950 px-2 py-1 rounded-md text-xs font-semibold">PRO</span>
                 </div>
-                <p className="text-slate-400 text-sm">Get personalized insights based on your goals</p>
+                <p className="text-slate-400 text-sm">
+          {user?.firstName ? `Hey ${user.firstName}! Get personalized insights based on your goals` : 'Get personalized insights based on your goals'}
+        </p>
               </div>
             </div>
             {step < 4 && (
@@ -244,7 +253,11 @@ Keep the response informative but accessible. Focus on education rather than med
               <div className="space-y-5">
                 <div>
                   <h2 className="text-lg font-semibold text-slate-200 mb-1">What's your experience level?</h2>
-                  <p className="text-slate-400 text-sm">This helps us tailor recommendations</p>
+                  <p className="text-slate-400 text-sm">
+                    {user?.experienceLevel && experience
+                      ? 'Pre-filled from your profile — you can change it here'
+                      : 'This helps us tailor recommendations'}
+                  </p>
                 </div>
                 <div className="space-y-2.5">
                   {experienceLevels.map(level => (
