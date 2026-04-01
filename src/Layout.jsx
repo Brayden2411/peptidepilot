@@ -89,7 +89,7 @@ export default function Layout({ children }) {
                 <Pill className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="font-semibold text-white">PeptideTrack</h1>
+                <h1 className="font-semibold text-white">PeptidePilot</h1>
                 <p className="text-xs text-slate-400">Wellness Optimization</p>
               </div>
             </div>
@@ -171,7 +171,7 @@ export default function Layout({ children }) {
                 <Pill className="w-4 h-4 text-white" />
               </div>
             )}
-            <span className="font-semibold text-white">PeptideTrack</span>
+            <span className="font-semibold text-white">PeptidePilot</span>
           </div>
           <button
             onClick={() => setMobileOpen(true)}
@@ -201,7 +201,7 @@ export default function Layout({ children }) {
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
               <Pill className="w-4 h-4 text-white" />
             </div>
-            <span className="font-semibold text-white">PeptideTrack</span>
+            <span className="font-semibold text-white">PeptidePilot</span>
           </div>
           <button onClick={() => setMobileOpen(false)} className="p-1 text-slate-400 hover:text-white">
             <X className="w-5 h-5" />
