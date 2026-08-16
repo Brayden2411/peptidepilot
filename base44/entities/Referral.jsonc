@@ -1,0 +1,53 @@
+{
+  "name": "Referral",
+  "type": "object",
+  "properties": {
+    "referrer_email": {
+      "type": "string",
+      "description": "Email of the user who referred"
+    },
+    "referrer_user_id": {
+      "type": "string",
+      "description": "User ID of the referrer"
+    },
+    "referred_email": {
+      "type": "string",
+      "description": "Email of the referred user (empty for the own code record)"
+    },
+    "referral_code": {
+      "type": "string",
+      "description": "Unique referral code"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Signed Up",
+        "Converted",
+        "Rewarded"
+      ],
+      "default": "Pending"
+    },
+    "reward_applied_referrer": {
+      "type": "boolean",
+      "default": false
+    },
+    "reward_applied_referred": {
+      "type": "boolean",
+      "default": false
+    },
+    "reward_type": {
+      "type": "string",
+      "default": "1 month free"
+    },
+    "referred_signed_up_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the referred user signed up"
+    }
+  },
+  "required": [
+    "referrer_email",
+    "referral_code"
+  ]
+}

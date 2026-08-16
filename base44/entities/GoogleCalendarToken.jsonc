@@ -1,0 +1,32 @@
+{
+  "name": "GoogleCalendarToken",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User email this token belongs to"
+    },
+    "access_token": {
+      "type": "string",
+      "description": "Google OAuth access token"
+    },
+    "refresh_token": {
+      "type": "string",
+      "description": "Google OAuth refresh token"
+    },
+    "expires_at": {
+      "type": "number",
+      "description": "Token expiry as Unix timestamp (ms)"
+    },
+    "calendar_id": {
+      "type": "string",
+      "default": "primary",
+      "description": "Google Calendar ID to sync to"
+    }
+  },
+  "required": [
+    "user_email",
+    "access_token",
+    "refresh_token"
+  ]
+}

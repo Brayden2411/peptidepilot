@@ -1,0 +1,70 @@
+{
+  "name": "Protocol",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Protocol name (e.g. 'BPC-157 Recovery Stack')"
+    },
+    "peptide_anchor": {
+      "type": "string",
+      "description": "Primary peptide this protocol is anchored to"
+    },
+    "cycle_id": {
+      "type": "string",
+      "description": "Optional linked PeptideCycle ID"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "paused",
+        "completed"
+      ],
+      "default": "active"
+    },
+    "actions": {
+      "type": "array",
+      "description": "List of daily behavioral actions",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "peptide",
+              "hydration",
+              "sleep",
+              "nutrition",
+              "movement",
+              "recovery",
+              "mindset",
+              "other"
+            ]
+          },
+          "auto_track_from": {
+            "type": "string",
+            "description": "Maps to a log type: peptide_log, wellness_sleep, wellness_recovery, wellness_energy, wellness_mood, wellness_focus"
+          },
+          "target_value": {
+            "type": "number",
+            "description": "Optional threshold (e.g. sleep >= 7hrs)"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "peptide_anchor"
+  ]
+}

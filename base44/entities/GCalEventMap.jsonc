@@ -1,0 +1,26 @@
+{
+  "name": "GCalEventMap",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User email"
+    },
+    "cycle_id": {
+      "type": "string",
+      "description": "PeptideCycle ID"
+    },
+    "log_id": {
+      "type": "string",
+      "description": "PeptideLog ID"
+    },
+    "gcal_event_id": {
+      "type": "string",
+      "description": "Google Calendar event ID"
+    }
+  },
+  "required": [
+    "user_email",
+    "gcal_event_id"
+  ]
+}

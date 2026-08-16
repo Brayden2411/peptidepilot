@@ -1,0 +1,43 @@
+{
+  "name": "HealthIntegration",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "garmin",
+        "samsung_health",
+        "apple_health"
+      ],
+      "description": "Health data provider"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "connected",
+        "disconnected",
+        "pending"
+      ],
+      "default": "disconnected"
+    },
+    "last_sync": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sync_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "data_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Types of data synced (sleep, heart_rate, steps, recovery)"
+    }
+  },
+  "required": [
+    "provider",
+    "status"
+  ]
+}

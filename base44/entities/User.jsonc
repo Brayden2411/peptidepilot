@@ -33,5 +33,9 @@
       "default": false,
       "description": "Whether the user has accepted the Terms & Conditions and Privacy Policy"
     }
-  }
+  },
+  "required": [
+    "firstName",
+    "experienceLevel"
+  ]
 }

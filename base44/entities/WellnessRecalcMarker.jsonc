@@ -1,0 +1,22 @@
+{
+  "name": "WellnessRecalcMarker",
+  "type": "object",
+  "properties": {
+    "last_recalculated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO timestamp of the last daily recalculation run"
+    },
+    "triggered_by": {
+      "type": "string",
+      "enum": [
+        "cron",
+        "user_log"
+      ],
+      "description": "What triggered this recalculation"
+    }
+  },
+  "required": [
+    "last_recalculated"
+  ]
+}

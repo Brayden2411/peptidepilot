@@ -1,0 +1,75 @@
+{
+  "name": "Peptide",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name of the peptide"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "recovery",
+        "sleep",
+        "cognition",
+        "metabolism",
+        "anti_aging",
+        "immune",
+        "performance",
+        "hormonal",
+        "neurological",
+        "cardiovascular",
+        "other"
+      ],
+      "description": "Primary category"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Searchable tags (e.g. sleep, recovery, GH, fat loss)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Educational description of the peptide"
+    },
+    "benefits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of research-backed benefits"
+    },
+    "typical_dosage": {
+      "type": "string",
+      "description": "Common dosage range"
+    },
+    "frequency": {
+      "type": "string",
+      "description": "Typical administration frequency"
+    },
+    "half_life": {
+      "type": "string",
+      "description": "Half-life information"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional research notes"
+    },
+    "isActive": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this peptide is available in selectors"
+    },
+    "isPremium": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this peptide is only shown to premium users"
+    }
+  },
+  "required": [
+    "name",
+    "category"
+  ]
+}
